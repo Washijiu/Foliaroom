@@ -1,110 +1,142 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wer denkt abstrakt</title><style>
-html{font-size:18px}
-body{font-family:Georgia,"Noto Serif CJK SC",serif;line-height:1.62;margin:0 auto;padding:1em 1.1em 3em;max-width:42em;color:#1a1a1a;background:#fdfdfb}
-h1{font-size:2rem;line-height:1.3;margin:1.2em 0 .6em;padding-bottom:.3em;text-align:center}
-h2{font-size:1.5rem;line-height:1.62;margin:1.2em 0 .4em;color:#333}
-h3,h4{line-height:1.62;margin:1.2em 0 .4em;color:#333}
-h3{font-size:1.45rem}
-h4{font-size:1.12rem}
+/* Book-library theme: shared across every reading and index page.
+   Colour roles are declared once as custom properties. */
+:root{
+  color-scheme:light;
+  --paper:#e2d7ba;
+  --ink:#322d25;
+  --ink-soft:#5e5441;
+  --ink-marker:#998e7a;
+  --accent:#785127;
+  --line:rgba(78,68,50,.2);
+  --line-strong:rgba(78,68,50,.34);
+  --surface:#f0e7d0;
+  --card-shadow:0 2px 4px rgba(70,58,36,.18),0 4px 10px -2px rgba(70,58,36,.14),0 14px 30px -16px rgba(70,58,36,.3);
+}
+html{font-size:18px;background:var(--paper)}
+body{font-family:Georgia,"Noto Serif CJK SC",serif;line-height:1.62;margin:0 auto;padding:1em 1.1em 3em;max-width:42em;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3,h4{color:var(--ink);line-height:1.4;font-weight:700;text-wrap:balance}
+h1{font-size:2rem;line-height:1.28;margin:1.2em 0 .55em;text-align:center;letter-spacing:.01em}
+h2{font-size:1.5rem;margin:1.5em 0 .4em}
+h3{font-size:1.45rem;margin:1.45em 0 .4em}
+h4{font-size:1.12rem;margin:1.3em 0 .4em}
 h4.chapter{font-size:1.5rem}
 p{margin:0 0 .8em;text-align:justify}
-.note{color:#666;font-size:.92em;background:#f4f4ef;padding:.7em;border-left:3px solid #ccc}
-nav a{display:block;padding:.35em 0;color:#0645ad;text-decoration:none}
-.toc{margin:.4em 0 1.4em;padding:.45em .7em;font-size:.92em;line-height:1.62;color:#666;background:#f4f4ef;border-left:3px solid #ccc}
-.toc ol{list-style:none;margin:.15em 0 .1em;padding:0}
+a{color:var(--ink-soft);text-decoration-line:underline;text-decoration-color:var(--ink-marker);text-decoration-thickness:.055em;text-underline-offset:.16em}
+a:hover{color:var(--accent);text-decoration-color:currentColor}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:4.5em}
+.lede{color:var(--ink-soft);font-size:.95em;text-align:center;margin:-.1em 0 2.2em;text-wrap:balance}
+.note{color:var(--ink-soft);font-size:.92em;padding:0;margin:.9em 0 1.1em}
+.page,a.noteref:link,a.noteref:visited{color:var(--ink-marker);font-size:.86em;font-variant-numeric:tabular-nums}
+a.noteref:link,a.noteref:visited{text-decoration:none}
+.book-downloads{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4em .55em;margin:.2em 0 1.5em;padding:.62em 1em;font-size:.9em;line-height:1.42;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow)}
+.book-downloads-label{margin-right:.25em;color:var(--ink-soft);white-space:nowrap}
+.book-downloads a{display:inline-block;padding:.16em .85em;color:var(--ink);text-decoration:none;border:1px solid var(--line-strong);border-radius:999px}
+.book-downloads a:hover,.book-downloads a:focus-visible{color:var(--accent);border-color:var(--accent)}
+.toc{margin:1.4em 0 2.6em;padding:1.05em 1.35em 1.2em;font-size:.94em;line-height:1.55;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow)}
+.toc ol{list-style:none;margin:0;padding:0}
 .toc li{margin:0}
-.toc a{display:block;padding:.18em 0;color:#25221d;text-decoration:none}
-.toc a:hover{color:#7a4b2a;text-decoration:underline}
-.toc li.part{font-weight:bold}
-.toc li.chapter{font-weight:bold;margin-top:.25em}
+.toc a{display:block;padding:.17em 0;color:var(--ink);text-decoration:none}
+.toc li.part,.toc li.chapter{font-weight:700;margin-top:.55em}
+.toc li:first-child{margin-top:0}
 .toc li.section{padding-left:1.2em}
 .toc li.section.toc-depth-3{padding-left:2.4em}
 .toc li.section.toc-depth-4{padding-left:3.6em}
 .toc li.section.toc-depth-5{padding-left:4.8em}
 .toc li.section.toc-depth-6{padding-left:6em}
-.toc li.section a{color:#766f61}
-.toc li.section a:hover{color:#7a4b2a}
-.toc li.section.toc-depth-3 a,.toc li.section.toc-depth-5 a{color:#25221d}
-.toc li.section.toc-depth-3 a:hover,.toc li.section.toc-depth-5 a:hover{color:#7a4b2a}
-</style><meta name="color-scheme" content="light dark"/>
-<script>try{var t=localStorage.getItem('hegel-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<style id="dark-mode-style">
-:root{color-scheme:light}
-html[data-theme="dark"]{color-scheme:dark}
-@media (prefers-color-scheme: dark){html:not([data-theme="light"]){color-scheme:dark}}
-#theme-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font:inherit;font-size:.82em;line-height:1;border:1px solid #ccc;border-radius:999px;background:#f4f4ef;color:#666;cursor:pointer;opacity:.9;text-decoration:none}
+.toc li.section a{color:var(--ink-soft)}
+.toc a:hover,.toc a:focus-visible{color:var(--accent)}
+.toc li.section a:hover,.toc li.section a:focus-visible{color:var(--accent)}
+.toc a:focus-visible{outline-offset:1px}
+body>.toc{margin-top:.1em;margin-bottom:1em}
+body>.toc a{padding:.34em 0;font-size:1em}
+#theme-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font:inherit;font-size:.82em;line-height:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;transition:color .22s ease,transform .16s ease}
 #theme-toggle{right:.75em}
 #back-link{left:.75em}
-#theme-toggle:hover,#theme-toggle:focus-visible,#back-link:hover,#back-link:focus-visible{opacity:1;color:#1a1a1a}
-#theme-toggle svg,#back-link svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
+#theme-toggle:hover,#back-link:hover,#theme-toggle:focus-visible,#back-link:focus-visible{color:var(--accent)}
+#theme-toggle:active,#back-link:active{transform:scale(.94)}
+#theme-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .22s ease,transform .4s cubic-bezier(.2,.7,.2,1)}
+#back-link svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
+.theme-icon-sun{opacity:1;transform:rotate(0deg) scale(1)}
+.theme-icon-moon{opacity:0;transform:rotate(-70deg) scale(.55)}
+html[data-theme="dark"] .theme-icon-sun{opacity:0;transform:rotate(70deg) scale(.55)}
+html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(1)}
+@media (max-width:34em){.toc{padding:.95em 1.05em 1.05em;border-radius:15px}.book-downloads{padding:.58em .8em;border-radius:15px}}
 @media (max-width:56em){body{padding-top:2.8em}}
-@media print{#theme-toggle,#back-link{display:none}}
-html[data-theme="dark"] body{color:#d8d4cb;background:#141413}
-html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#c9c4b8}
-html[data-theme="dark"] .note{color:#9b968b;background:#1f1e1b;border-left-color:#4a473d}
-html[data-theme="dark"] a{color:#8ab4f8}
-html[data-theme="dark"] .toc{color:#9b968b;background:#1f1e1b;border-left-color:#4a473d}
-html[data-theme="dark"] .toc a{color:#ddd7c9}
-html[data-theme="dark"] .toc a:hover{color:#c9a37e}
-html[data-theme="dark"] .toc li.section{color:#9f9788}
-html[data-theme="dark"] .toc li.section a{color:#9f9788}
-html[data-theme="dark"] .toc li.section a:hover{color:#c9a37e}
-html[data-theme="dark"] .toc li.section.toc-depth-3 a,html[data-theme="dark"] .toc li.section.toc-depth-5 a{color:#ddd7c9}
-html[data-theme="dark"] .toc li.section.toc-depth-3 a:hover,html[data-theme="dark"] .toc li.section.toc-depth-5 a:hover{color:#c9a37e}
-html[data-theme="dark"] #theme-toggle,html[data-theme="dark"] #back-link{border-color:#34332e;background:#1f1e1b;color:#9b968b}
-html[data-theme="dark"] #theme-toggle:hover,html[data-theme="dark"] #theme-toggle:focus-visible,html[data-theme="dark"] #back-link:hover,html[data-theme="dark"] #back-link:focus-visible{color:#d8d4cb}
-@media (prefers-color-scheme: dark){
-html:not([data-theme="light"]) body{color:#d8d4cb;background:#141413}
-html:not([data-theme="light"]) h2,html:not([data-theme="light"]) h3,html:not([data-theme="light"]) h4{color:#c9c4b8}
-html:not([data-theme="light"]) .note{color:#9b968b;background:#1f1e1b;border-left-color:#4a473d}
-html:not([data-theme="light"]) a{color:#8ab4f8}
-html:not([data-theme="light"]) .toc{color:#9b968b;background:#1f1e1b;border-left-color:#4a473d}
-html:not([data-theme="light"]) .toc a{color:#ddd7c9}
-html:not([data-theme="light"]) .toc a:hover{color:#c9a37e}
-html:not([data-theme="light"]) .toc li.section{color:#9f9788}
-html:not([data-theme="light"]) .toc li.section a{color:#9f9788}
-html:not([data-theme="light"]) .toc li.section a:hover{color:#c9a37e}
-html:not([data-theme="light"]) .toc li.section.toc-depth-3 a,html:not([data-theme="light"]) .toc li.section.toc-depth-5 a{color:#ddd7c9}
-html:not([data-theme="light"]) .toc li.section.toc-depth-3 a:hover,html:not([data-theme="light"]) .toc li.section.toc-depth-5 a:hover{color:#c9a37e}
-html:not([data-theme="light"]) #theme-toggle,html:not([data-theme="light"]) #back-link{border-color:#34332e;background:#1f1e1b;color:#9b968b}
-html:not([data-theme="light"]) #theme-toggle:hover,html:not([data-theme="light"]) #theme-toggle:focus-visible,html:not([data-theme="light"]) #back-link:hover,html:not([data-theme="light"]) #back-link:focus-visible{color:#d8d4cb}
+@media (prefers-reduced-motion:reduce){#theme-toggle svg,#theme-toggle,#back-link{transition:none}}
+@media print{#theme-toggle,#back-link,.book-downloads{display:none}}
+</style><meta name="color-scheme" content="light dark"/>
+<script>(function () {
+  var stored = null;
+  try {
+    stored = localStorage.getItem('library-theme');
+    if (stored !== 'dark' && stored !== 'light') {
+      var legacy = localStorage.getItem('hegel-theme');
+      if (legacy === 'dark' || legacy === 'light') {
+        stored = legacy;
+        localStorage.setItem('library-theme', legacy);
+      }
+    }
+  } catch (e) {}
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var theme = (stored === 'dark' || stored === 'light') ? stored : (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();</script>
+<style id="dark-mode-style">
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#141413;
+  --ink:#d8d4cb;
+  --ink-soft:#a79f90;
+  --ink-marker:#6d6558;
+  --accent:#c9a37e;
+  --line:rgba(216,212,203,.16);
+  --line-strong:rgba(216,212,203,.3);
+  --surface:#1d1c19;
+  --card-shadow:0 2px 4px rgba(0,0,0,.5),0 4px 10px -2px rgba(0,0,0,.36),0 14px 30px -16px rgba(0,0,0,.7);
 }
 </style>
 </head><body>
 <h1 id="book-title">Wer denkt abstrakt?</h1>
-<nav class="toc" aria-label="Inhalt">
-<ol>
-<li class="chapter"><a href="#book-title">Wer denkt abstrakt?</a></li>
-</ol>
-</nav>
+<div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><span class="book-downloads-label">Herunterladen</span><a href="Wer%20denkt%20abstrakt.epub" download="Wer denkt abstrakt.epub">EPUB</a><a href="Wer%20denkt%20abstrakt.md" download="Wer denkt abstrakt.md">Markdown</a><a href="Wer%20denkt%20abstrakt.txt" download="Wer denkt abstrakt.txt">TXT</a></div>
 <h2 id="sec-1">Georg Wilhelm Friedrich Hegel</h2>
 <p>Denken? Abstrakt? – <em>Sauve qui peut</em>! Rette sich, wer kann! So höre ich schon einen vom Feinde erkauften Verräter ausrufen, der diesen Aufsatz dafür ausschreit, daß hier von Metaphysik die Rede sein werde. Denn <em>Metaphysik</em> ist das Wort, wie <em>abstrakt</em> und beinahe auch <em>Denken</em>, ist das Wort, vor dem jeder mehr oder minder wie vor einem mit der Pest Behafteten davonläuft.</p>
 <p>Es ist aber nicht so bös gemeint, daß, was denken und was abstrakt sei, hier erklärt werden sollte. Der schönen Welt ist nichts so unerträglich als das Erklären. Mir selbst ist es schrecklich genug, wenn einer zu erklären anfängt, denn zur Not verstehe ich alles selbst. Hier zeigte sich die Erklärung des Denkens und des Abstrakten ohnehin schon als völlig überflüssig; denn gerade nur, weil die schöne Welt schon weiß, was das Abstrakte ist, flieht sie davor. Wie man das nicht begehrt, was man nicht kennt, so kann man es auch nicht hassen.</p>
-<p>Auch wird es nicht darauf angelegt, hinterlistigerweise die schöne Welt mit dem Denken oder dem Abstrakten versöhnen zu wollen; etwa daß unter dem Scheine einer leichten Konversation das Denken und das Abstrakte eingeschwärzt werden sollte, so daß es unbekannterweise, und ohne eben einen Abscheu erweckt zu haben, sich in die Gesellschaft eingeschlichen [hätte] und gar von der Gesellschaft selbst unmerklich hereingezogen oder, wie die Schwaben sich ausdrücken, hereingezäunselt worden wäre und nun der Autor dieser Verwicklung diesen sonst fremden Gast, nämlich das [575] Abstrakte, aufdeckte, den die ganze Gesellschaft unter einem anderen Titel als einen guten Bekannten behandelt und anerkannt hätte. Solche Erkennungsszenen, wodurch die Welt wider Willen belehrt werden soll, haben den nicht zu entschuldigenden Fehler an sich, daß sie zugleich beschämen und der Machinist sich einen kleinen Ruhm erkünsteln wollte, so daß jene Beschämung und diese Eitelkeit die Wirkung aufheben, denn sie stoßen eine um diesen Preis erkaufte Belehrung vielmehr wieder hinweg.</p>
+<p>Auch wird es nicht darauf angelegt, hinterlistigerweise die schöne Welt mit dem Denken oder dem Abstrakten versöhnen zu wollen; etwa daß unter dem Scheine einer leichten Konversation das Denken und das Abstrakte eingeschwärzt werden sollte, so daß es unbekannterweise, und ohne eben einen Abscheu erweckt zu haben, sich in die Gesellschaft eingeschlichen [hätte] und gar von der Gesellschaft selbst unmerklich hereingezogen oder, wie die Schwaben sich ausdrücken, hereingezäunselt worden wäre und nun der Autor dieser Verwicklung diesen sonst fremden Gast, nämlich das <span class="page">[575]</span> Abstrakte, aufdeckte, den die ganze Gesellschaft unter einem anderen Titel als einen guten Bekannten behandelt und anerkannt hätte. Solche Erkennungsszenen, wodurch die Welt wider Willen belehrt werden soll, haben den nicht zu entschuldigenden Fehler an sich, daß sie zugleich beschämen und der Machinist sich einen kleinen Ruhm erkünsteln wollte, so daß jene Beschämung und diese Eitelkeit die Wirkung aufheben, denn sie stoßen eine um diesen Preis erkaufte Belehrung vielmehr wieder hinweg.</p>
 <p>Ohnehin wäre die Anlegung eines solchen Planes schon verdorben; denn zu seiner Ausführung wird erfordert, daß das Wort des Rätsels nicht zum voraus ausgesprochen sei. Dies ist aber durch die Aufschrift schon geschehen; in dieser, wenn dieser Aufsatz mit solcher Hinterlist umginge, hätten die Worte nicht gleich von Anfang auftreten dürfen, sondern, wie der Minister in der Komödie, das ganze Spiel hindurch im Überrocke herumgehen und erst in der letzten Szene ihn aufknöpfen und den Stern der Weisheit herausblitzen lassen müssen. Die Aufknöpfung eines metaphysischen Oberrocks nähme sich hier nicht einmal so gut aus wie die Aufknöpfung des ministeriellen, denn was jene an den Tag brächte, wäre weiter nichts als ein paar Worte; denn das Beste vom Spaße sollte ja eigentlich darin liegen, daß es sich zeigte, daß die Gesellschaft längst im Besitze der Sache selbst war; sie gewönne also am Ende nur den Namen, dahingegen der Stern des Ministers etwas Reelleres, einen Beutel mit Geld, bedeutet.</p>
-<p>Was Denken, was abstrakt ist – daß dies jeder Anwesende wisse, wird in guter Gesellschaft vorausgesetzt, und in solcher befinden wir uns. Die Frage ist allein danach, <em>wer</em> es sei, der abstrakt denke. Die Absicht ist, wie schon erinnert, nicht die, sie mit diesen Dingen zu versöhnen, ihr zuzumuten, sich mit etwas Schwerem abzugeben, ihr ins Gewissen darüber zu reden, daß sie leichtsinnigerweise so etwas vernachlässige, [576] was für ein mit der Vernunft begabtes Wesen rang- und standesgemäß sei. Vielmehr ist die Absicht, die schöne Welt mit sich selbst darüber zu versöhnen, wenn sie sich anders eben nicht ein Gewissen über diese Vernachlässigung macht, aber doch vor dem abstrakten Denken als vor etwas Hohem einen gewissen Respekt wenigstens innerlich hat und davon wegsieht, nicht weil es ihr zu gering, sondern weil es ihr zu hoch, nicht weil es zu gemein, sondern zu vornehm, oder umgekehrt, weil es ihr eine <em>Espèce</em>, etwas Besonderes zu sein scheint, etwas, wodurch man nicht in der allgemeinen Gesellschaft sich auszeichnet, wie durch einen neuen Putz, sondern wodurch man sich vielmehr, wie durch ärmliche Kleidung oder auch durch reiche, wenn sie auch aus alt gefaßten Edelsteinen oder einer noch so reichen Stickerei besteht, die aber längst chinesisch geworden ist, von der Gesellschaft ausschließt oder sich darin lächerlich macht.</p>
+<p>Was Denken, was abstrakt ist – daß dies jeder Anwesende wisse, wird in guter Gesellschaft vorausgesetzt, und in solcher befinden wir uns. Die Frage ist allein danach, <em>wer</em> es sei, der abstrakt denke. Die Absicht ist, wie schon erinnert, nicht die, sie mit diesen Dingen zu versöhnen, ihr zuzumuten, sich mit etwas Schwerem abzugeben, ihr ins Gewissen darüber zu reden, daß sie leichtsinnigerweise so etwas vernachlässige, <span class="page">[576]</span> was für ein mit der Vernunft begabtes Wesen rang- und standesgemäß sei. Vielmehr ist die Absicht, die schöne Welt mit sich selbst darüber zu versöhnen, wenn sie sich anders eben nicht ein Gewissen über diese Vernachlässigung macht, aber doch vor dem abstrakten Denken als vor etwas Hohem einen gewissen Respekt wenigstens innerlich hat und davon wegsieht, nicht weil es ihr zu gering, sondern weil es ihr zu hoch, nicht weil es zu gemein, sondern zu vornehm, oder umgekehrt, weil es ihr eine <em>Espèce</em>, etwas Besonderes zu sein scheint, etwas, wodurch man nicht in der allgemeinen Gesellschaft sich auszeichnet, wie durch einen neuen Putz, sondern wodurch man sich vielmehr, wie durch ärmliche Kleidung oder auch durch reiche, wenn sie auch aus alt gefaßten Edelsteinen oder einer noch so reichen Stickerei besteht, die aber längst chinesisch geworden ist, von der Gesellschaft ausschließt oder sich darin lächerlich macht.</p>
 <p>Wer denkt abstrakt? Der ungebildete Mensch, nicht der gebildete. Die gute Gesellschaft denkt darum nicht abstrakt, weil es zu leicht ist, weil es zu niedrig ist, niedrig nicht dem äußeren Stande nach, nicht aus einem leeren Vornehmtun, das sich über das wegzusetzen stellt, was es nicht vermag, sondern wegen der inneren Geringheit der Sache.</p>
 <p>Das Vorurteil und die Achtung für das abstrakte Denken ist so groß, daß feine Nasen hier eine Satire oder Ironie zum vorauswittern werden; allein, da sie Leser des <em>Morgenblattes</em> sind, wissen sie, daß auf eine Satire ein Preis gesetzt ist und daß ich also ihn lieber zu verdienen glauben und darum konkurrieren als hier schon ohne weiteres meine Sachen hergeben würde.</p>
-<p>Ich brauche für meinen Satz nur Beispiele anzuführen, von denen Jedermann zugestehen wird, daß sie ihn enthalten. Es wird also ein Mörder zur Richtstätte geführt. Dem gemeinen Volke ist er nichts weiter als ein Mörder. Damen machen [577] vielleicht die Bemerkung, daß er ein kräftiger, schöner, interessanter Mann ist. Jenes Volk findet die Bemerkung entsetzlich: was, ein Mörder schön? wie kann [man] so schlechtdenkend sein und einen Mörder schön nennen; ihr seid auch wohl etwas nicht viel Besseres! Dies ist die Sittenverderbnis, die unter den vornehmen Leuten herrscht, setzt vielleicht der Priester hinzu, der den Grund der Dinge und die Herzen kennt.</p>
+<p>Ich brauche für meinen Satz nur Beispiele anzuführen, von denen Jedermann zugestehen wird, daß sie ihn enthalten. Es wird also ein Mörder zur Richtstätte geführt. Dem gemeinen Volke ist er nichts weiter als ein Mörder. Damen machen <span class="page">[577]</span> vielleicht die Bemerkung, daß er ein kräftiger, schöner, interessanter Mann ist. Jenes Volk findet die Bemerkung entsetzlich: was, ein Mörder schön? wie kann [man] so schlechtdenkend sein und einen Mörder schön nennen; ihr seid auch wohl etwas nicht viel Besseres! Dies ist die Sittenverderbnis, die unter den vornehmen Leuten herrscht, setzt vielleicht der Priester hinzu, der den Grund der Dinge und die Herzen kennt.</p>
 <p>Ein Menschenkenner sucht den Gang auf, den die Bildung des Verbrechers genommen, findet in seiner Geschichte schlechte Erziehung, schlechte Familienverhältnisse des Vaters und der Mutter, irgendeine ungeheure Härte bei einem leichteren Vergehen dieses Menschen, die ihn gegen die bürgerliche Ordnung erbitterte, eine erste Rückwirkung dagegen, die ihn daraus vertrieb und es ihm jetzt nur durch Verbrechen sich noch zu erhalten möglich machte. – Es kann wohl Leute geben, die, wenn sie solches hören, sagen werden: der will diesen Mörder entschuldigen! Erinnere ich mich doch, in meiner Jugend einen Bürgermeister klagen gehört [zu haben], daß es die Bücherschreiber zu weit treiben und Christentum und Rechtschaffenheit ganz auszurotten suchen; es habe einer eine Verteidigung des Selbstmordes geschrieben; schrecklich, gar zu schrecklich! – Es ergab sich aus weiterer Nachfrage, daß <em>Werthers Leiden</em> verstanden waren.</p>
-<p>Dies heißt abstrakt gedacht, in dem Mörder nichts als dies Abstrakte, daß er ein Mörder ist, zu sehen und durch diese einfache Qualität alles übrige menschliche Wesen an ihm [zu] vertilgen. Ganz anders eine feine, empfindsame Leipziger Welt. Sie bestreute und beband das Rad und den Verbrecher, der darauf geflochten war, mit Blumenkränzen. – Dies ist aber wieder die entgegengesetzte Abstraktion. Die Christen mögen wohl Rosenkreuzerei oder vielmehr Kreuzroserei [578] treiben, das Kreuz mit Rosen umwinden. Das Kreuz ist der längst geheiligte Galgen und Rad. Es hat seine einseitige Bedeutung, das Werkzeug entehrender Strafe zu sein, verloren und kennt im Gegenteil die Vorstellung des höchsten Schmerzes und der tiefsten Verwerfung, zusammen mit der freudigsten Wonne und göttlicher Ehre. Hingegen das Leipziger [Kreuz], mit Veilchen und Klatschrosen eingebunden, ist eine Kotzebuesche Versöhnung, eine Art liederlicher Verträglichkeit der Empfindsamkeit mit dem Schlechten.</p>
+<p>Dies heißt abstrakt gedacht, in dem Mörder nichts als dies Abstrakte, daß er ein Mörder ist, zu sehen und durch diese einfache Qualität alles übrige menschliche Wesen an ihm [zu] vertilgen. Ganz anders eine feine, empfindsame Leipziger Welt. Sie bestreute und beband das Rad und den Verbrecher, der darauf geflochten war, mit Blumenkränzen. – Dies ist aber wieder die entgegengesetzte Abstraktion. Die Christen mögen wohl Rosenkreuzerei oder vielmehr Kreuzroserei <span class="page">[578]</span> treiben, das Kreuz mit Rosen umwinden. Das Kreuz ist der längst geheiligte Galgen und Rad. Es hat seine einseitige Bedeutung, das Werkzeug entehrender Strafe zu sein, verloren und kennt im Gegenteil die Vorstellung des höchsten Schmerzes und der tiefsten Verwerfung, zusammen mit der freudigsten Wonne und göttlicher Ehre. Hingegen das Leipziger [Kreuz], mit Veilchen und Klatschrosen eingebunden, ist eine Kotzebuesche Versöhnung, eine Art liederlicher Verträglichkeit der Empfindsamkeit mit dem Schlechten.</p>
 <p>Ganz anders hörte ich einst eine gemeine alte Frau, ein Spitalweib, die Abstraktion des Mörders töten und ihn zur Ehre lebendig machen. Das abgeschlagene Haupt war aufs Schaffot gelegt, und es war Sonnenschein; wie doch so schön, sagte sie, Gottes Gnadensonne <em>Binders</em> Haupt beglänzt! – Du bist nicht wert, daß dich die Sonne bescheint, sagt man zu einem Wicht, über den man sich erzürnt. Jene Frau sah, daß der Mörderkopf von der Sonne beschienen wurde und es also auch noch wert war. Sie erhob ihn von der Strafe des Schaffots in die Sonnengnade Gottes, brachte nicht durch ihre Veilchen und ihre empfindsame Eitelkeit die Versöhnung zustande, sondern sah in der höheren Sonne ihn zu Gnaden aufgenommen.</p>
-<p>Alte, ihre Eier sind faul, sagt die Einkäuferin zur Hökersfrau. Was, entgegnet diese, meine Eier faul? Sie mag mir faul sein! Sie soll mir das von meinen Eiern sagen? Sie? Haben ihren Vater nicht die Läuse an der Landstraße aufgefressen, ist nicht ihre Mutter mit den Franzosen fortgelaufen und ihre Großmutter im Spital gestorben, – schaff sie sich für ihr Flitterhalstuch ein ganzes Hemd an; man weiß wohl, wo sie dies Halstuch und ihre Mützen her hat; wenn die Offiziere nicht wären, war jetzt manche nicht so geputzt, und wenn die gnädigen Frauen mehr auf ihre Haushaltung sähen, säße manche im Stockhause, – flick sie sich nur die Löcher in den Strümpfen! – Kurz, sie läßt keinen guten Faden an ihr. Sie denkt abstrakt und subsumiert sie nach Halstuch, [579] Mütze, Hemd usf. wie nach den Fingern und anderen Partien, auch nach [dem] Vater und der ganzen Sippschaft, ganz allein unter das Verbrechen, daß sie die Eier faul gefunden hat; alles an ihr ist durch und durch mit diesen faulen Eiern gefärbt, dahingegen jene Offiziere, von denen die Hökersfrau sprach – wenn anders, wie sehr zu zweifeln, etwas daran ist –, ganz andere Dinge an ihr zu sehen bekommen mögen.</p>
+<p>Alte, ihre Eier sind faul, sagt die Einkäuferin zur Hökersfrau. Was, entgegnet diese, meine Eier faul? Sie mag mir faul sein! Sie soll mir das von meinen Eiern sagen? Sie? Haben ihren Vater nicht die Läuse an der Landstraße aufgefressen, ist nicht ihre Mutter mit den Franzosen fortgelaufen und ihre Großmutter im Spital gestorben, – schaff sie sich für ihr Flitterhalstuch ein ganzes Hemd an; man weiß wohl, wo sie dies Halstuch und ihre Mützen her hat; wenn die Offiziere nicht wären, war jetzt manche nicht so geputzt, und wenn die gnädigen Frauen mehr auf ihre Haushaltung sähen, säße manche im Stockhause, – flick sie sich nur die Löcher in den Strümpfen! – Kurz, sie läßt keinen guten Faden an ihr. Sie denkt abstrakt und subsumiert sie nach Halstuch, <span class="page">[579]</span> Mütze, Hemd usf. wie nach den Fingern und anderen Partien, auch nach [dem] Vater und der ganzen Sippschaft, ganz allein unter das Verbrechen, daß sie die Eier faul gefunden hat; alles an ihr ist durch und durch mit diesen faulen Eiern gefärbt, dahingegen jene Offiziere, von denen die Hökersfrau sprach – wenn anders, wie sehr zu zweifeln, etwas daran ist –, ganz andere Dinge an ihr zu sehen bekommen mögen.</p>
 <p>Um von der Magd auf den Bedienten zu kommen, so ist kein Bedienter schlechter daran als bei einem Manne von wenigem Stande und wenigem Einkommen, und um so besser daran, je vornehmer sein Herr ist. Der gemeine Mensch denkt wieder abstrakter, er tut vornehm gegen den Bedienten und verhält sich zu diesem nur als zu einem Bedienten; an diesem einen Prädikate hält er fest. Am besten befindet sich der Bediente bei den Franzosen. Der vornehme Mann ist familiär mit dem Bedienten, der Franzose sogar gut Freund mit ihm; dieser führt, wenn sie allein sind, das große Wort, man sehe Diderots <em>Jacques et son maître</em>, der Herr tut nichts als Prisen-Tabak nehmen und nach der Uhr sehen und läßt den Bedienten in allem Übrigen gewähren. Der vornehme Mann weiß, daß der Bediente nicht nur Bedienter ist, sondern auch die Stadtneuigkeiten weiß, die Mädchen kennt, gute Anschläge im Kopfe hat; er fragt ihn darüber, und der Bediente darf sagen, was er über das weiß, worüber der Prinzipal frug. Beim französischen Herrn darf der Bediente nicht nur dies, sondern auch die Materie aufs Tapet bringen, seine Meinung haben und behaupten, und wenn der Herr etwas will, so geht es nicht mit Befehl, sondern er muß dem Bedienten zuerst seine Meinung einräsonieren und ihm ein gutes Wort darum geben, daß seine Meinung die Oberhand behält.</p>
-<p>Im Militär kommt derselbe Unterschied vor; beim preußischen kann der Soldat geprügelt werden, er ist also eine [580] Kanaille; denn was geprügelt zu werden das passive Recht hat, ist eine Kanaille. So gilt der gemeine Soldat dem Offizier für dies Abstraktum eines prügelbaren Subjekts, mit dem ein Herr, der Uniform und <em>Porte d'épée</em> hat, sich abgeben muß, und das ist, um sich dem Teufel zu ergeben. [581]</p><a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="hegel-theme"><svg class="lucide lucide-sun-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+<p>Im Militär kommt derselbe Unterschied vor; beim preußischen kann der Soldat geprügelt werden, er ist also eine <span class="page">[580]</span> Kanaille; denn was geprügelt zu werden das passive Recht hat, ist eine Kanaille. So gilt der gemeine Soldat dem Offizier für dies Abstraktum eines prügelbaren Subjekts, mit dem ein Herr, der Uniform und <em>Porte d'épée</em> hat, sich abgeben muß, und das ist, um sich dem Teufel zu ergeben. <span class="page">[581]</span></p><a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 <script id="theme-toggle-script">
 (function () {
   var root = document.documentElement;
   var btn = document.getElementById('theme-toggle');
   if (!btn) return;
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var storageKey = btn.getAttribute('data-storage-key') || 'hegel-theme';
+  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
   function current() {
     var t = root.getAttribute('data-theme');
     if (t === 'dark' || t === 'light') return t;
     return mq && mq.matches ? 'dark' : 'light';
+  }
+  function stored() {
+    try {
+      var t = localStorage.getItem(storageKey);
+      return t === 'dark' || t === 'light' ? t : null;
+    } catch (e) {
+      return null;
+    }
   }
   function label() {
     var dark = current() === 'dark';
@@ -114,16 +146,32 @@ html:not([data-theme="light"]) #theme-toggle:hover,html:not([data-theme="light"]
       btn.title = text;
     }
   }
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    label();
+  }
   btn.addEventListener('click', function () {
     var next = current() === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
+    apply(next);
     try { localStorage.setItem(storageKey, next); } catch (e) {}
-    label();
   });
   if (mq) {
-    if (mq.addEventListener) mq.addEventListener('change', label);
-    else if (mq.addListener) mq.addListener(label);
+    var onSystemChange = function () {
+      if (stored()) return;
+      apply(mq.matches ? 'dark' : 'light');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
   }
+  window.addEventListener('storage', function (e) {
+    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
+      apply(e.newValue);
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    var saved = stored();
+    if (saved) apply(saved);
+  });
   label();
 })();
 </script>
