@@ -3,6 +3,17 @@
 <title>Das aelteste Systemprogramm des deutschen Idealismus</title><style>
 /* Book-library theme: shared across every reading and index page.
    Colour roles are declared once as custom properties. */
+/* Registered colour tokens let the page ease between the two themes:
+   changing data-theme interpolates these values, and every var() that
+   reads them follows the same fade. */
+@property --paper{syntax:"<color>";inherits:true;initial-value:#e2d7ba}
+@property --ink{syntax:"<color>";inherits:true;initial-value:#322d25}
+@property --ink-soft{syntax:"<color>";inherits:true;initial-value:#5e5441}
+@property --ink-marker{syntax:"<color>";inherits:true;initial-value:#998e7a}
+@property --accent{syntax:"<color>";inherits:true;initial-value:#785127}
+@property --line{syntax:"<color>";inherits:true;initial-value:rgba(78,68,50,.45)}
+@property --line-strong{syntax:"<color>";inherits:true;initial-value:rgba(78,68,50,.34)}
+@property --surface{syntax:"<color>";inherits:true;initial-value:#f0e7d0}
 :root{
   color-scheme:light;
   --paper:#e2d7ba;
@@ -10,12 +21,12 @@
   --ink-soft:#5e5441;
   --ink-marker:#998e7a;
   --accent:#785127;
-  --line:rgba(78,68,50,.2);
+  --line:rgba(78,68,50,.45);
   --line-strong:rgba(78,68,50,.34);
   --surface:#f0e7d0;
   --card-shadow:0 2px 4px rgba(70,58,36,.18),0 4px 10px -2px rgba(70,58,36,.14),0 14px 30px -16px rgba(70,58,36,.3);
 }
-html{font-size:18px;background:var(--paper)}
+html{font-size:18px;background:var(--paper);transition:--paper .4s cubic-bezier(.2,.7,.2,1),--ink .4s cubic-bezier(.2,.7,.2,1),--ink-soft .4s cubic-bezier(.2,.7,.2,1),--ink-marker .4s cubic-bezier(.2,.7,.2,1),--accent .4s cubic-bezier(.2,.7,.2,1),--line .4s cubic-bezier(.2,.7,.2,1),--line-strong .4s cubic-bezier(.2,.7,.2,1),--surface .4s cubic-bezier(.2,.7,.2,1)}
 body{font-family:Georgia,"Noto Serif CJK SC",serif;line-height:1.62;margin:0 auto;padding:1em 1.1em 3em;max-width:42em;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 h1,h2,h3,h4{color:var(--ink);line-height:1.4;font-weight:700;text-wrap:balance}
 h1{font-size:2rem;line-height:1.28;margin:1.2em 0 .55em;text-align:center;letter-spacing:.01em}
@@ -32,11 +43,10 @@ h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:4.5em}
 .note{color:var(--ink-soft);font-size:.92em;padding:0;margin:.9em 0 1.1em}
 .page,a.noteref:link,a.noteref:visited{color:var(--ink-marker);font-size:.86em;font-variant-numeric:tabular-nums}
 a.noteref:link,a.noteref:visited{text-decoration:none}
-.book-downloads{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4em .55em;margin:.2em 0 1.5em;padding:.62em 1em;font-size:.9em;line-height:1.42;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow)}
-.book-downloads-label{margin-right:.25em;color:var(--ink-soft);white-space:nowrap}
-.book-downloads a{display:inline-block;padding:.16em .85em;color:var(--ink);text-decoration:none;border:1px solid var(--line-strong);border-radius:999px}
+.book-downloads{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:.55em;margin:.2em 0 1.5em;font-size:.9em;line-height:1.42}
+.book-downloads a{display:inline-block;padding:.38em .95em;color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--card-shadow);transition:box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .book-downloads a:hover,.book-downloads a:focus-visible{color:var(--accent);border-color:var(--accent)}
-.toc{margin:1.4em 0 2.6em;padding:1.05em 1.35em 1.2em;font-size:.94em;line-height:1.55;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow)}
+.toc{margin:1.4em 0 2.6em;padding:1.05em 1.35em 1.2em;font-size:.94em;line-height:1.55;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow);transition:box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .toc ol{list-style:none;margin:0;padding:0}
 .toc li{margin:0}
 .toc a{display:block;padding:.17em 0;color:var(--ink);text-decoration:none}
@@ -53,20 +63,20 @@ a.noteref:link,a.noteref:visited{text-decoration:none}
 .toc a:focus-visible{outline-offset:1px}
 body>.toc{margin-top:.1em;margin-bottom:1em}
 body>.toc a{padding:.34em 0;font-size:1em}
-#theme-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font:inherit;font-size:.82em;line-height:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;transition:color .22s ease,transform .16s ease}
+#theme-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font:inherit;font-size:.82em;line-height:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;transition:color .22s ease,border-color .22s ease,transform .16s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 #theme-toggle{right:.75em}
 #back-link{left:.75em}
-#theme-toggle:hover,#back-link:hover,#theme-toggle:focus-visible,#back-link:focus-visible{color:var(--accent)}
+#theme-toggle:hover,#back-link:hover,#theme-toggle:focus-visible,#back-link:focus-visible{color:var(--accent);border-color:var(--accent)}
 #theme-toggle:active,#back-link:active{transform:scale(.94)}
-#theme-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .22s ease,transform .4s cubic-bezier(.2,.7,.2,1)}
+#theme-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .4s cubic-bezier(.2,.7,.2,1),transform .4s cubic-bezier(.2,.7,.2,1)}
 #back-link svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
 .theme-icon-sun{opacity:1;transform:rotate(0deg) scale(1)}
 .theme-icon-moon{opacity:0;transform:rotate(-70deg) scale(.55)}
 html[data-theme="dark"] .theme-icon-sun{opacity:0;transform:rotate(70deg) scale(.55)}
 html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(1)}
-@media (max-width:34em){.toc{padding:.95em 1.05em 1.05em;border-radius:15px}.book-downloads{padding:.58em .8em;border-radius:15px}}
+@media (max-width:34em){.toc{padding:.95em 1.05em 1.05em;border-radius:15px}}
 @media (max-width:56em){body{padding-top:2.8em}}
-@media (prefers-reduced-motion:reduce){#theme-toggle svg,#theme-toggle,#back-link{transition:none}}
+@media (prefers-reduced-motion:reduce){html,.toc,.book-downloads a,#theme-toggle svg,#theme-toggle,#back-link{transition:none}}
 @media print{#theme-toggle,#back-link,.book-downloads{display:none}}
 </style><meta name="color-scheme" content="light dark"/>
 <script>(function () {
@@ -101,7 +111,7 @@ html[data-theme="dark"]{
 </style>
 </head><body>
 <h1 id="book-title">Das älteste Systemprogramm des deutschen Idealismus</h1>
-<div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><span class="book-downloads-label">Herunterladen</span><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.epub" download="Das aelteste Systemprogramm des deutschen Idealismus.epub">EPUB</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.md" download="Das aelteste Systemprogramm des deutschen Idealismus.md">Markdown</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.txt" download="Das aelteste Systemprogramm des deutschen Idealismus.txt">TXT</a></div>
+<div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.epub" download="Das aelteste Systemprogramm des deutschen Idealismus.epub">EPUB</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.md" download="Das aelteste Systemprogramm des deutschen Idealismus.md">Markdown</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.txt" download="Das aelteste Systemprogramm des deutschen Idealismus.txt">TXT</a></div>
 <h2 id="sec-1">Georg Wilhelm Friedrich Hegel</h2>
 <p>– <em>eine Ethik.</em> Da die ganze Metaphysik künftig in die<em> Moral</em> fällt – wovon Kant mit seinen beiden praktischen Postulaten nur ein <em>Beispiel</em> gegeben, nichts <em>erschöpft</em> hat –, so wird diese Ethik nichts anderes als ein vollständiges System aller Ideen oder, was dasselbe ist, aller praktischen Postulate sein. Die erste Idee ist natürlich die Vorstellung <em>von mir selbst</em> als einem absolut freien Wesen. Mit dem freien, selbstbewußten Wesen tritt zugleich eine ganze <em>Welt</em> – aus dem Nichts hervor – die einzig wahre und gedenkbare<em> Schöpfung aus Nichts</em>. – Hier werde ich auf die Felder der Physik herabsteigen; die Frage ist diese: Wie muß eine Welt für ein moralisches Wesen beschaffen sein? Ich möchte unserer langsamen, an Experimenten mühsam schreitenden Physik einmal wieder Flügel geben.</p>
 <p>So, wenn die Philosophie die Ideen, die Erfahrung die Data angibt, können wir endlich die Physik im Großen bekommen, die ich von späteren Zeitaltern erwarte. Es scheint nicht, daß die jetzige Physik einen schöpferischen Geist, wie der unsrige ist oder sein soll, befriedigen könne.</p>
