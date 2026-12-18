@@ -32,7 +32,7 @@
 }
 html{font-size:18px;background:var(--paper);transition:--paper .4s cubic-bezier(.2,.7,.2,1),--ink .4s cubic-bezier(.2,.7,.2,1),--ink-soft .4s cubic-bezier(.2,.7,.2,1),--ink-marker .4s cubic-bezier(.2,.7,.2,1),--accent .4s cubic-bezier(.2,.7,.2,1),--line .4s cubic-bezier(.2,.7,.2,1),--line-strong .4s cubic-bezier(.2,.7,.2,1),--surface .4s cubic-bezier(.2,.7,.2,1)}
 body{font-family:Georgia,"Noto Serif CJK SC",serif;line-height:1.62;margin:0 auto;padding:1em 1.1em 3em;max-width:42em;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-h1,h2,h3,h4{color:var(--ink);line-height:1.4;font-weight:700;text-wrap:balance}
+h1,h2,h3,h4{color:var(--ink);line-height:1.4;font-weight:700}
 h1{font-size:2rem;line-height:1.28;margin:1.2em 0 .55em;text-align:center;letter-spacing:.01em}
 h2{font-size:1.5rem;margin:1.5em 0 .4em}
 h3{font-size:1.45rem;margin:1.45em 0 .4em}
@@ -82,6 +82,44 @@ html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(
 @media (max-width:56em){body{padding-top:2.8em}}
 @media (prefers-reduced-motion:reduce){html,.toc,.book-downloads a,#theme-toggle svg,#theme-toggle,#back-link{transition:none}}
 @media print{#theme-toggle,#back-link,.book-downloads{display:none}}
+
+/* Device adaptation.  Headings wrap greedily to the right edge like body
+   text; no language-specific or balanced line breaking is applied.  Wide
+   screens scale the root size from 18px to at most 22px; narrow screens get
+   slightly smaller gutters, and the smallest screens scale the title and
+   tighten TOC indentation.  Touch controls grow to 44px while TOC line
+   spacing stays exactly as it is on every device. */
+html{-webkit-tap-highlight-color:transparent}
+html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
+@media (max-width:34em){
+  body{padding-left:.95em;padding-right:.95em}
+}
+@media (max-width:23em){
+  html{font-size:17px}
+  h1{font-size:1.8rem}
+  .toc li.section{padding-left:.85em}
+  .toc li.section.toc-depth-3{padding-left:1.7em}
+  .toc li.section.toc-depth-4{padding-left:2.55em}
+  .toc li.section.toc-depth-5{padding-left:3.4em}
+  .toc li.section.toc-depth-6{padding-left:4.25em}
+}
+@media (max-width:34em), (hover:none) and (pointer:coarse){
+  #theme-toggle,#back-link{width:44px;height:44px}
+  #theme-toggle svg,#back-link svg{width:1.5em;height:1.5em}
+  .book-downloads a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px}
+}
+/* On touchscreens a tap leaves :hover matched on the element.  Return the
+   text, border and decoration colours to their resting values there while
+   keeping :focus-visible styles for keyboard users. */
+@media (hover:none){
+  a:hover{color:var(--ink-soft);text-decoration-color:var(--ink-marker)}
+  .book-downloads a:hover{color:var(--ink);border-color:var(--line);text-decoration-color:currentColor}
+  .toc a:hover{color:var(--ink);text-decoration-color:currentColor}
+  .toc li.section a:hover{color:var(--ink-soft);text-decoration-color:currentColor}
+  #theme-toggle:hover,#back-link:hover{color:var(--ink-soft);border-color:var(--line)}
+  .book a.noteref:hover{color:var(--ink-marker)}
+  .book a.notenumber:hover{color:inherit}
+}
 </style>
 <meta name="color-scheme" content="light dark"/>
 <script>(function () {
