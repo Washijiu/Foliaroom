@@ -155,6 +155,77 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
     pointer-events: none;
   }
 }
+/* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
+.book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.book-search-icon{position:absolute;top:50%;left:.82rem;display:block;width:1rem;height:1rem;color:var(--ink-soft);transform:translateY(-50%);pointer-events:none;transition:color .22s ease}
+.book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink);background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none}
+.book-search-input::placeholder{color:var(--ink-soft);opacity:.82;text-overflow:ellipsis}
+.book-search-input::-webkit-search-decoration,.book-search-input::-webkit-search-cancel-button,.book-search-input::-webkit-search-results-button{-webkit-appearance:none;display:none}
+.book-search-form:focus-within{border-color:var(--accent)}
+.book-search-clear{position:absolute;top:0;right:.1rem;display:flex;align-items:center;justify-content:center;width:1.8rem;height:100%;margin:0;padding:0;font:inherit;line-height:1;color:var(--ink-soft);background:transparent;border:0;border-radius:999px;cursor:pointer;transition:color .22s ease}
+.book-search-clear[hidden]{display:none}
+.book-search-clear svg{display:block;width:.82rem;height:.82rem;pointer-events:none}
+.book-search-results{position:fixed;top:calc(.615rem + 1.804rem + .65rem);bottom:.615rem;left:.615rem;z-index:19;display:flex;flex-direction:column;box-sizing:border-box;width:calc(1.804rem + .55rem + clamp(12.5rem,16vw,17rem));margin:0;padding:.65rem 0 .45rem;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.9rem;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;animation:book-search-drawer-in .2s cubic-bezier(.2,.7,.2,1) both}
+.book-search-results[hidden]{display:none}
+.book-search-results.is-closing{animation:book-search-drawer-out .2s cubic-bezier(.2,.7,.2,1) both;pointer-events:none}
+@keyframes book-search-drawer-in{from{opacity:0;transform:translateX(-.6rem)}to{opacity:1;transform:translateX(0)}}
+@keyframes book-search-drawer-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-.6rem)}}
+@keyframes book-search-panel-in{from{opacity:0;transform:translateY(-.35rem)}to{opacity:1;transform:translateY(0)}}
+.book-search-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:.5rem;min-height:2rem;margin:0;padding:0 .45rem .3rem 1.05rem}
+.book-search-summary{flex:1;min-width:0;margin:0;color:var(--ink-soft);font-size:.78rem;line-height:1.5;letter-spacing:.01em;text-align:left}
+.book-search-close{display:flex;flex:none;align-items:center;justify-content:center;width:2rem;height:2rem;margin:0;padding:0;font:inherit;line-height:1;color:var(--ink-soft);background:transparent;border:1px solid transparent;border-radius:999px;cursor:pointer;transition:color .22s ease,border-color .22s ease}
+.book-search-close svg{display:block;width:.95rem;height:.95rem;pointer-events:none}
+.book-search-close:focus-visible,.book-search-result:focus-visible{outline-offset:-2px}
+.book-search-scroll{flex:1 1 auto;min-height:0;padding:0 .45rem .1rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink-soft) transparent}
+@media (hover:hover) and (pointer:fine){
+  .book-search-scroll::-webkit-scrollbar{width:8px}
+  .book-search-scroll::-webkit-scrollbar-track{background:transparent}
+  .book-search-scroll::-webkit-scrollbar-thumb{background-color:var(--ink-soft);border:2px solid transparent;border-radius:999px;background-clip:content-box}
+  .book-search-form:hover{border-color:var(--accent)}
+  .book-search-form:hover .book-search-icon,.book-search-clear:hover,.book-search-close:hover{color:var(--accent)}
+  .book-search-close:hover{border-color:var(--accent)}
+  .book-search-result:hover{background:rgba(180,140,90,.11);background:color-mix(in srgb,var(--accent) 11%,transparent)}
+}
+.book-search-list{list-style:none;margin:0;padding:0}
+.book-search-item{margin:0;padding:0}
+.book-search-result{display:block;box-sizing:border-box;width:100%;margin:0;padding:.55rem .65rem .6rem;font:inherit;color:inherit;text-align:left;background:transparent;border:0;border-radius:11px;cursor:pointer;transition:background-color .16s ease}
+.book-search-result.is-active{background:rgba(180,140,90,.16);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.book-search-result:focus-visible{background:rgba(180,140,90,.13);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.book-search-meta{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;margin:0 0 .18rem}
+.book-search-context{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-soft);font-size:.71rem;line-height:1.5;letter-spacing:.015em}
+.book-search-count{flex:none;white-space:nowrap;color:var(--ink-soft);font-size:.69rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.book-search-count[hidden],.book-search-context[hidden]{display:none}
+.book-search-snippet{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:.88rem;line-height:1.62;overflow-wrap:anywhere}
+.book-search-snippet mark{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);border-radius:2px;padding:0}
+.book-search-hit{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (max-width:34em),(hover:none) and (pointer:coarse){
+  .book-search::before{content:"";position:fixed;top:0;right:0;left:0;z-index:9;height:calc(.615rem + 44px + .55rem);background:transparent;pointer-events:none}
+  .book-search.is-open::before{background:var(--paper)}
+  .book-search-form{left:50%;top:.615rem;width:min(calc(100vw - 88px - 2.13rem),26rem);height:44px;padding-right:.12rem;font-size:1rem;transform:translateX(-50%)}
+  .book-search-icon{left:.95rem;width:1.05rem;height:1.05rem}
+  .book-search-input{padding:0 2.75rem 0 2.55rem}
+  .book-search-clear{right:0;width:44px}
+  .book-search-clear svg{width:.95rem;height:.95rem}
+  .book-search-results{top:calc(.615rem + 44px + .55rem);right:0;bottom:0;left:0;width:auto;max-height:none;padding:.2rem 0 .35rem;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
+  .book-search-head{box-sizing:border-box;width:100%;max-width:42rem;min-height:44px;margin:0 auto;padding:.1rem .55rem .1rem 1.05rem}
+  .book-search-summary{font-size:.86rem}
+  .book-search-close{width:44px;height:44px}
+  .book-search-close svg{width:1.05rem;height:1.05rem}
+  .book-search-scroll{box-sizing:border-box;width:100%;max-width:42rem;margin:0 auto;padding:0 .5rem .1rem}
+  .book-search-result{min-height:44px;padding:.55rem .6rem .62rem;border-radius:10px}
+  .book-search-context{font-size:.76rem}
+  .book-search-count{font-size:.74rem}
+  .book-search-snippet{-webkit-line-clamp:2;font-size:.94rem;line-height:1.6}
+}
+@media (prefers-reduced-motion:reduce){
+  .book-search-form,.book-search-icon,.book-search-clear,.book-search-close,.book-search-result{transition:none}
+  .book-search-results,.book-search-results.is-closing{animation:none}
+}
+@media print{
+  .book-search{display:none!important}
+  .book-search-hit{color:inherit!important;background:transparent!important}
+}
 </style>
 <meta name="color-scheme" content="light dark"/>
 <script>(function () {

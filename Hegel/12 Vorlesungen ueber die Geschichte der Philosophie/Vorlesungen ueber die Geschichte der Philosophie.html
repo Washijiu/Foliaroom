@@ -151,6 +151,77 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
     pointer-events: none;
   }
 }
+/* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
+.book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.book-search-icon{position:absolute;top:50%;left:.82rem;display:block;width:1rem;height:1rem;color:var(--ink-soft);transform:translateY(-50%);pointer-events:none;transition:color .22s ease}
+.book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink);background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none}
+.book-search-input::placeholder{color:var(--ink-soft);opacity:.82;text-overflow:ellipsis}
+.book-search-input::-webkit-search-decoration,.book-search-input::-webkit-search-cancel-button,.book-search-input::-webkit-search-results-button{-webkit-appearance:none;display:none}
+.book-search-form:focus-within{border-color:var(--accent)}
+.book-search-clear{position:absolute;top:0;right:.1rem;display:flex;align-items:center;justify-content:center;width:1.8rem;height:100%;margin:0;padding:0;font:inherit;line-height:1;color:var(--ink-soft);background:transparent;border:0;border-radius:999px;cursor:pointer;transition:color .22s ease}
+.book-search-clear[hidden]{display:none}
+.book-search-clear svg{display:block;width:.82rem;height:.82rem;pointer-events:none}
+.book-search-results{position:fixed;top:calc(.615rem + 1.804rem + .65rem);bottom:.615rem;left:.615rem;z-index:19;display:flex;flex-direction:column;box-sizing:border-box;width:calc(1.804rem + .55rem + clamp(12.5rem,16vw,17rem));margin:0;padding:.65rem 0 .45rem;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.9rem;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;animation:book-search-drawer-in .2s cubic-bezier(.2,.7,.2,1) both}
+.book-search-results[hidden]{display:none}
+.book-search-results.is-closing{animation:book-search-drawer-out .2s cubic-bezier(.2,.7,.2,1) both;pointer-events:none}
+@keyframes book-search-drawer-in{from{opacity:0;transform:translateX(-.6rem)}to{opacity:1;transform:translateX(0)}}
+@keyframes book-search-drawer-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-.6rem)}}
+@keyframes book-search-panel-in{from{opacity:0;transform:translateY(-.35rem)}to{opacity:1;transform:translateY(0)}}
+.book-search-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:.5rem;min-height:2rem;margin:0;padding:0 .45rem .3rem 1.05rem}
+.book-search-summary{flex:1;min-width:0;margin:0;color:var(--ink-soft);font-size:.78rem;line-height:1.5;letter-spacing:.01em;text-align:left}
+.book-search-close{display:flex;flex:none;align-items:center;justify-content:center;width:2rem;height:2rem;margin:0;padding:0;font:inherit;line-height:1;color:var(--ink-soft);background:transparent;border:1px solid transparent;border-radius:999px;cursor:pointer;transition:color .22s ease,border-color .22s ease}
+.book-search-close svg{display:block;width:.95rem;height:.95rem;pointer-events:none}
+.book-search-close:focus-visible,.book-search-result:focus-visible{outline-offset:-2px}
+.book-search-scroll{flex:1 1 auto;min-height:0;padding:0 .45rem .1rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ink-soft) transparent}
+@media (hover:hover) and (pointer:fine){
+  .book-search-scroll::-webkit-scrollbar{width:8px}
+  .book-search-scroll::-webkit-scrollbar-track{background:transparent}
+  .book-search-scroll::-webkit-scrollbar-thumb{background-color:var(--ink-soft);border:2px solid transparent;border-radius:999px;background-clip:content-box}
+  .book-search-form:hover{border-color:var(--accent)}
+  .book-search-form:hover .book-search-icon,.book-search-clear:hover,.book-search-close:hover{color:var(--accent)}
+  .book-search-close:hover{border-color:var(--accent)}
+  .book-search-result:hover{background:rgba(180,140,90,.11);background:color-mix(in srgb,var(--accent) 11%,transparent)}
+}
+.book-search-list{list-style:none;margin:0;padding:0}
+.book-search-item{margin:0;padding:0}
+.book-search-result{display:block;box-sizing:border-box;width:100%;margin:0;padding:.55rem .65rem .6rem;font:inherit;color:inherit;text-align:left;background:transparent;border:0;border-radius:11px;cursor:pointer;transition:background-color .16s ease}
+.book-search-result.is-active{background:rgba(180,140,90,.16);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.book-search-result:focus-visible{background:rgba(180,140,90,.13);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.book-search-meta{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;margin:0 0 .18rem}
+.book-search-context{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-soft);font-size:.71rem;line-height:1.5;letter-spacing:.015em}
+.book-search-count{flex:none;white-space:nowrap;color:var(--ink-soft);font-size:.69rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.book-search-count[hidden],.book-search-context[hidden]{display:none}
+.book-search-snippet{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:.88rem;line-height:1.62;overflow-wrap:anywhere}
+.book-search-snippet mark{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);border-radius:2px;padding:0}
+.book-search-hit{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media (max-width:34em),(hover:none) and (pointer:coarse){
+  .book-search::before{content:"";position:fixed;top:0;right:0;left:0;z-index:9;height:calc(.615rem + 44px + .55rem);background:transparent;pointer-events:none}
+  .book-search.is-open::before{background:var(--paper)}
+  .book-search-form{left:50%;top:.615rem;width:min(calc(100vw - 88px - 2.13rem),26rem);height:44px;padding-right:.12rem;font-size:1rem;transform:translateX(-50%)}
+  .book-search-icon{left:.95rem;width:1.05rem;height:1.05rem}
+  .book-search-input{padding:0 2.75rem 0 2.55rem}
+  .book-search-clear{right:0;width:44px}
+  .book-search-clear svg{width:.95rem;height:.95rem}
+  .book-search-results{top:calc(.615rem + 44px + .55rem);right:0;bottom:0;left:0;width:auto;max-height:none;padding:.2rem 0 .35rem;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
+  .book-search-head{box-sizing:border-box;width:100%;max-width:42rem;min-height:44px;margin:0 auto;padding:.1rem .55rem .1rem 1.05rem}
+  .book-search-summary{font-size:.86rem}
+  .book-search-close{width:44px;height:44px}
+  .book-search-close svg{width:1.05rem;height:1.05rem}
+  .book-search-scroll{box-sizing:border-box;width:100%;max-width:42rem;margin:0 auto;padding:0 .5rem .1rem}
+  .book-search-result{min-height:44px;padding:.55rem .6rem .62rem;border-radius:10px}
+  .book-search-context{font-size:.76rem}
+  .book-search-count{font-size:.74rem}
+  .book-search-snippet{-webkit-line-clamp:2;font-size:.94rem;line-height:1.6}
+}
+@media (prefers-reduced-motion:reduce){
+  .book-search-form,.book-search-icon,.book-search-clear,.book-search-close,.book-search-result{transition:none}
+  .book-search-results,.book-search-results.is-closing{animation:none}
+}
+@media print{
+  .book-search{display:none!important}
+  .book-search-hit{color:inherit!important;background:transparent!important}
+}
 </style><meta name="color-scheme" content="light dark"/>
 <script>(function () {
   var stored = null;
@@ -3201,7 +3272,27 @@ Daß die Menschen selbst etwas sind, hat ihnen ein Interesse gegeben für die Me
 <p>c) Dies ist nunmehr das <em>Bedürfnis der allgemeinen Zeit und der Philosophie</em>. Es ist eine neue Epoche in der Welt entsprungen. Es scheint, daß es dem Weltgeiste jetzt gelungen ist, alles fremde gegenständliche Wesen sich abzutun und endlich sich als absoluten Geist zu erfassen und, was ihm gegenständlich wird, aus sich zu erzeugen und es, mit Ruhe dagegen, in seiner Gewalt zu behalten. Der Kampf des endlichen Selbstbewußtseins mit dem absoluten Selbstbewußtsein, das jenem außer ihm erschien, hört auf. Das endliche Selbstbewußtsein hat aufgehört, endliches zu sein; und dadurch andererseits das absolute Selbstbewußtsein die Wirklichkeit erhalten, der es vorher entbehrte. Es ist die ganze bisherige Weltgeschichte überhaupt und die Geschichte der Philosophie insbesondere, welche nur diesen Kampf darstellt und da an ihrem Ziele zu sein scheint, wo dies absolute Selbstbewußtsein, dessen Vorstellung sie hat, aufgehört hat, ein Fremdes zu sein, wo also der Geist als Geist wirklich ist. Denn er ist dies nur, indem er sich selbst als absoluten Geist weiß; und dies weiß er in der Wissenschaft. Der Geist produziert sich als Natur, als Staat; jenes ist sein <em>bewußtloses</em> Tun, worin er sich ein Anderes, nicht als Geist ist; in den Taten und im Leben der Geschichte wie auch der Kunst bringt er sich auf<em> bewußte</em> Weise hervor, weiß von mancherlei Arten seiner Wirklichkeit, aber auch nur Arten derselben; aber nur in der Wissenschaft weiß er von sich als absolutem Geist, und dies Wissen allein, der Geist, ist seine wahrhafte Existenz. <span class="page">[460]</span></p>
 <p>Dies ist nun der Standpunkt der jetzigen Zeit, und die Reihe der geistigen Gestaltungen ist für jetzt damit geschlossen. -Hiermit ist diese Geschichte der Philosophie <em>beschlossen. Ich</em> wünsche, daß Sie daraus ersehen haben, daß die Geschichte der Philosophie nicht eine blinde Sammlung von Einfällen, ein zufälliger Fortgang ist. Ich habe vielmehr ihr notwendiges Hervorgehen auseinander aufzuzeigen versucht, so daß die eine Philosophie schlechthin notwendig die vorhergehende voraussetzt. Das allgemeine Resultat der Geschichte der Philosophie ist: 1. daß zu aller Zeit nur <em>eine</em> Philosophie gewesen ist, deren gleichzeitige Differenzen die notwendigen Seiten des <em>einen</em> Prinzips ausmachen; 2. daß die Folge der philosophischen Systeme keine zufällige, sondern die notwendige Stufenfolge der Entwicklung dieser Wissenschaft darstellt; 3. daß die letzte Philosophie einer Zeit das Resultat dieser Entwicklung und die Wahrheit in der höchsten Gestalt ist, die sich das Selbstbewußtsein des Geistes über sich gibt. Die letzte Philosophie enthält daher die vorhergehenden, faßt alle Stufen in sich, ist Produkt und Resultat aller vorhergehenden. Man kann jetzt nicht Platoniker sein, man muß sich erheben α) über die Kleinlichkeiten einzelner Meinungen, Gedanken, Einwürfe, Schwierigkeiten; β) über seine eigene Eitelkeit, als ob man etwas Besonderes gedacht habe. Denn den inneren substantiellen Geist erfassen, dies ist der <em>Standpunkt des Individuums</em>; innerhalb des Ganzen sind sie wie Blinde in demselben, der innere Geist treibt sie.</p>
 <p>Hiernach ist nun unser Standpunkt das Erkennen der Idee, das Wissen der Idee als Geist, als absoluter Geist, der sich so entgegensetzt einem anderen Geiste, dem endlichen; und das Prinzip dieses Geistes ist, zu erkennen, so daß für ihn ist der absolute Geist. Ich habe versucht, diesen Zug der geistigen Gestaltungen der Philosophie in ihrem Fortgehen mit Andeutung ihres Zusammenhangs zu entwickeln, vor Ihren Gedanken vorüberzuführen. Diese Reihe ist das wahrhafte <em>Geisterreich</em>, das einzige Geisterreich, das es gibt, – eine <span class="page">[461]</span> Reihe, die nicht eine Vielheit, noch auch eine Reihe bleibt als Aufeinanderfolge, sondern eben im Sichselbsterkennen sich zu Momenten des <em>einen</em> Geistes, zu dem <em>einen</em> und demselben gegenwärtigen Geiste macht. Und dieser lange Zug von Geistern sind die einzelnen Pulse, die er in seinem Leben verwendet; sie sind der Organismus unserer Substanz. Auf sein Drängen – wenn der Maulwurf im Innern fortwühlt – haben wir zu hören und ihm Wirklichkeit zu verschaffen; sie sind ein schlechthin notwendiger Fortgang, der nichts als die Natur des Geistes selbst ausspricht und in uns allen lebt. Ich wünsche, daß diese Geschichte der Philosophie eine Aufforderung für Sie enthalten möge, den Geist der Zeit, der in uns natürlich ist, zu ergreifen und aus seiner Natürlichkeit, d.h. Verschlossenheit, Leblosigkeit hervor an den Tag zu ziehen und – jeder an seinem Orte – mit Bewußtsein an den Tag zu bringen.</p>
-<p>Für Ihre <em>Aufmerksamkeit</em>, die Sie mir bei diesem Versuche bewiesen haben, habe ich Ihnen meinen Dank abzustatten; er ist mir ebenso durch Sie zur höheren Befriedigung geworden. Und vergnüglich ist es mir gewesen, in diesem geistigen Zusammenleben mit Ihnen gestanden zu haben, – und nicht <em>gestanden zu haben</em>, sondern, wie ich hoffe, ein geistiges Band miteinander geknüpft zu haben, das zwischen uns bleiben möge! Ich wünsche Ihnen, recht wohl zu leben. <span class="page">[462]</span></p><a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+<p>Für Ihre <em>Aufmerksamkeit</em>, die Sie mir bei diesem Versuche bewiesen haben, habe ich Ihnen meinen Dank abzustatten; er ist mir ebenso durch Sie zur höheren Befriedigung geworden. Und vergnüglich ist es mir gewesen, in diesem geistigen Zusammenleben mit Ihnen gestanden zu haben, – und nicht <em>gestanden zu haben</em>, sondern, wie ich hoffe, ein geistiges Band miteinander geknüpft zu haben, das zwischen uns bleiben möge! Ich wünsche Ihnen, recht wohl zu leben. <span class="page">[462]</span></p>
+<!-- book-search:start -->
+<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
+  <form class="book-search-form" role="search" aria-label="Im Text suchen" action="#" autocomplete="off">
+    <label class="book-search-sr" for="book-search-input">Im Text suchen</label>
+    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
+    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </form>
+  <aside class="book-search-results" id="book-search-results" aria-label="Suchergebnisse im Text" hidden>
+    <div class="book-search-head">
+      <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
+      <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <div class="book-search-scroll">
+      <ol class="book-search-list" id="book-search-list"></ol>
+    </div>
+  </aside>
+</div>
+<!-- book-search:end -->
+<a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
 <svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 <script id="theme-toggle-script">
 (function () {
@@ -3267,6 +3358,496 @@ Daß die Menschen selbst etwas sind, hat ihnen ein Interesse gegeben für die Me
       });
     });
   }
+})();
+</script>
+<script id="book-search-script">
+(function () {
+  'use strict';
+  var root = document.querySelector('[data-book-search]');
+  if (!root) return;
+  var form = root.querySelector('.book-search-form');
+  var input = root.querySelector('.book-search-input');
+  var clearBtn = root.querySelector('.book-search-clear');
+  var panel = root.querySelector('.book-search-results');
+  var summary = root.querySelector('.book-search-summary');
+  var list = root.querySelector('.book-search-list');
+  var scrollArea = root.querySelector('.book-search-scroll');
+  var closeBtn = root.querySelector('.book-search-close');
+  var scope = document.querySelector('main.book') || document.body;
+  var BLOCK_SELECTOR = 'p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt';
+  var EXCLUDE_SELECTOR = '.book-search,.toc,nav,.book-downloads,script,style,noscript,template,[hidden]';
+  var mobileQuery = window.matchMedia('(max-width:34em), (hover:none) and (pointer:coarse)');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var labels = {};
+  try { labels = JSON.parse(root.getAttribute('data-labels') || '{}'); } catch (e) { labels = {}; }
+  var index = null;
+  var state = { query: '', results: [], active: -1 };
+  var timer = null;
+  var closingTimer = null;
+  var composing = false;
+  var suppressFocusOpen = false;
+
+  function label(name, fallback) {
+    return typeof labels[name] === 'string' && labels[name] ? labels[name] : fallback;
+  }
+  function format(template, n) {
+    return template.replace('{n}', n);
+  }
+  function normalizeQuery(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim();
+  }
+  function escapeRegExp(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  function makeRegex(query) {
+    var source = escapeRegExp(query);
+    try { return new RegExp(source, 'giu'); } catch (e) { return new RegExp(source, 'gi'); }
+  }
+
+  // Normalised reading text with an index back to each original text node.
+  function collectText(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var combined = '';
+    var segments = [];
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentNode;
+      if (!parent || !node.nodeValue) continue;
+      if (parent.nodeType === 1 && parent.closest('script,style,noscript,template,svg')) continue;
+      var raw = node.nodeValue;
+      var chunk = '';
+      var offsets = [];
+      for (var i = 0; i < raw.length; i++) {
+        var ch = raw.charAt(i);
+        if (/\s/.test(ch)) {
+          var previous = chunk.length ? chunk.charAt(chunk.length - 1) : (combined.charAt(combined.length - 1) || '');
+          if (previous !== ' ' && (chunk.length || combined.length)) {
+            chunk += ' ';
+            offsets.push(i);
+          }
+        } else {
+          chunk += ch;
+          offsets.push(i);
+        }
+      }
+      if (!chunk.length) continue;
+      if (!combined.length) {
+        while (chunk.charAt(0) === ' ') { chunk = chunk.slice(1); offsets.shift(); }
+      }
+      if (!chunk.length) continue;
+      if (combined.length && combined.charAt(combined.length - 1) === ' ' && chunk.charAt(0) === ' ') {
+        chunk = chunk.slice(1);
+        offsets.shift();
+      }
+      if (!chunk.length) continue;
+      var start = combined.length;
+      combined += chunk;
+      segments.push({ node: node, start: start, end: combined.length, offsets: offsets });
+    }
+    while (combined.length && combined.charAt(combined.length - 1) === ' ') {
+      combined = combined.slice(0, -1);
+      var last = segments[segments.length - 1];
+      last.end = combined.length;
+      last.offsets.pop();
+      if (last.end === last.start) segments.pop();
+    }
+    return { text: combined, segments: segments };
+  }
+
+  // Every readable block in book order: paragraphs, headings, quotations,
+  // captions and list cells.  Navigation, downloads and the UI are excluded.
+  function collectIndex() {
+    var nodes = scope.querySelectorAll(BLOCK_SELECTOR);
+    var out = [];
+    var section = '';
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest(EXCLUDE_SELECTOR)) continue;
+      if (el.querySelector(BLOCK_SELECTOR)) continue;
+      if (!el.getClientRects().length) continue;
+      var data = collectText(el);
+      if (!data.text) continue;
+      var isHeading = /^H[1-6]$/.test(el.tagName);
+      var entry = { el: el, text: data.text, heading: isHeading, section: '' };
+      if (isHeading) {
+        section = data.text;
+      } else {
+        entry.section = section;
+      }
+      out.push(entry);
+    }
+    return out;
+  }
+
+  function clearHighlights() {
+    var marks = document.querySelectorAll('mark.book-search-hit');
+    for (var i = 0; i < marks.length; i++) {
+      var mark = marks[i];
+      var parent = mark.parentNode;
+      if (!parent) continue;
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    }
+  }
+
+  function highlightBlock(el, query) {
+    var data = collectText(el);
+    var re = makeRegex(query);
+    var matches = [];
+    var match;
+    re.lastIndex = 0;
+    while ((match = re.exec(data.text))) {
+      if (!match[0].length) { re.lastIndex++; continue; }
+      matches.push({ start: match.index, end: match.index + match[0].length });
+    }
+    if (!matches.length) return null;
+    var groups = [];
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i];
+      for (var s = 0; s < data.segments.length; s++) {
+        var seg = data.segments[s];
+        if (seg.end <= m.start) continue;
+        if (seg.start >= m.end) break;
+        var localStart = Math.max(m.start, seg.start) - seg.start;
+        var localEnd = Math.min(m.end, seg.end) - seg.start;
+        var rawStart = seg.offsets[localStart];
+        var rawEnd = seg.offsets[localEnd - 1] + 1;
+        var group = null;
+        for (var g = 0; g < groups.length; g++) {
+          if (groups[g].node === seg.node) { group = groups[g]; break; }
+        }
+        if (!group) { group = { node: seg.node, ranges: [] }; groups.push(group); }
+        group.ranges.push({ start: rawStart, end: rawEnd });
+      }
+    }
+    for (var k = 0; k < groups.length; k++) {
+      var groupNode = groups[k].node;
+      var ranges = groups[k].ranges;
+      ranges.sort(function (a, b) { return b.start - a.start; });
+      for (var r = 0; r < ranges.length; r++) {
+        var range = ranges[r];
+        var parent = groupNode.parentNode;
+        if (!parent) continue;
+        var raw = groupNode.nodeValue || '';
+        if (range.start < 0 || range.end > raw.length || range.start >= range.end) continue;
+        var mid = groupNode.splitText(range.start);
+        mid.splitText(range.end - range.start);
+        var mark = document.createElement('mark');
+        mark.className = 'book-search-hit';
+        mark.textContent = mid.nodeValue || '';
+        parent.replaceChild(mark, mid);
+      }
+    }
+    return el.querySelector('mark.book-search-hit');
+  }
+
+  function makeSnippet(text, from, to) {
+    var start = Math.max(0, from - 20);
+    var end = Math.min(text.length, to + 82);
+    if (start > 0 && text.charAt(start) === ' ') start++;
+    if (end < text.length && text.charAt(end - 1) === ' ') end--;
+    var snippet = text.slice(start, end);
+    var re = makeRegex(state.query);
+    var frag = document.createDocumentFragment();
+    if (start > 0) frag.appendChild(document.createTextNode('… '));
+    var last = 0;
+    var m;
+    re.lastIndex = 0;
+    while ((m = re.exec(snippet))) {
+      if (!m[0].length) { re.lastIndex++; continue; }
+      if (m.index > last) frag.appendChild(document.createTextNode(snippet.slice(last, m.index)));
+      var mark = document.createElement('mark');
+      mark.textContent = m[0];
+      frag.appendChild(mark);
+      last = m.index + m[0].length;
+    }
+    if (last < snippet.length) frag.appendChild(document.createTextNode(snippet.slice(last)));
+    if (end < text.length) frag.appendChild(document.createTextNode(' …'));
+    return frag;
+  }
+
+  function updateClearButton() {
+    clearBtn.hidden = input.value.length === 0;
+  }
+
+  function renderResults() {
+    list.textContent = '';
+    scrollArea.scrollTop = 0;
+    var results = state.results;
+    if (!results.length) {
+      list.hidden = true;
+      summary.textContent = label('empty', 'No matching passages found');
+      return;
+    }
+    list.hidden = false;
+    var template = results.length === 1
+      ? label('summaryOne', label('summaryMany', '{n} results found'))
+      : label('summaryMany', '{n} results found');
+    summary.textContent = format(template, results.length);
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < results.length; i++) {
+      var item = results[i];
+      var li = document.createElement('li');
+      li.className = 'book-search-item';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'book-search-result';
+      btn.setAttribute('data-search-index', String(i));
+      var meta = document.createElement('span');
+      meta.className = 'book-search-meta';
+      var context = document.createElement('span');
+      context.className = 'book-search-context';
+      var count = document.createElement('span');
+      count.className = 'book-search-count';
+      if (item.block.heading) {
+        context.textContent = label('heading', 'Heading');
+        context.className += ' book-search-kind';
+      } else if (item.block.section) {
+        context.textContent = item.block.section;
+      } else {
+        context.hidden = true;
+      }
+      if (item.count > 1) {
+        count.textContent = format(label('occurrence', '{n}×'), item.count);
+      } else {
+        count.hidden = true;
+      }
+      if (!context.hidden || !count.hidden) {
+        meta.appendChild(context);
+        meta.appendChild(count);
+        btn.appendChild(meta);
+      }
+      var snippet = document.createElement('span');
+      snippet.className = 'book-search-snippet';
+      snippet.appendChild(makeSnippet(item.block.text, item.firstStart, item.firstEnd));
+      btn.appendChild(snippet);
+      li.appendChild(btn);
+      frag.appendChild(li);
+    }
+    list.appendChild(frag);
+  }
+
+  function isPanelOpen() {
+    return !panel.hidden && !panel.classList.contains('is-closing');
+  }
+
+  function finishPanelClose() {
+    if (closingTimer) { clearTimeout(closingTimer); closingTimer = null; }
+    panel.classList.remove('is-closing');
+    panel.hidden = true;
+    root.classList.remove('is-open');
+    if (!state.query) {
+      list.textContent = '';
+      summary.textContent = '';
+    }
+  }
+
+  function onPanelAnimationEnd(event) {
+    if (event.target !== panel || event.animationName !== 'book-search-drawer-out') return;
+    if (!panel.classList.contains('is-closing')) return;
+    finishPanelClose();
+  }
+
+  function openPanel() {
+    if (!state.query) return;
+    if (closingTimer) { clearTimeout(closingTimer); closingTimer = null; }
+    panel.classList.remove('is-closing');
+    if (panel.hidden) panel.hidden = false;
+    root.classList.add('is-open');
+  }
+
+  function closePanel(removeActive) {
+    if (removeActive) {
+      clearHighlights();
+      state.active = -1;
+      var active = list.querySelectorAll('.book-search-result.is-active');
+      for (var i = 0; i < active.length; i++) {
+        active[i].classList.remove('is-active');
+        active[i].removeAttribute('aria-current');
+      }
+    }
+    if (panel.hidden || panel.classList.contains('is-closing')) return;
+    if (!mobileQuery.matches && !reduceMotion.matches) {
+      panel.classList.add('is-closing');
+      if (closingTimer) clearTimeout(closingTimer);
+      closingTimer = window.setTimeout(finishPanelClose, 260);
+    } else {
+      finishPanelClose();
+    }
+  }
+
+  function focusInputQuietly() {
+    suppressFocusOpen = true;
+    input.focus();
+    window.setTimeout(function () { suppressFocusOpen = false; }, 0);
+  }
+
+  function resetSearch() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    clearHighlights();
+    state.query = '';
+    state.results = [];
+    state.active = -1;
+    closePanel(false);
+    if (panel.hidden) {
+      list.textContent = '';
+      summary.textContent = '';
+    }
+  }
+
+  function runSearch() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    updateClearButton();
+    var query = normalizeQuery(input.value);
+    if (!query) { resetSearch(); return; }
+    if (query === state.query && (state.results.length || summary.textContent)) {
+      openPanel();
+      return;
+    }
+    clearHighlights();
+    state.query = query;
+    state.results = [];
+    state.active = -1;
+    var blocks = index || (index = collectIndex());
+    var re = makeRegex(query);
+    var found = [];
+    for (var i = 0; i < blocks.length; i++) {
+      var block = blocks[i];
+      var matches = block.text.match(re);
+      if (!matches || !matches.length) continue;
+      var first = block.text.search(re);
+      found.push({
+        block: block,
+        count: matches.length,
+        firstStart: first,
+        firstEnd: first + matches[0].length
+      });
+    }
+    state.results = found;
+    renderResults();
+    openPanel();
+  }
+
+  function scheduleSearch(delay) {
+    if (timer) clearTimeout(timer);
+    timer = window.setTimeout(function () { timer = null; runSearch(); }, delay);
+  }
+
+  function activateResult(i) {
+    var item = state.results[i];
+    if (!item) return;
+    state.active = i;
+    var buttons = list.querySelectorAll('.book-search-result');
+    for (var n = 0; n < buttons.length; n++) {
+      buttons[n].classList.remove('is-active');
+      buttons[n].removeAttribute('aria-current');
+    }
+    if (buttons[i]) {
+      buttons[i].classList.add('is-active');
+      buttons[i].setAttribute('aria-current', 'true');
+    }
+    clearHighlights();
+    var target = highlightBlock(item.block.el, state.query);
+    if (target) {
+      target.scrollIntoView({
+        behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        block: 'center',
+        inline: 'nearest'
+      });
+    }
+    if (mobileQuery.matches) {
+      finishPanelClose();
+      input.blur();
+    }
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var query = normalizeQuery(input.value);
+    if (!query) return;
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (query !== state.query) runSearch();
+    if (!isPanelOpen()) openPanel();
+    if (!state.results.length) return;
+    var next = (isPanelOpen() && state.active >= 0) ? (state.active + 1) % state.results.length : 0;
+    activateResult(next);
+  });
+
+  form.addEventListener('click', function (event) {
+    if (event.target === form || event.target.classList.contains('book-search-icon')) input.focus();
+  });
+
+  input.addEventListener('compositionstart', function () {
+    composing = true;
+    if (timer) { clearTimeout(timer); timer = null; }
+  });
+  input.addEventListener('compositionend', function () {
+    composing = false;
+    updateClearButton();
+    scheduleSearch(0);
+  });
+  input.addEventListener('input', function () {
+    if (composing) return;
+    updateClearButton();
+    if (!normalizeQuery(input.value)) { resetSearch(); return; }
+    scheduleSearch(110);
+  });
+  input.addEventListener('search', function () {
+    updateClearButton();
+    if (!normalizeQuery(input.value)) { resetSearch(); return; }
+    scheduleSearch(0);
+  });
+  input.addEventListener('focus', function () {
+    if (suppressFocusOpen) return;
+    if (timer) return;
+    var query = normalizeQuery(input.value);
+    if (!query) return;
+    if (query !== state.query) { runSearch(); return; }
+    openPanel();
+  });
+
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    updateClearButton();
+    resetSearch();
+    input.focus();
+  });
+
+  closeBtn.addEventListener('click', function (event) {
+    closePanel(true);
+    if (event.detail === 0) focusInputQuietly();
+  });
+
+  list.addEventListener('click', function (event) {
+    var btn = event.target.closest ? event.target.closest('.book-search-result') : null;
+    if (!btn || !list.contains(btn)) return;
+    var i = Number(btn.getAttribute('data-search-index'));
+    if (!isNaN(i)) activateResult(i);
+  });
+
+  document.addEventListener('pointerdown', function (event) {
+    if (!isPanelOpen()) return;
+    if (root.contains(event.target)) return;
+    closePanel(false);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !isPanelOpen()) return;
+    var fromPanel = panel.contains(document.activeElement);
+    event.preventDefault();
+    closePanel(true);
+    if (fromPanel || document.activeElement === input) focusInputQuietly();
+  });
+
+  input.placeholder = label('placeholder', 'Search the text');
+  input.setAttribute('aria-label', label('placeholder', 'Search the text'));
+  clearBtn.setAttribute('aria-label', label('clear', 'Clear search'));
+  clearBtn.title = label('clear', 'Clear search');
+  panel.setAttribute('aria-label', label('results', 'Text search results'));
+  closeBtn.setAttribute('aria-label', label('close', 'Close search results'));
+  closeBtn.title = label('close', 'Close search results');
+  panel.addEventListener('animationend', onPanelAnimationEnd);
+  updateClearButton();
 })();
 </script>
 </body></html>
