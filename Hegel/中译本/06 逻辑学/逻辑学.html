@@ -42,6 +42,7 @@ p{margin:0 0 .8em;text-align:justify}
 a{color:var(--ink-soft);text-decoration-line:underline;text-decoration-color:var(--ink-marker);text-decoration-thickness:.055em;text-underline-offset:.16em}
 a:hover{color:var(--accent);text-decoration-color:currentColor}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html{scroll-behavior:smooth}
 h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:4.5em}
 .lede{color:var(--ink-soft);font-size:.95em;text-align:center;margin:-.1em 0 2.2em;text-wrap:balance}
 .note{color:var(--ink-soft);font-size:.92em;padding:0;margin:.9em 0 1.1em}
@@ -81,7 +82,22 @@ html[data-theme="dark"] .theme-icon-sun{opacity:0;transform:rotate(70deg) scale(
 html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(1)}
 @media (max-width:34em){.toc{padding:.95em 1.05em 1.05em;border-radius:15px}}
 @media (max-width:56em){body{padding-top:2.8em}}
-@media (prefers-reduced-motion:reduce){html,.toc,.book-downloads a,#theme-toggle svg,#theme-toggle,#back-link{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html,.toc,.book-downloads a,#theme-toggle svg,#theme-toggle,#back-link{transition:none}}
+/* Desktop scrollbar: the paper colour shows through the track, and the thumb
+   stays slim, rounded and in the theme ink; hovering or dragging uses --accent. */
+@media (hover:hover) and (pointer:fine){
+  @supports selector(::-webkit-scrollbar){
+    html::-webkit-scrollbar{width:10px;height:10px}
+    html::-webkit-scrollbar-track{background:transparent}
+    html::-webkit-scrollbar-thumb{background-color:var(--ink-soft);border:3px solid transparent;border-radius:999px;background-clip:content-box}
+    html::-webkit-scrollbar-thumb:hover,html::-webkit-scrollbar-thumb:active{background-color:var(--accent)}
+    html::-webkit-scrollbar-button{display:none}
+    html::-webkit-scrollbar-corner{background:transparent}
+  }
+  @supports not selector(::-webkit-scrollbar){
+    html{scrollbar-width:thin;scrollbar-color:var(--ink-soft) var(--paper)}
+  }
+}
 @media print{#theme-toggle,#back-link,.book-downloads{display:none}}
 
 /* Device adaptation.  Headings wrap greedily to the right edge like body
@@ -122,6 +138,32 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   .book a.noteref:hover{color:var(--ink-marker)}
   .book a.notenumber:hover{color:inherit}
 }
+
+/* Mobile toolbar: the buttons start above the viewport and slide in on load;
+   while scrolling they retreat, then slide back after the page has been still
+   for 0.25 seconds (handled in theme-toggle.js).  Appearance and
+   disappearance have the same duration and mirror each other's easing and
+   opacity timing, so the fade is the exact reverse in both directions.
+   Reduced-motion readers keep the plain fixed buttons. */
+@media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
+  #theme-toggle,#back-link{
+    transition: translate .24s cubic-bezier(.1,.65,.55,1),opacity .14s cubic-bezier(0,0,.58,1) .1s,color .22s ease,border-color .22s ease,transform .16s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1);
+    will-change: translate,opacity;
+  }
+  html.mobile-toolbar-pending #theme-toggle,
+  html.mobile-toolbar-pending #back-link,
+  html.mobile-toolbar-hidden #theme-toggle,
+  html.mobile-toolbar-hidden #back-link{
+    translate: 0 calc(-100% - 1.5em);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  html.mobile-toolbar-hidden #theme-toggle,
+  html.mobile-toolbar-hidden #back-link{
+    transition: translate .24s cubic-bezier(.45,0,.9,.35),opacity .14s cubic-bezier(.42,0,1,1),visibility 0s linear .24s,color .22s ease,border-color .22s ease,transform .16s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1);
+  }
+}
 </style>
 <meta name="color-scheme" content="light dark"/>
 <script>(function () {
@@ -139,6 +181,11 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   var theme = (stored === 'dark' || stored === 'light') ? stored : (prefersDark ? 'dark' : 'light');
   document.documentElement.setAttribute('data-theme', theme);
+  if (window.matchMedia &&
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('mobile-toolbar-pending');
+  }
 })();</script>
 <style id="dark-mode-style">
 html[data-theme="dark"]{
@@ -2653,6 +2700,73 @@ html[data-theme="dark"]{
     if (saved) apply(saved);
   });
   label();
+  // Mobile toolbar: hide the corner buttons while scrolling and bring them
+  // back after the page has been still for a moment.  Matching CSS handles
+  // the motion and keeps reduced-motion readers on the plain fixed buttons.
+  var mobilePointer = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
+  var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var toolbarTimer = null;
+  var toolbarQueued = false;
+  function toolbarActive() {
+    return !!(mobilePointer && mobilePointer.matches && !(reducedMotion && reducedMotion.matches));
+  }
+  function cancelToolbarTimer() {
+    if (toolbarTimer) {
+      clearTimeout(toolbarTimer);
+      toolbarTimer = null;
+    }
+  }
+  function scheduleToolbarShow() {
+    cancelToolbarTimer();
+    if (!toolbarActive()) return;
+    toolbarTimer = setTimeout(function () {
+      toolbarTimer = null;
+      if (toolbarActive()) root.classList.remove('mobile-toolbar-hidden');
+    }, 250);
+  }
+  function onToolbarScroll() {
+    if (!toolbarActive()) return;
+    if (!toolbarQueued) {
+      toolbarQueued = true;
+      window.requestAnimationFrame(function () {
+        toolbarQueued = false;
+        if (!toolbarActive()) return;
+        root.classList.add('mobile-toolbar-hidden');
+      });
+    }
+    scheduleToolbarShow();
+  }
+  function onToolbarModeChange() {
+    cancelToolbarTimer();
+    if (!toolbarActive()) {
+      root.classList.remove('mobile-toolbar-hidden');
+      root.classList.remove('mobile-toolbar-pending');
+    }
+  }
+  window.addEventListener('scroll', onToolbarScroll, { passive: true });
+  if (mobilePointer) {
+    if (mobilePointer.addEventListener) mobilePointer.addEventListener('change', onToolbarModeChange);
+    else if (mobilePointer.addListener) mobilePointer.addListener(onToolbarModeChange);
+  }
+  if (reducedMotion) {
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', onToolbarModeChange);
+    else if (reducedMotion.addListener) reducedMotion.addListener(onToolbarModeChange);
+  }
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    cancelToolbarTimer();
+    root.classList.remove('mobile-toolbar-hidden');
+    root.classList.remove('mobile-toolbar-pending');
+  });
+  // The head script adds mobile-toolbar-pending before the buttons exist.
+  // Dropping it on the next frame lets the CSS transition slide them in.
+  if (root.classList.contains('mobile-toolbar-pending')) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        root.classList.remove('mobile-toolbar-pending');
+      });
+    });
+  }
 })();
 </script>
 </body>
