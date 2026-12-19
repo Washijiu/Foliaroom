@@ -1,5 +1,9 @@
 # Wissenschaft der Logik
 
+#### Erster Teil
+
+#### Die objektive Logik
+
 #### Vorrede zur ersten Ausgabe
 
 Die völlige Umänderung, welche die philosophische Denkweise seit etwa fünfundzwanzig Jahren unter uns erlitten, der höhere Standpunkt, den das Selbstbewußtsein des Geistes in dieser Zeitperiode über sich erreicht hat, hat bisher noch wenig Einfluß auf die Gestalt der *Logik* gehabt.
@@ -47,6 +51,8 @@ Die Darstellung keines Gegenstandes wäre an und für sich fähig, so streng gan
 Bei der Erwähnung Platonischer Darstellung kann, wer ein selbständiges Gebäude philosophischer Wissenschaft in modernen Zeiten neu aufzuführen arbeitet, an die Erzählung erinnert werden, daß Platon seine Bücher über den Staat siebenmal umgearbeitet habe. Die Erinnerung hieran, eine Vergleichung, insofern sie eine solche in sich zu schließen schiene, dürfte nur um so mehr bis zu dem Wunsche treiben, daß für ein Werk, das, als der modernen Welt angehörig, ein tieferes Prinzip, einen schwereren Gegenstand und ein Material von reicherem Umfang zur Verarbeitung vor sich hat, die freie Muße, es siebenundsiebzigmal durchzuarbeiten, gewährt gewesen wäre. So aber mußte der Verfasser, indem er es im Angesicht der Größe der Aufgabe betrachtet, sich mit dem begnügen, was es hat werden mögen, unter den Umständen einer äußerlichen Notwendigkeit, der unabwendbaren Zerstreuung durch die Größe und Vielseitigkeit der Zeitinteressen, sogar unter dem Zweifel, ob der laute Lärm des Tages und die betäubende Geschwätzigkeit der Einbildung, die auf denselben sich zu beschränken eitel ist, noch Raum für die Teilnahme an der leidenschaftslosen Stille der nur denkenden Erkenntnis offen lasse.
 
 Berlin, den 7. November 1831
+
+#### Einleitung
 
 #### Allgemeiner Begriff der Logik
 
@@ -166,6 +172,10 @@ Ich erinnere, daß ich auf die Kantische Philosophie in diesem Werke darum häuf
 
 Wenn der Ausdruck *objektivierendes* Tun des Ich an andere Produktionen des Geistes, z.B. die der* Phantasie* erinnern kann, so ist zu bemerken, daß von einem Bestimmen eines Gegenstandes die Rede ist, insofern dessen Inhaltsmomente *nicht dem Gefühl und der Anschauung* angehören. Solcher Gegenstand ist ein *Gedanke*, und ihn bestimmen heißt teils, ihn erst produzieren, teils, insofern er ein Vorausgesetztes ist, weitere Gedanken über ihn haben, ihn denkend weiterentwickeln.
 
+#### Erstes Buch
+
+#### Die Lehre vom Sein
+
 #### Womit muß der Anfang der Wissenschaft gemacht werden?
 
 In neueren Zeiten erst ist das Bewußtsein entstanden, daß es eine Schwierigkeit sei, einen *Anfang* in der Philosophie zu finden, und der Grund dieser Schwierigkeit sowie die Möglichkeit, sie zu lösen, ist vielfältig besprochen worden. Der Anfang der Philosophie muß entweder ein *Vermitteltes* oder *Unmittelbares* sein, und es ist leicht zu zeigen, daß er weder das eine noch das andere sein könne; somit findet die eine oder die andere Weise des Anfangens ihre Widerlegung.
@@ -264,6 +274,10 @@ Weil es unbestimmt ist, ist es qualitätsloses Sein; aber *an sich* kommt ihm de
 
 *Drittens* in das *Fürsichsein* übergeht.
 
+#### Erstes Kapitel
+
+#### Sein
+
 #### A. Sein
 
 *Sein, reines Sein*, – ohne alle weitere Bestimmung. In seiner unbestimmten Unmittelbarkeit ist es nur sich selbst gleich und auch nicht ungleich gegen Anderes, hat keine Verschiedenheit innerhalb seiner noch nach außen. Durch irgendeine Bestimmung oder Inhalt, der in ihm unterschieden oder wodurch es als unterschieden von einem Anderen gesetzt würde, würde es nicht in seiner Reinheit festgehalten. Es ist die reine Unbestimmtheit und Leere. – Es ist *nichts* in ihm anzuschauen, wenn von Anschauen hier gesprochen werden kann; oder es ist nur dies reine, leere Anschauen selbst. Es ist ebensowenig etwas in ihm zu denken, oder es ist ebenso nur dies leere Denken. Das Sein, das unbestimmte Unmittelbare ist in der Tat *Nichts* und nicht mehr noch weniger als Nichts.
@@ -271,6 +285,8 @@ Weil es unbestimmt ist, ist es qualitätsloses Sein; aber *an sich* kommt ihm de
 #### B. Nichts
 
 *Nichts, das reine Nichts*; es ist einfache Gleichheit mit sich selbst, vollkommene Leerheit, Bestimmungs- und Inhaltslosigkeit; Ununterschiedenheit in ihm selbst. – Insofern Anschauen oder Denken hier erwähnt werden kann, so gilt es als ein Unterschied, ob etwas oder *nichts* angeschaut oder gedacht wird. Nichts Anschauen oder Denken hat also eine Bedeutung; beide werden unterschieden, so *ist* (existiert) Nichts in unserem Anschauen oder Denken; oder vielmehr ist es das leere Anschauen und Denken selbst und dasselbe leere Anschauen oder Denken als das reine Sein. – Nichts ist somit dieselbe Bestimmung oder vielmehr Bestimmungslosigkeit und damit überhaupt dasselbe, was das reine *Sein* ist.
+
+#### C. Werden
 
 #### a. Einheit des Seins und Nichts
 
@@ -819,6 +835,8 @@ Die Repulsion des Eins von sich selbst ist die Explikation dessen, was das Eins 
 
 Es ist vorhin des *Leibnizischen Idealismus* erwähnt worden. Es kann hier hinzugesetzt werden, daß derselbe von der *vorstellenden Monade* aus, die als fürsichseiende bestimmt ist, nur bis zu der soeben betrachteten Repulsion fortging, und zwar nur zu der* Vielheit* als solcher, in der die Eins jedes nur für sich, gleichgültig gegen das Dasein und Für-sich-Sein Anderer ist oder überhaupt Andere gar nicht für das Eins sind. Die Monade ist für sich die ganze abgeschlossene Welt; es bedarf keine der anderen; aber diese innere Mannigfaltigkeit, die sie in ihrem Vorstellen hat, ändert in ihrer Bestimmung, für sich zu sein, nichts. Der Leibnizische Idealismus nimmt die *Vielheit* unmittelbar als eine *gegebene* auf und begreift sie nicht als eine *Repulsion* der Monade; er hat daher die Vielheit nur nach der Seite ihrer abstrakten Äußerlichkeit. Die *Atomistik* hat den Begriff der Idealität nicht; sie faßt das Eins nicht als ein solches, das *in ihm selbst* die beiden Momente des Fürsichseins und des Für-es-Seins enthält, also als Ideelles, sondern nur als einfach, trocken Fürsichseiendes. Aber sie geht über die bloß gleichgültige Vielheit hinaus; die Atome kommen in eine weitere Bestimmung gegeneinander, wenn auch eigentlich auf inkonsequente Weise; dahingegen in jener gleichgültigen Unabhängigkeit der Monaden die Vielheit als starre *Grundbestimmung* bleibt, so daß ihre Beziehung nur in die Monade der Monaden oder in den betrachtenden Philosophen fällt.
 
+#### C. Repulsion und Attraktion
+
 #### a. Ausschließendes Eins
 
 Die vielen Eins sind Seiende; ihr Dasein oder Beziehung aufeinander ist Nicht-Beziehung, sie ist ihnen äußerlich, – das abstrakte Leere. Aber sie selbst sind diese negative Beziehung auf sich nun als auf *seiende* Andere, – der aufgezeigte Widerspruch, die Unendlichkeit, gesetzt in Unmittelbarkeit des Seins. Hiermit *findet* nun die Repulsion das *unmittelbar vor*, was von ihr repelliert ist. Sie ist in dieser Bestimmung* Ausschließen*, das Eins repelliert nur die vielen von ihm unerzeugten, nichtgesetzten Eins von sich. Dies Repellieren ist, gegenseitig oder allseitig, – relativ, durch das Sein der Eins beschränkt.
@@ -930,6 +948,10 @@ Am Etwas ist seine Grenze als Qualität wesentlich seine Bestimmtheit. Wenn wir 
 Unter dem Ausdruck *Größe* wird das *Quantum*, wie an den gegebenen Beispielen, verstanden, nicht die Quantität, weswegen wesentlich dieser Name aus der fremden Sprache gebraucht werden muß.
 
 Die Definition, welche in der Mathematik von der* Größe* gegeben wird, betrifft gleichfalls das Quantum. Gewöhnlich wird eine Größe definiert als etwas, das sich *vermehren* oder *vermindern* läßt. Vermehren aber heißt, etwas mehr *groß*, vermindern weniger* groß* machen. Es liegt darin ein *Unterschied* der Größe überhaupt von ihr selbst, und die Größe wäre also das, dessen Größe sich verändern läßt. Die Definition zeigt sich insofern als ungeschickt, als in ihr diejenige Bestimmung selbst gebraucht wird, welche definiert werden sollte. Insofern in ihr nicht dieselbe Bestimmung zu gebrauchen ist, ist das *Mehr* und *Weniger* in einen Zusatz als Affirmation, und zwar nach der Natur des Quantums als eine gleichfalls äußerliche, und in ein Wegnehmen, als eine ebenso äußerliche Negation, aufzulösen. Zu dieser *äußerlichen* Weise sowohl der Realität als der Negation bestimmt sich überhaupt die Natur der *Veränderung* am Quantum. Daher ist in jenem unvollkommenen Ausdruck das Hauptmoment nicht zu verkennen, worauf es ankommt; nämlich die Gleichgültigkeit der Veränderung, so daß in ihrem Begriff selbst ihr eigenes Mehr [oder] Minder liegt, ihre Gleichgültigkeit gegen sich selbst.
+
+#### Erstes Kapitel
+
+#### Die Quantität
 
 #### A. Die reine Quantität
 
@@ -1127,6 +1149,8 @@ Aber mathematische Kategorien herbeizunehmen, um daraus für die Methode oder de
 
 Was es mit dem Gebrauche der Zahl und des Rechnens auf sich hat, insofern er eine *pädagogische* Hauptgrundlage ausmachen soll, geht aus dem Bisherigen von selbst hervor. Die Zahl ist ein unsinnlicher Gegenstand, und die Beschäftigung mit ihr und ihren Verbindungen ein unsinnliches Geschäft; der Geist wird somit dadurch zur Reflexion in sich und einer innerlichen abstrakten Arbeit angehalten, was eine große, jedoch einseitige Wichtigkeit hat. Denn auf der andern Seite, da der Zahl nur der äußerliche, gedankenlose Unterschied zugrunde liegt, wird jenes Geschäft ein gedankenloses, mechanisches. Die Kraftanstrengung besteht vornehmlich darin, Begriffloses festzuhalten und begrifflos es zu verbinden. Der Inhalt ist das leere Eins; der gediegene Gehalt des sittlichen und geistigen Lebens und der individuellen Gestaltungen desselben, mit welchem als der edelsten Nahrung die Erziehung den jugendlichen Geist großziehen soll, sollte von dem inhaltslosen Eins verdrängt werden; die Wirkung, wenn jene Übungen zur Hauptsache und Hauptbeschäftigung gemacht werden, kann keine andere sein, als den Geist nach Form und Inhalt auszuhöhlen und abzustumpfen. Weil das Rechnen ein so sehr äußerliches, somit mechanisches Geschäft ist, haben sich *Maschinen* verfertigen lassen, welche die arithmetischen Operationen aufs vollkommenste vollführen. Wenn man über die Natur des Rechnens nur diesen Umstand allein kennte, so läge darin die Entscheidung, was es mit dem Einfalle für eine Bewandtnis hatte, das Rechnen zum Hauptbildungsmittel des Geistes zu machen und ihn auf die Folter, sich zur Maschine zu vervollkommnen, zu legen.
 
+#### B. Extensives und intensives Quantum
+
 #### a. Unterschied derselben
 
 1. Das Quantum hat, wie sich vorhin ergeben, seine Bestimmtheit als Grenze in der *Anzahl*. Es ist ein in sich Diskretes, ein Vieles, das nicht ein Sein hat, welches verschieden wäre von seiner Grenze und sie außer ihm hätte. Das Quantum so mit seiner Grenze, die ein Vielfaches an ihr selbst ist, ist *extensive Größe*.
@@ -1186,6 +1210,8 @@ Ein Quantum ist also seiner Qualität nach in absoluter Kontinuität mit seiner 
 Das Eins ist unendlich oder die sich auf sich beziehende Negation, daher die Repulsion seiner von sich selbst. Das Quantum ist gleichfalls unendlich, gesetzt* als* die sich auf sich beziehende Negativität; es repelliert sich von sich selbst. Aber es ist ein *bestimmtes* Eins, das Eins, welches in Dasein und in die Grenze übergegangen ist, also die Repulsion der Bestimmtheit von sich selbst, nicht das Erzeugen des sich selbst Gleichen wie die Repulsion des Eins, sondern seines Andersseins; es ist nun an ihm selbst gesetzt, [sich] über *sich hinauszuschicken* und ein Anderes zu werden. Es besteht darin, sich zu vermehren oder zu vermindern; es ist die Äußerlichkeit der Bestimmtheit an ihm selbst.
 
 Das Quantum schickt sich also selbst über sich hinaus; dies Andere, zu dem es wird, ist zunächst selbst ein Quantum; aber ebenso als eine nicht seiende, sondern sich über sich selbst hinaustreibende Grenze. Die in diesem Hinausgehen wieder entstandene Grenze ist also schlechthin nur eine solche, die sich wieder aufhebt und zu einer ferneren schickt, *und so fort ins Unendliche*.
+
+#### C. Die quantitative Unendlichkeit
 
 #### a. Begriff derselben
 
@@ -1865,6 +1891,10 @@ In den Reihen selbständiger Maßverhältnisse sind die einseitigen Glieder der 
 
 Um die Fortbestimmung, welche das Maß durchlaufen hat, zu übersehen, so fassen sich die Momente derselben so zusammen, daß das Maß zunächst die selbst *unmittelbare* Einheit der Qualität und der Quantität ist als ein gewöhnliches Quantum, das aber spezifisch ist. Hiermit als [sich] nicht auf Anderes, sondern auf sich beziehende Quantitätsbestimmtheit ist es wesentlich *Verhältnis*. Daher ferner enthält es seine Momente als aufgehobene und ungetrennte in sich; wie immer in einem Begriffe ist der Unterschied in demselben so, daß Jedes von dessen Momenten selbst Einheit des Qualitativen und Quantitativen ist. Dieser hiermit *reale* Unterschied ergibt eine Menge von Maßverhältnissen, die als formelle Totalitäten in sich selbständig sind. Die Reihen, welche die Seiten dieser Verhältnisse bilden, sind für jedes einzelne Glied, das als einer Seite zugehörig sich zu der ganzen gegenüberstehenden Reihe verhält, dieselbe konstante Ordnung. Diese, als bloße *Ordnung*, noch ganz äußerliche Einheit, zeigt sich zwar als immanente spezifizierende Einheit eines fürsichseienden Maßes unterschieden von seinen Spezifikationen; aber das spezifizierende Prinzip ist noch nicht der freie Begriff, welcher allein seinen Unterschieden immanente Bestimmung gibt, sondern das Prinzip ist zunächst nur Substrat, eine Materie, für deren Unterschiede, um als Totalitäten zu sein, d. i. die Natur des sich selbst gleich bleibenden Substrats in sich zu haben, nur die äußerliche quantitative Bestimmung vorhanden ist, die sich als Verschiedenheit der Qualität zugleich zeigt. Die Maßbestimmung ist in dieser Einheit des Substrats mit sich selbst eine aufgehobene, ihre Qualität ein durch das Quantum bestimmter, äußerlicher Zustand. – Dieser Verlauf ist ebensowohl die realisierende Fortbestimmung des Maßes, als sie das Herabsetzen desselben zu einem Momente ist.
 
+#### Drittes Kapitel
+
+#### Das Werden des Wesens
+
 #### A. Die absolute Indifferenz
 
 Das Sein ist die abstrakte Gleichgültigkeit – wofür, da sie für sich als Sein gedacht werden soll, der Ausdruck *Indifferenz* gebraucht worden ist –, an der noch keine Art von Bestimmtheit sein soll; die reine Quantität ist die Indifferenz als aller Bestimmungen fähig, so aber, daß diese ihr äußerlich [sind] und sie aus sich keinen Zusammenhang mit denselben hat; die Indifferenz aber, welche die absolute genannt werden kann, ist [die], die *durch die Negation* aller Bestimmtheiten des Seins, der Qualität und Quantität und deren zunächst unmittelbarer Einheit, des Maßes, *sich mit sich* zur einfachen Einheit *vermittelt*. Die Bestimmtheit ist an ihr nur noch als Zustand, d. i. als ein *qualitatives Äußerliches*, das die Indifferenz zum *Substrate* hat.
@@ -2139,6 +2169,8 @@ Es erhellt hieraus, daß der Satz der Identität selbst und noch mehr der Satz d
 
 Was sich also aus dieser Betrachtung ergibt, ist, daß *erstens* der Satz der Identität oder des Widerspruchs, wie er nur die abstrakte Identität, im Gegensatz gegen den Unterschied, als Wahres ausdrücken soll, kein Denkgesetz, sondern vielmehr das Gegenteil davon ist; *zweitens*, daß diese Sätze *mehr*, als mit ihnen *gemeint* wird, nämlich dieses Gegenteil, den absoluten Unterschied selbst enthalten.
 
+#### B. Der Unterschied
+
 #### 1. Der absolute Unterschied
 
 Der Unterschied ist die Negativität, welche die Reflexion in sich hat, das Nichts, das durch das identische Sprechen gesagt wird, das wesentliche Moment der Identität selbst, die zugleich als Negativität ihrer selbst sich bestimmt und unterschieden vom Unterschied ist.
@@ -2338,6 +2370,8 @@ Der Grund ist *zuerst absoluter Grund*, in dem das Wesen zunächst als *Grundlag
 
 Der Grund ist wie die anderen Reflexionsbestimmungen in einem Satze ausgedrückt worden: *Alles hat seinen zureichenden Grund*. – Dies heißt im allgemeinen nichts anderes als: was *ist*, ist nicht als *seiendes Unmittelbares*, sondern als *Gesetztes* zu betrachten; es ist nicht bei dem unmittelbaren Dasein oder bei der Bestimmtheit überhaupt stehenzubleiben, sondern davon zurückzugehen in seinen Grund, in welcher Reflexion es als Aufgehobenes und in seinem Anundfürsichsein ist. In dem Satze des Grundes wird also die Wesentlichkeit der Reflexion-in-sich gegen das bloße Sein ausgesprochen. – Daß der Grund *zureichend* sei, ist eigentlich sehr überflüssig hinzuzusetzen, denn es versteht sich von selbst; das, für was der Grund nicht zureicht, hätte keinen Grund, aber alles soll einen Grund haben. Allein *Leibniz*, dem das Prinzip des zureichenden Grundes vornehmlich am Herzen lag und der es sogar zum Grundsatz seiner ganzen Philosophie machte, verband damit einen tieferen Sinn und wichtigeren Begriff, als gewöhnlich damit verbunden wird, indem man nur bei dem unmittelbaren Ausdruck stehenbleibt; obgleich der Satz auch nur in diesem Sinne schon für wichtig anzusehen ist, daß nämlich das Sein als solches in seiner Unmittelbarkeit für das Unwahre und wesentlich für ein Gesetztes, der Grund aber für das wahrhafte Unmittelbare erklärt wird. Leibniz aber stellte das *Zureichende* des Grundes vornehmlich der Kausalität in ihrem strengen Sinne, als der mechanischen Wirkungsweise, entgegen. Indem diese eine äußerliche, ihrem Inhalte nach auf *eine* Bestimmtheit beschränkte Tätigkeit überhaupt ist, so treten die durch sie gesetzten Bestimmungen *äußerlich* und *zufällig* in eine *Verbindung*; die Teilbestimmungen werden durch ihre Ursachen begriffen; aber die *Beziehung* derselben, welche das Wesentliche einer Existenz ausmacht, ist nicht in den Ursachen des Mechanismus enthalten. Diese Beziehung, das Ganze als wesentliche Einheit, liegt nur im *Begriffe*, im *Zwecke*. Für diese Einheit sind die mechanischen Ursachen nicht zureichend, weil ihnen nicht der Zweck als die Einheit der Bestimmungen zugrunde liegt. Unter dem zureichenden Grunde hat Leibniz daher einen solchen verstanden, der auch für diese Einheit zureichte, daher nicht die bloßen Ursachen, sondern die *Endursachen* in sich begriffe. Diese Bestimmung des Grundes gehört aber noch nicht hierher; der *teleologische* Grund ist ein Eigentum des *Begriffs* und der Vermittlung durch denselben, welche die Vernunft ist.
 
+#### A. Der absolute Grund
+
 #### a. Form und Wesen
 
 Die Reflexionsbestimmung, insofern sie in den Grund zurückgeht, ist ein erstes, ein unmittelbares Dasein überhaupt, von dem angefangen wird. Aber das Dasein hat nur noch die Bedeutung des Gesetztseins und *setzt* wesentlich einen Grund *voraus*, – in dem Sinne, daß es ihn vielmehr nicht *setzt*, daß dies Setzen ein Aufheben seiner selbst, das Unmittelbare vielmehr das Gesetzte und der Grund das Nichtgesetzte ist. Wie es sich ergeben hat, ist dies Voraussetzen das auf das Setzende rückschlagende Setzen; der Grund ist als das aufgehobene Bestimmtsein nicht das Unbestimmte, sondern das durch sich selbst bestimmte Wesen, aber als *unbestimmt* oder als aufgehobenes Gesetztsein *Bestimmtes. Er ist das Wesen, das in seiner Negativität mit sich identisch ist*.
@@ -2389,6 +2423,8 @@ Der Inhalt ist *zweitens* das in Form und Materie Identische, so daß diese nur 
 Der Inhalt des Grundes ist also der in seine Einheit mit sich zurückgekehrte Grund; der Grund ist zunächst das Wesen, das in seinem Gesetztsein mit sich identisch ist; als verschieden und gleichgültig gegen sein Gesetztsein ist es die unbestimmte Materie; aber als Inhalt ist es zugleich die formierte Identität, und diese Form wird darum Grundbeziehung, weil die Bestimmungen ihres Gegensatzes im Inhalte auch als negierte gesetzt sind. – Der Inhalt ist ferner *bestimmt* an ihm selbst, nicht nur wie die Materie als das Gleichgültige überhaupt, sondern als die formierte Materie, so daß die Bestimmungen der Form ein materielles, gleichgültiges Bestehen haben. Einerseits ist der In halt die wesentliche Identität des Grundes mit sich in seinem Gesetztsein, andererseits die gesetzte Identität gegen die Grundbeziehung; dies Gesetztsein, das als Formbestimmung an dieser Identität ist, ist dem freien Gesetztsein, d.h. der Form als ganzer Beziehung von Grund und Begründetem gegenüber; diese Form ist das totale in sich zurückkehrende Gesetztsein, jene daher nur das Gesetztsein als unmittelbares, die *Bestimmtheit* als solche.
 
 Der Grund hat sich damit überhaupt zum bestimmten Grunde gemacht, und die Bestimmtheit selbst ist die gedoppelte: erstens der Form und zweitens des Inhalts. Jene ist seine Bestimmtheit, dem Inhalte äußerlich zu sein, der gegen diese Beziehung gleichgültig ist. Diese ist die Bestimmtheit des Inhalts, den der Grund hat.
+
+#### B. Der bestimmte Grund
 
 #### a. Der formelle Grund
 
@@ -2447,6 +2483,8 @@ Die *Grundbeziehung* der Inhaltsbestimmungen im zweiten Etwas ist so durch die e
 3. Der reale Grund zeigt sich als die sich *äußerliche Reflexion des* Grundes; die vollständige Vermittlung desselben ist die Wiederherstellung seiner Identität mit sich. Aber indem diese dadurch zugleich die Äußerlichkeit des realen Grundes erhalten hat, so ist die formelle Grundbeziehung in dieser Einheit ihrer selbst und des realen Grundes ebensosehr sich setzender als sich *aufhebender* Grund; die Grundbeziehung vermittelt sich *durch ihre Negation* mit sich. Erstlich ist der Grund, als die *ursprüngliche Beziehung*, Beziehung von unmittelbaren Inhaltsbestimmungen. Die Grundbeziehung hat als wesentliche Form zu ihren Seiten solche, welche aufgehobene oder Momente sind. Daher als Form *unmittelbarer* Bestimmungen ist sie die mit sich identische Beziehung zugleich als Beziehung *ihrer Negation*; somit ist sie Grund nicht an und für sich selbst, sondern als Beziehung auf die* aufgehobene* Grundbeziehung. – Zweitens, die aufgehobene Beziehung oder das Unmittelbare, das in der ursprünglichen und der gesetzten Beziehung die identische *Grundlage* ist, ist realer Grund gleichfalls nicht an und für sich selbst, sondern es ist durch jene ursprüngliche Verknüpfung gesetzt, daß es Grund sei.
 
 Die Grundbeziehung in ihrer Totalität ist somit wesentlich *voraussetzende* Reflexion; der formelle Grund setzt die *unmittelbare* Inhaltsbestimmung voraus, und diese als realer Grund setzt die Form voraus. Der Grund ist also die Form als unmittelbare Verknüpfung; aber so, daß sie sich von sich selbst abstößt und die Unmittelbarkeit vielmehr voraussetzt, sich darin auf sich als auf ein Anderes bezieht. Dieses Unmittelbare ist die Inhaltsbestimmung, der einfache* Grund*; aber er ist als dies, nämlich als Grund, ebenso von sich abgestoßen und bezieht sich auf sich gleichfalls als auf ein Anderes. – So hat sich die totale Grundbeziehung zur *bedingenden Vermittlung* bestimmt.
+
+#### C. Die Bedingung
 
 #### a. Das relativ Unbedingte
 
@@ -3066,6 +3104,10 @@ Notwendigkeit und Kausalität sind also darin verschwunden; sie enthalten beides
 
 Die absolute Substanz, als absolute Form sich von sich unterscheidend, stößt sich daher nicht mehr als Notwendigkeit von sich ab, noch fällt sie als Zufälligkeit in gleichgültige, sich äußerliche Substanzen auseinander, sondern *unterscheidet* sich *einerseits* in die Totalität, welche – die vorhin passive Substanz – Ursprüngliches ist als die Reflexion aus der Bestimmtheit in sich, als einfaches Ganzes, das sein *Gesetztsein* in sich selbst enthält und als *identisch darin mit sich gesetzt ist: das Allgemeine, – andererseits* in die Totalität – die vorhin ursächliche Substanz – als in die Reflexion ebenso aus der Bestimmtheit in sich zur negativen Bestimmtheit, welche so als die mit sich* identische Bestimmtheit* ebenfalls das Ganze, aber als die *mit sich identische Negativität* gesetzt ist: das* Einzelne*. Unmittelbar aber, weil das *Allgemeine* nur identisch mit sich ist, indem es die *Bestimmtheit* als* aufgehoben* in sich enthält, also das Negative als Negatives ist, ist es *dieselbe Negativität*, welche die* Einzelheit* ist; – und die Einzelheit, weil sie ebenso das bestimmte Bestimmte, das Negative als Negatives ist, ist sie unmittelbar *dieselbe Identität*, welche die* Allgemeinheit* ist. Diese ihre *einfache* Identität ist die *Besonderheit*, welche vom Einzelnen das Moment der *Bestimmtheit*, vom Allgemeinen das Moment der *Reflexion-in-sich* in unmittelbarer Einheit enthält. Diese drei Totalitäten sind daher eine und dieselbe Reflexion, welche als *negative Beziehung auf sich* in jene beiden sich unterscheidet, aber als in einen *vollkommen durchsichtigen Unterschied*, nämlich in die *bestimmte Einfachheit* oder in die *einfache Bestimmtheit*, welche ihre eine und dieselbe Identität ist. – Dies ist der *Begriff*, das Reich der *Subjektivität* oder der* Freiheit*.
 
+#### Zweiter Teil
+
+#### Die subjektive Logik oder die Lehre vom Begriff
+
 #### Vorbericht
 
 Dieser Teil der Logik, der die *Lehre vom Begriffe* enthält und den dritten Teil des Ganzen ausmacht, wird auch unter dem besonderen Titel *System der subjektiven Logik* zur Bequemlichkeit derjenigen Freunde dieser Wissenschaft ausgegeben, die für die hier abgehandelten, in dem Umfange der gewöhnlich so genannten Logik befaßten Materien ein größeres Interesse zu haben gewöhnt sind als für die weiteren logischen Gegenstände, die in den beiden ersten Teilen abgehandelt worden. – Für diese früheren Teile konnte ich auf die Nachsicht billiger Beurteiler wegen der wenigen Vorarbeiten Anspruch machen, die mir einen Anhalt, Materialien und einen Faden des Fortgangs hätten gewähren können. Bei dem gegenwärtigen darf ich diese Nachsicht vielmehr aus dem entgegengesetzten Grunde ansprechen, indem sich für die Logik des *Begriffs* ein völlig fertiges und festgewordenes, man kann sagen verknöchertes Material vorfindet und die Aufgabe darin besteht, dasselbe in Flüssigkeit zu bringen und den lebendigen Begriff in solchem toten Stoffe wieder zu entzünden; wenn es seine Schwierigkeiten hat, in einem öden Lande eine neue Stadt zu erbauen, so findet sich zwar Material genug, aber desto mehr Hindernisse anderer Art, wenn es darum zu tun ist, einer alten, festgebauten, in fortwährendem Besitz und Bewohnung erhaltenen Stadt eine neue Anlage zu geben; man muß sich unter anderem auch entschließen, von vielem sonst Wertgeachteten des Vorrats gar keinen Gebrauch zu machen.
@@ -3600,7 +3642,7 @@ Der Schluß der ersten Figur war der *unmittelbare* oder ebensosehr der Schluß,
 
 Der Übergang dieses Schlusses war nach der betrachteten Seite ein *Anderswerden* wie das Übergehen des Seins, weil ihm das Qualitative, und zwar die unmittelbare Einzelheit zugrunde liegt. Dem Begriffe nach aber schließt die Einzelheit das Besondere und Allgemeine insofern zusammen, als sie die *Bestimmtheit* des Besonderen *aufhebt*, was sich als die Zufälligkeit dieses Schlusses darstellt; die Extreme werden nicht durch ihre bestimmte Beziehung, welche sie zum Medius Terminus haben, zusammengeschlossen; er ist daher *nicht* ihre *bestimmte Einheit*, und die positive Einheit, die ihm noch zukommt, ist nur *die abstrakte Allgemeinheit*. Indern die Mitte in dieser Bestimmung, welche ihre Wahrheit ist, gesetzt wird, ist dies aber eine andere Form des Schlusses.
 
-#### a. Die dritte Figur: E – A – B
+#### c. Die dritte Figur: E – A – B
 
 1. Dieser dritte Schluß hat keine einzige unmittelbare Prämisse mehr; die Beziehung *E – A* ist durch den ersten, die Beziehung *B – A* durch den zweiten Schluß vermittelt worden. Er setzt daher die beiden ersten Schlüsse voraus; aber umgekehrt setzten beide ihn voraus, so wie überhaupt jeder die beiden übrigen voraussetzt. In ihm ist somit überhaupt die Bestimmung des Schlusses vollendet. – Diese gegenseitige Vermittlung enthält eben dies, daß jeder Schluß, obzwar für sich die Vermittlung, zugleich nicht an ihm selbst die Totalität derselben ist, sondern eine Unmittelbarkeit an ihm hat, deren Vermittlung sich außer ihm befindet.
 
@@ -3893,6 +3935,8 @@ Die Macht, als die *objektive Allgemeinheit* und als Gewalt *gegen* das Objekt, 
 Das Produkt des *formalen* Mechanismus ist das Objekt überhaupt, eine gleichgültige Totalität, an welcher die *Bestimmtheit* als *gesetzte* ist. Indem hierdurch das Objekt als *Bestimmtes* in den Prozeß eingetreten ist, so ist einerseits in dem Untergange desselben die *Ruhe* als der ursprüngliche Formalismus des Objekts, die Negativität seines Für-sich-Bestimmtseins, das Resultat. Andererseits aber ist das Aufheben des Bestimmtseins, als *positive Reflexion desselben* in sich, die in sich gegangene Bestimmtheit oder die *gesetzte Totalität des Begriffs*, die *wahrhafte Einzelheit* des Objekts. Das Objekt, zuerst in seiner unbestimmten Allgemeinheit, dann als *Besonderes*, ist nun als *objektiv Einzelnes* bestimmt, so daß darin jener *Schein von Einzelheit*, welche nur eine sich der substantiellen Allgemeinheit *gegenüberstellende* Selbständigkeit ist, aufgehoben worden.
 
 Diese Reflexion-in-sich ist nun, wie sie sich ergeben hat, das objektive Einssein der Objekte, welches individuelle Selbständigkeit, – das *Zentrum* ist. *Zweitens* ist die Reflexion der Negativität die Allgemeinheit, die nicht ein der Bestimmtheit gegenüberstehendes, sondern in sich bestimmtes, vernünftiges Schicksal ist, – eine Allgemeinheit, die sich *an ihr selbst besondert*, der ruhige, in der unselbständigen Besonderheit der Objekte und ihrem Prozesse feste Unterschied, das *Gesetz*. Dies Resultat ist die Wahrheit, somit auch die Grundlage des mechanischen Prozesses.
+
+#### C. Der absolute Mechanismus
 
 #### a. Das Zentrum
 
