@@ -386,6 +386,95 @@ html[data-theme="dark"]{
 }
 </style>
 </head><body>
+<!-- book-search:start -->
+<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
+  <form class="book-search-form" role="search" aria-label="Im Text suchen" action="#" autocomplete="off">
+    <label class="book-search-sr" for="book-search-input">Im Text suchen</label>
+    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
+    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </form>
+  <aside class="book-search-results" id="book-search-results" aria-label="Suchergebnisse im Text" hidden>
+    <div class="book-search-scroll">
+      <div class="book-search-head">
+        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
+        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <ol class="book-search-list" id="book-search-list"></ol>
+    </div>
+    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
+  </aside>
+</div>
+<!-- book-search:end -->
+<a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+<button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+<script id="theme-toggle-script">
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function stored() {
+    try {
+      var t = localStorage.getItem(storageKey);
+      return t === 'dark' || t === 'light' ? t : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function label() {
+    var dark = current() === 'dark';
+    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
+    if (text) {
+      btn.setAttribute('aria-label', text);
+      btn.title = text;
+    }
+  }
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    label();
+  }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem(storageKey, next); } catch (e) {}
+  });
+  if (mq) {
+    var onSystemChange = function () {
+      if (stored()) return;
+      apply(mq.matches ? 'dark' : 'light');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
+      apply(e.newValue);
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    var saved = stored();
+    if (saved) apply(saved);
+  });
+  label();
+  // The head script adds mobile-toolbar-pending before the buttons exist.
+  // Dropping it on the next frame lets the CSS transition slide them in.
+  if (root.classList.contains('mobile-toolbar-pending')) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        root.classList.remove('mobile-toolbar-pending');
+      });
+    });
+  }
+})();
+</script>
 <h1 id="book-title">Rezensionen aus den Jahrbüchern für wissenschaftliche Kritik</h1>
 <div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Rezensionen%20aus%20den%20Jahrbuechern%20fuer%20wissenschaftliche%20Kritik.epub" download="Rezensionen aus den Jahrbuechern fuer wissenschaftliche Kritik.epub">EPUB</a><a href="Rezensionen%20aus%20den%20Jahrbuechern%20fuer%20wissenschaftliche%20Kritik.md" download="Rezensionen aus den Jahrbuechern fuer wissenschaftliche Kritik.md">Markdown</a><a href="Rezensionen%20aus%20den%20Jahrbuechern%20fuer%20wissenschaftliche%20Kritik.txt" download="Rezensionen aus den Jahrbuechern fuer wissenschaftliche Kritik.txt">TXT</a></div>
 <nav class="toc" aria-label="Inhalt">
@@ -600,94 +689,6 @@ cobi nur die zunächst <em>Hume</em> entnommenen Sätze vom Glauben benutzt) nic
 <p>Andere Kruditäten seines Scharfsinns, z.B. S. 181, daß wir finden, daß die <em>Dinge</em> keineswegs verschwinden, wenn wir auch <em>unser Bewußtsein</em> über dieselben<em> verschwinden</em> machen, oder S. 204, daß er gegen die in der Enzyklopädie betrachtete <em>Unmittelbarkeit</em> beliebig angibt, was er mit dem Namen »<em>unmittelbare</em> Hervorbringung« belegt wissen, und daß er noch willkürlicher die Vermittlung, die in allen Beispielen, die er anführt, am allernächsten in der Kategorie des Hervorbringens selbst liegt, übersehen will; – den langen Zug von Trivialitäten durchmustern, sie zergliedern, widerlegen zu wollen, insofern sie Einwürfe, Belehrungen oder Vernichtungen sein sollen, ist für sich unstatthaft. Aber vollends untunlich wird es durch ein weiteres Ingrediens in diesem Gebräue, das womöglich noch abstoßender ist. Das Verfahren, bei der Kritik einer Philosophie von der Philosophie zu abstrahieren und zwischen dem, was der Verfasser Wirklichkeit in Religion, Staat usf. nennt, und dem, was er für faktische Resultate der kritisierten Philosophie – wie den Homer für einen Trojaner, Vetter des Äneas usf. – ausgibt, eine <em>äußerliche Vergleichung</em> anzustellen, gibt das wohlbewußte Mittel an die Hand, eine Philosophie durch alle beliebigen Gehässigkeiten hindurchzuziehen. Dieses selbst in den Händen von dürftigen und schwachen Köpfen sonst mächtige Mittel ist jedoch längst stumpfer geworden, sei es durch Gleichgültigkeit gegen die Philosophie oder gegen die Religion, oder sei es aus einem tieferen und würdigeren Gefühl beider. Es ist das Verfahren, Religion überhaupt, Christentum insbesondere und dessen nähere Lehren, die Dreieinigkeit, Christi Erscheinen, die Unsterblichkeit, und überdem den Staat, wie diese Bestimmungen geistlos in den nächsten besten positiven Ausdrücken aufgenommen werden, zusammenzustellen mit dem, was teils faktisch falsch, teils so für die Resultate einer Philosophie ausgegeben wird, indem es zu begrifflosen Worten vereinzelt worden ist. Der Verfasser steigert dies Verfahren vollends zu einer transzendenten Virtuosität, <span class="page">[461]</span> indem er wissentlich die Form der Wissenschaftlichkeit verkennt; derselbe Inhalt, insofern er <em>gedacht</em> ist, ist für ihn dieser Inhalt nicht mehr. Er ist so dürftig, immer dieselbe Polemik gegen die Form des spekulativen Begriffes zu wiederholen, nur in immer größerer Verworrenheit. S. 131 weiß er von einem Ansinnen »der Spekulation, nach welchem« die Wirklichkeit Wahrheit als absolut wahr nur insofern <em>entwickeln</em> solle, daß <em>sie nicht auch in sich selbst Wahrheit sei</em> (man versuche, hierbei sich etwas zu denken!), sondern ihre höchste Sanktion erst aus <em>einem Anderen</em>, wie z.B. dem spekulativen Begriffe, entwickeln müsse; – wo [anders] hat der Verfasser gefunden als in seiner eigenen Verkehrung, daß der wieder beispielsweise angeführte spekulative Begriff <em>etwas anderes</em> sein solle als die innere Wahrheit der Wirklichkeit selbst? Er fährt fort: die Wahrheit der <em>Wirklichkeit</em> In spekulativer Form sei dieser fremd; – dies Hauptargument des Verfassers kann ihm bei der Unbestimmtheit der vorausgesetzten Wirklichkeit beliebig zugegeben werden, und ebensosehr auch nicht; die Wahrheit in Form der Religion ist ebensosehr der Sonne, den Gestirnen usf., den Pflanzen und den <em>Tieren</em>, auch dem Bedürfnis und Geschäftsleben der Menschen <em>fremd</em>; die Sonne, die Gestirne usf., die Pflanzen, Tiere, Menschen sind ebensowenig Kunstwerke. Daß der Verfasser die Wissenschaften, freilich bei eingeschränkten Kenntnissen von denselben, nicht aber den sich und die Wirklichkeit im reinen Denken wissenden Geist als eine Wirklichkeit gelten läßt, ist ein Belieben seiner Idiosynkrasie, welches, weil der Wirklichkeit die Wahrheit in spekulativer Form <em>fremd</em> sei, diese für »eine Fiktion« erklärt, für ein Machwerk des spekulativen Begriffs, womit er sich selbst und andere <em>täusche</em>. – Die Kategorien Fiktion, Machwerk, Täuschung, welche die dünkelvolle Unwissenheit des Verfassers von spekulativer Wissenschaft gebraucht, können als ganz richtig auf die <em> <span class="page">[462]</span> Kunst</em> angewendet betrachtet werden; dessen ungeachtet gilt dem Verfasser die Kunst für eine Wahrheit der Wirklichkeit, ist eine seiner Sphären der hohen Gegenstände und Wesenheiten der Menschheit. Seiner Menschheit macht es dann der Verfasser im Gegensatz gegen jenes spekulative Fingieren usf. sehr bequem mit ihrer wahrhaften Wirklichkeit; »die <em>Wirklichkeit</em>«, sagt er, »<em>weiß</em> (?) <em>nur</em>, wenn man die <em>höchste Wahrheit</em> finden will, daß man sich auf <em>die höchsten Standpunkte ihrer</em>, wie sie in der Wirklichkeit ist, stellen muß«. Es ist damit eine große Leichtigkeit angegeben, die Wahrheit zu finden; man hat sich eben ohne weiteres auf <em>die höchsten Standpunkte</em> zu stellen; oder auch ist nur ausgedrückt, daß die <em>Wirklichkeit</em>, doch wohl <em>nur</em> die des Verfassers, von dem Wege, wie zur Wahrheit zu gelangen sei, nur so viel anzugeben <em>weiß</em>. Schon vorher (S. 120) hatte er dem Glauben solche Leichtigkeit zugeschrieben; derselbe, heißt es dort, »<em>gibt mit einem Male in die Hand</em>, was das Zählen, Rechnen« (darunter versteht er das Denken) »mühselig zustande bringt«. Die oben angeführte »Durchmusterung« der Wissenschaften, der Geographie und der Astronomie, mag den Lesern des Verfassers wohl den Glauben in die Hand geben, daß dessen wissenschaftliche Kenntnis nicht durch vieles Zählen, Rechnen zustande gekommen ist, und in Ansehung der Philosophie ist dem Referenten durch die Schrift des Verfassers der Glaube gleichfalls nahegelegt, daß sie nicht durch Gedanken, auch nicht durch schlichten Glauben dem Verfasser in die Hand gegeben worden ist. Der schlichte Glaube spreizt sich nicht auf, über Wissenschaften mitzureden, außerhalb derer er seine Stellung zu haben weiß; viel weniger betritt er den finsteren Weg der Gehässigkeit, des Hohns oder gar einer vielleicht selbst skurril zu nennenden Laune.</p>
 <p>Auf den Grund der anzustellenden Vergleichung der philosophischen Resultate mit der Wirklichkeit kann der Verfasser S. 173 mit behaglicher, satirisch sein sollender Wohlmeinenheit »nicht die Gelegenheit vorübergehn lassen, Herrn <span class="page">[463]</span> Hegel gegen einen Vorwurf <em>in Schutz</em>« (? welche gewichtige und wohlwollende Protektion!) »zu nehmen, der ihm in politischer Beziehung auf sein Philosophieren gemacht wird, als ob der sich nämlich <em>nur gewissen Ansichten</em> zuliebe bequeme, die <em>Monarchie</em> als die höchste, als die absolute Form des Staats für den Begriff zu entwickeln. Von solchem Vorwurfe befreit indessen Herrn Hegel am meisten« (man sieht, daß dem Verfasser nicht der Begriff der Sache und das Beweisen aus demselben, sondern <em>exoterische</em> Beziehungen für das <em>meiste</em> gelten) »dies, daß er, in einem Staate lebend, welcher<em> nicht im eigentlichen</em> und <em>entwickelteren</em> Sinn <em>konstitutionell</em> genannt werden kann« (und warum nicht, verschweigt der Verfasser. Der Name tut nichts zur Sache; welche der vielen Theorien von einem konstitutionellen Staate er im Kopfe habe, hätte er angeben und vor allem zeigen müssen, daß seine Theorien etwas taugen), »und beauftragt (?), über Naturrecht und Staatswissenschaft Vorlesungen zu halten, die <em>rein</em> (?) konstitutionelle Monarchie seiner wissenschaftlichen Überzeugung nach als das <em>Absolute</em> einer Staatsform, nicht <em>die Monarchie an sich</em> aufstellt.« Der Verfasser bemüht sich, in behaglicher Gehässigkeit mit wiederholter besonderer Anführung der Beauftragung, solchen Widerspruch in geflissentlicheren Zügen auszuführen; dies ist ihm, wie seine Floskeln vom <em>Absoluten</em> einer Staatsform und sein Abstraktum von einer <em>Monarchie an sich</em>, zu überlassen.</p>
 <p>Die widrigste Seite der Schrift ist leider endlich auch noch zu erwähnen: der traurige Kitzel des Verfassers, launig und spaßhaft zu tun. Es mag das eine Beispiel von dieser abgeschmackten Sucht erwähnt werden, wo sie ihn bei der Lehre von der Unsterblichkeit befällt. Diese Lehre ist außer den politischen Insinuationen diejenige, die am häufigsten gebraucht zu werden pflegte, um auf eine Philosophie Gehässigkeit zu werfen. Für den Verfasser – er findet die erwähnte Lehre nicht in der Philosophie, die er zu betrachten vorgibt – ist es nicht vorhanden, daß in <span class="page">[464]</span> dieser Philosophie der Geist über alle die Kategorien, welche Vergehen, Untergang, Sterben usf. in sich schließen, erhoben wird, unabgesehen anderer, ebenso ausdrücklicher Bestimmungen; er mag die Lehren des Christentums etwa In der Form des Katechismus erkennen, aber das Philosophische und derselbe Inhalt, wenn er in philosophischer Form ist, existiert nicht für ihn. Im Zusammenhang mit jener Lehre vermißt er auch den <em>Tod</em> in jener Philosophie (S. 143); und umgekehrt, wenn ihm einmal zu wenig vom Tod darin vorkommt, ist ihm ein andermal zuviel darin. Bei der Angabe der Lebensalter (§ 396 der <em>Enzyklopädie</em>), sagt der Verfasser, wäre der rechte Platz für die Abhandlung des Todes gewesen, und tadelt es, daß er zum Greisenalter nicht auch ausdrücklich den Tod genannt findet (will der Verfasser den Tod als ein Lebensalter betrachtet wissen? soll in der Todesanzeige von einem Menschen gesagt werden, er sei in das Lebensalter des Todes getreten?), und indem er den Tod hier nicht findet und dann, wie es scheint, an einem Übergange des Begriffes stockt, wird er (gottlob! heißt es irgendwo; hier möchte man ausrufen: Gott sei's geklagt! er wird) – witzig?! Er geht – in einem sonst genug verworrenen Unzusammenhang, den Referent nicht zu entwirren imstande war – zu der Konsequenz fort, zu fragen, ob Hegel meine, <em>bei lebendigem Leibe gen Himmel gefahren zu sein</em>? Derselbe würde erst den letzten Beweis für die Richtigkeit seiner Philosophie, und der ihm zugleich die <em>allgemeinste Zustimmung</em> sichern würde, geben, wenn er <em>wenigstens</em> wie der ewige Jude auf Erden nicht stürbe. – Hat der Verfasser in der Freude über seinen Einfall nicht bedacht, daß er damit, nur <em>wenigstens</em> so wie der Mann in der Legende nicht zu sterben, eine zu leichte Forderung an den Beweis der Richtigkeit einer Philosophie gemacht hat? Oder hält der Verfasser im Ernste jene Legende für eine wahre Geschichte, wie die Zeitgenossenschaft und Vetterschaft Homers mit Äneas? So hätte er sich noch weiter über die geistreiche Grundlage seines Einfalls auslassen <span class="page">[465]</span> können, wie das geforderte Nichtsterben von ihm und anderen, für die damit ein Beweis geleistet werden sollte, zu erleben wäre! – Für die Talentlosigkeit des Verfassers zum Spaßhaften, in welchem er es nicht über die dürre Sucht des Hohnes hinausbringt, könnte noch sein Herumreiten auf einer Anspielung, die er auf die Redensart <em>hic Rhodus, hic salta</em> und auf das bekannte Symbol der Rosenkreuzer, welches seine Unwissenheit nicht zu erkennen scheint, gefunden hat, angeführt werden. Aber von derlei Ingrediens trister Gereiztheit und eines anschuldigenden und verunglimpfenden Unmuts ist die Schrift zu widrig angefüllt, um sich darauf, wie auf das damit ohnehin kontrastierende fromme Aufspreizen mit Christentum, einlassen zu können. Dieser Ton unglücklicher Gereiztheit, mit dem Mangel an Kenntnissen und mit der Gehaltlosigkeit der Vorstellungen verbunden, machen, wenn man sich auch durch die steife, schwerfällige Wohlgesetztheit und Ungeschicklichkeit der Rede und des Stils durcharbeiten wollte, den Gedanken vergehen, hier Einwürfe zu sehen und das Vorgebrachte widerlegen zu wollen; eine Polemik, die zum voraus sich erklärt, nicht in den Gegenstand eingehen zu wollen, und sich aus gehässigen Insinuationen und höhnisch sein wollenden Abgeschmacktheiten zusammensetzt, ist zu ärmlich – man weiß nicht, ob es zuviel wäre, sie schäbig zu nennen –, um sich nicht mit Ekel davon abzuwenden und sie nicht in der Meinung und in dem Genüsse der selbst gepriesenen »gehörigen Tiefe und Gründlichkeit« weiter ungestört zu lassen. <span class="page">[466]</span></p>
-<!-- book-search:start -->
-<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
-  <form class="book-search-form" role="search" aria-label="Im Text suchen" action="#" autocomplete="off">
-    <label class="book-search-sr" for="book-search-input">Im Text suchen</label>
-    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
-    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-  </form>
-  <aside class="book-search-results" id="book-search-results" aria-label="Suchergebnisse im Text" hidden>
-    <div class="book-search-scroll">
-      <div class="book-search-head">
-        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
-        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-      <ol class="book-search-list" id="book-search-list"></ol>
-    </div>
-    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
-  </aside>
-</div>
-<!-- book-search:end -->
-<a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-<script id="theme-toggle-script">
-(function () {
-  var root = document.documentElement;
-  var btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
-  function current() {
-    var t = root.getAttribute('data-theme');
-    if (t === 'dark' || t === 'light') return t;
-    return mq && mq.matches ? 'dark' : 'light';
-  }
-  function stored() {
-    try {
-      var t = localStorage.getItem(storageKey);
-      return t === 'dark' || t === 'light' ? t : null;
-    } catch (e) {
-      return null;
-    }
-  }
-  function label() {
-    var dark = current() === 'dark';
-    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
-    if (text) {
-      btn.setAttribute('aria-label', text);
-      btn.title = text;
-    }
-  }
-  function apply(theme) {
-    root.setAttribute('data-theme', theme);
-    label();
-  }
-  btn.addEventListener('click', function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    apply(next);
-    try { localStorage.setItem(storageKey, next); } catch (e) {}
-  });
-  if (mq) {
-    var onSystemChange = function () {
-      if (stored()) return;
-      apply(mq.matches ? 'dark' : 'light');
-    };
-    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
-    else if (mq.addListener) mq.addListener(onSystemChange);
-  }
-  window.addEventListener('storage', function (e) {
-    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
-      apply(e.newValue);
-    }
-  });
-  window.addEventListener('pageshow', function () {
-    var saved = stored();
-    if (saved) apply(saved);
-  });
-  label();
-  // The head script adds mobile-toolbar-pending before the buttons exist.
-  // Dropping it on the next frame lets the CSS transition slide them in.
-  if (root.classList.contains('mobile-toolbar-pending')) {
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        root.classList.remove('mobile-toolbar-pending');
-      });
-    });
-  }
-})();
-</script>
 <script id="site-press-script">
 (function () {
   'use strict';

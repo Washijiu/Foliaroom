@@ -386,6 +386,95 @@ html[data-theme="dark"]{
 }
 </style>
 </head><body>
+<!-- book-search:start -->
+<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
+  <form class="book-search-form" role="search" aria-label="Im Text suchen" action="#" autocomplete="off">
+    <label class="book-search-sr" for="book-search-input">Im Text suchen</label>
+    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
+    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </form>
+  <aside class="book-search-results" id="book-search-results" aria-label="Suchergebnisse im Text" hidden>
+    <div class="book-search-scroll">
+      <div class="book-search-head">
+        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
+        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <ol class="book-search-list" id="book-search-list"></ol>
+    </div>
+    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
+  </aside>
+</div>
+<!-- book-search:end -->
+<a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+<button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+<script id="theme-toggle-script">
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function stored() {
+    try {
+      var t = localStorage.getItem(storageKey);
+      return t === 'dark' || t === 'light' ? t : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function label() {
+    var dark = current() === 'dark';
+    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
+    if (text) {
+      btn.setAttribute('aria-label', text);
+      btn.title = text;
+    }
+  }
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    label();
+  }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem(storageKey, next); } catch (e) {}
+  });
+  if (mq) {
+    var onSystemChange = function () {
+      if (stored()) return;
+      apply(mq.matches ? 'dark' : 'light');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
+      apply(e.newValue);
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    var saved = stored();
+    if (saved) apply(saved);
+  });
+  label();
+  // The head script adds mobile-toolbar-pending before the buttons exist.
+  // Dropping it on the next frame lets the CSS transition slide them in.
+  if (root.classList.contains('mobile-toolbar-pending')) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        root.classList.remove('mobile-toolbar-pending');
+      });
+    });
+  }
+})();
+</script>
 <h1 id="book-title">Wissenschaft der Logik</h1>
 <div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Wissenschaft%20der%20Logik.epub" download="Wissenschaft der Logik.epub">EPUB</a><a href="Wissenschaft%20der%20Logik.md" download="Wissenschaft der Logik.md">Markdown</a><a href="Wissenschaft%20der%20Logik.txt" download="Wissenschaft der Logik.txt">TXT</a></div>
 <nav class="toc" aria-label="Inhalt">
@@ -2827,94 +2916,6 @@ html[data-theme="dark"]{
 <p>Vermöge der aufgezeigten Natur der Methode stellt sich die Wissenschaft als ein in sich geschlungener<em> Kreis</em> dar, in dessen Anfang, den einfachen Grund, die Vermittlung das Ende zurückschlingt; dabei ist dieser Kreis ein <em>Kreis von Kreisen</em>; denn jedes einzelne Glied, als Beseeltes der Methode, ist die Reflexion-in-sich, die, indem sie in den Anfang <span class="page">[571]</span> zurückkehrt, zugleich der Anfang eines neuen Gliedes ist. Bruchstücke dieser Kette sind die einzelnen Wissenschaften, deren jede ein <em>Vor</em> und ein <em>Nach</em> hat oder, genauer gesprochen, nur das Vor <em>hat</em> und in ihrem Schlüsse selbst ihr Nach <em>zeigt</em>.</p>
 <p>So ist denn auch die Logik in der absoluten Idee zu dieser einfachen Einheit zurückgegangen, welche ihr Anfang ist; die reine Unmittelbarkeit des Seins, in dem zuerst alle Bestimmung als ausgelöscht oder durch die Abstraktion weggelassen erscheint, ist die durch die Vermittlung, nämlich die Aufhebung der Vermittlung zu ihrer entsprechenden Gleichheit mit sich gekommene Idee. Die Methode ist der reine Begriff, der sich nur zu sich selbst verhält; sie ist daher die <em>einfache Beziehung auf sich</em>, welche <em>Sein</em> ist. Aber es ist nun auch <em>erfülltes</em> Sein, der sich <em>begreifende Begriff</em>, das Sein als die <em>konkrete</em>, ebenso schlechthin <em>intensive</em> Totalität. – Es ist von dieser Idee zum Schlüsse nur noch dies zu erwähnen, daß in ihr <em>erstlich</em> die <em>logische Wissenschaft</em> ihren eigenen Begriff erfaßt hat. Bei dem <em>Sein</em>, dem Anfange ihres<em> Inhalts</em> erscheint ihr Begriff als ein demselben äußerliches Wissen in subjektiver Reflexion. In der Idee des absoluten Erkennens aber ist er zu ihrem eigenen Inhalte geworden. Sie ist selbst der reine Begriff, der sich zum Gegenstande hat und der, indem er sich als Gegenstand [habend] die Totalität seiner Bestimmungen durchläuft, sich zum Ganzen seiner Realität, zum Systeme der Wissenschaft ausbildet und damit schließt, dies Begreifen seiner selbst zu erfassen, somit seine Stellung als Inhalt und Gegenstand aufzuheben und den Begriff der Wissenschaft zu erkennen. – <em>Zweitens</em> ist diese Idee noch logisch, sie ist in den reinen Gedanken eingeschlossen, die Wissenschaft nur des göttlichen <em>Begriffs</em>. Die systematische Ausführung ist zwar selbst eine Realisation, aber innerhalb derselben Sphäre gehalten. Weil die reine Idee des Erkennens insofern in die Subjektivität eingeschlossen ist, ist sie <em>Trieb</em>, diese aufzuheben, und die reine Wahrheit wird als letztes Resultat <span class="page">[572]</span> auch der<em> Anfang einer anderen Sphäre und Wissenschaft</em>. Dieser Übergang bedarf hier nur noch angedeutet zu werden.</p>
 <p>Indem die Idee sich nämlich als absolute <em>Einheit</em> des reinen Begriffs und seiner Realität setzt, somit in die Unmittelbarkeit des <em>Seins</em> zusammennimmt, so ist sie als die <em>Totalität</em> in dieser Form – <em>Natur</em>. Diese Bestimmung ist aber nicht ein <em>Gewordensein</em> und<em> Übergang</em>, wie (nach oben) der subjektive Begriff in seiner Totalität zur <em>Objektivität</em>, auch der <em>subjektive Zweck</em> zum <em>Leben wird</em>. Die reine Idee, in welcher die Bestimmtheit oder Realität des Begriffes selbst zum Begriffe erhoben ist, ist vielmehr absolute <em>Befreiung</em>, für welche keine unmittelbare Bestimmung mehr ist, die nicht ebensosehr <em>gesetzt</em> und der Begriff ist; in dieser Freiheit findet daher kein Übergang statt; das einfache Sein, zu dem sich die Idee bestimmt, bleibt ihr vollkommen durchsichtig und ist der in seiner Bestimmung bei sich selbst bleibende Begriff. Das Übergehen ist also hier vielmehr so zu fassen, daß die Idee sich selbst <em>frei entläßt</em>, ihrer absolut sicher und in sich ruhend, um dieser Freiheit willen ist die <em>Form ihrer Bestimmtheit</em> ebenso schlechthin frei, – die absolut für sich selbst ohne Subjektivität seiende <em>Äußerlichkeit des Raums und der Zeit</em>. – Insofern diese nur nach der abstrakten Unmittelbarkeit des Seins ist und vom Bewußtsein gefaßt wird, ist sie als bloße Objektivität und äußerliches Leben; aber in der Idee bleibt sie an und für sich die Totalität des Begriffs und die Wissenschaft im Verhältnisse des göttlichen Erkennens zur Natur. Dieser nächste Entschluß der reinen Idee, sich als äußerliche Idee zu bestimmen, setzt sich aber damit nur die Vermittlung, aus welcher sich der Begriff als freie, aus der Äußerlichkeit in sich gegangene Existenz emporhebt, <em>in der Wissenschaft des Geistes</em> seine Befreiung durch sich vollendet und den höchsten Begriff seiner selbst in der logischen Wissenschaft als dem sich begreifenden reinen Begriffe findet. <span class="page">[573]</span></p>
-<!-- book-search:start -->
-<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
-  <form class="book-search-form" role="search" aria-label="Im Text suchen" action="#" autocomplete="off">
-    <label class="book-search-sr" for="book-search-input">Im Text suchen</label>
-    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
-    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-  </form>
-  <aside class="book-search-results" id="book-search-results" aria-label="Suchergebnisse im Text" hidden>
-    <div class="book-search-scroll">
-      <div class="book-search-head">
-        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
-        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-      <ol class="book-search-list" id="book-search-list"></ol>
-    </div>
-    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
-  </aside>
-</div>
-<!-- book-search:end -->
-<a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-<script id="theme-toggle-script">
-(function () {
-  var root = document.documentElement;
-  var btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
-  function current() {
-    var t = root.getAttribute('data-theme');
-    if (t === 'dark' || t === 'light') return t;
-    return mq && mq.matches ? 'dark' : 'light';
-  }
-  function stored() {
-    try {
-      var t = localStorage.getItem(storageKey);
-      return t === 'dark' || t === 'light' ? t : null;
-    } catch (e) {
-      return null;
-    }
-  }
-  function label() {
-    var dark = current() === 'dark';
-    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
-    if (text) {
-      btn.setAttribute('aria-label', text);
-      btn.title = text;
-    }
-  }
-  function apply(theme) {
-    root.setAttribute('data-theme', theme);
-    label();
-  }
-  btn.addEventListener('click', function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    apply(next);
-    try { localStorage.setItem(storageKey, next); } catch (e) {}
-  });
-  if (mq) {
-    var onSystemChange = function () {
-      if (stored()) return;
-      apply(mq.matches ? 'dark' : 'light');
-    };
-    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
-    else if (mq.addListener) mq.addListener(onSystemChange);
-  }
-  window.addEventListener('storage', function (e) {
-    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
-      apply(e.newValue);
-    }
-  });
-  window.addEventListener('pageshow', function () {
-    var saved = stored();
-    if (saved) apply(saved);
-  });
-  label();
-  // The head script adds mobile-toolbar-pending before the buttons exist.
-  // Dropping it on the next frame lets the CSS transition slide them in.
-  if (root.classList.contains('mobile-toolbar-pending')) {
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        root.classList.remove('mobile-toolbar-pending');
-      });
-    });
-  }
-})();
-</script>
 <script id="site-press-script">
 (function () {
   'use strict';

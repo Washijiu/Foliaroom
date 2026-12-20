@@ -386,6 +386,95 @@ html[data-theme="dark"]{
 }
 </style>
 </head><body>
+<!-- book-search:start -->
+<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
+  <form class="book-search-form" role="search" aria-label="Im Text suchen" action="#" autocomplete="off">
+    <label class="book-search-sr" for="book-search-input">Im Text suchen</label>
+    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
+    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </form>
+  <aside class="book-search-results" id="book-search-results" aria-label="Suchergebnisse im Text" hidden>
+    <div class="book-search-scroll">
+      <div class="book-search-head">
+        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
+        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <ol class="book-search-list" id="book-search-list"></ol>
+    </div>
+    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
+  </aside>
+</div>
+<!-- book-search:end -->
+<a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+<button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+<script id="theme-toggle-script">
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function stored() {
+    try {
+      var t = localStorage.getItem(storageKey);
+      return t === 'dark' || t === 'light' ? t : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function label() {
+    var dark = current() === 'dark';
+    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
+    if (text) {
+      btn.setAttribute('aria-label', text);
+      btn.title = text;
+    }
+  }
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    label();
+  }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem(storageKey, next); } catch (e) {}
+  });
+  if (mq) {
+    var onSystemChange = function () {
+      if (stored()) return;
+      apply(mq.matches ? 'dark' : 'light');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
+      apply(e.newValue);
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    var saved = stored();
+    if (saved) apply(saved);
+  });
+  label();
+  // The head script adds mobile-toolbar-pending before the buttons exist.
+  // Dropping it on the next frame lets the CSS transition slide them in.
+  if (root.classList.contains('mobile-toolbar-pending')) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        root.classList.remove('mobile-toolbar-pending');
+      });
+    });
+  }
+})();
+</script>
 <h1 id="book-title">Aufsätze aus dem Kritischen Journal der Philosophie</h1>
 <div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Aufsaetze%20aus%20dem%20Kritischen%20Journal%20der%20Philosophie.epub" download="Aufsaetze aus dem Kritischen Journal der Philosophie.epub">EPUB</a><a href="Aufsaetze%20aus%20dem%20Kritischen%20Journal%20der%20Philosophie.md" download="Aufsaetze aus dem Kritischen Journal der Philosophie.md">Markdown</a><a href="Aufsaetze%20aus%20dem%20Kritischen%20Journal%20der%20Philosophie.txt" download="Aufsaetze aus dem Kritischen Journal der Philosophie.txt">TXT</a></div>
 <nav class="toc" aria-label="Inhalt">
@@ -807,94 +896,6 @@ html[data-theme="dark"]{
 <p>2 Jacobi schließt diese Anmerkung so: »Dieser dreieinige, allgemein unphilosophische Glaube muß auch im strengsten Sinn <em>philosophischer</em>, in der Reflexion bestätigter Glaube« (durch die Bestätigung in der Reflexion, wenn hierin anders ein Sinn liegt) fällt aber die Form des Glaubensweg, »werden können; und ich bin kühn genug, zu sagen: daß ich weiß, er kann es werden, daß ich den Rückweg sehe, auf dem ein verirrtes <em>Nach</em>denken« (Reinhold hat sich mit diesem Prädikat bezeichnet, und Jacobi hält also Reinholds jetzige Periode für eine Verirrung und glaubt an eine nochmalige Verwandlung, ein Auskriechen desselben als Sylphide einer unsterblichen Philosophie, deren Prinzip das Gottleugnen und das sich selbst zum Gott Machen, den Verstand und die Vernunft verbindet und den Menschen ganz läßt, wie er ist) »hier wieder ankommen und dann erst eine wahre Philosophie, eine den <em>ganzen</em> Menschen erleuchtende Wissenschaft und 
 Weisheit hervorbringen wird.« Diese den philosophischen Dilettanten gegebene Notiz kann das philosophische Publikum bis zur Erscheinung jener Verwandlung ignorieren.</p>
 <p>3 Fichte tut sich (in der Einleitung zum Naturrecht) auf die Einfachheit der Einsicht in den Grund der letzteren Inkommensurabilität etwas zugute: krumm sei nämlich im Ernste nicht gerade. Die Oberflächlichkeit dieses Grundes erhellt von sich selbst und widerlegt sich auch unmittelbar durch die erste Inkommensurabilität des Diameters und der Seite des Quadrats, welche beide gerade sind, so wie durch die Quadratur der Parabel. Was die Hilfe betrifft, die ebendaselbst bei gesundem Menschenverstand gegen die mathematische Unendlichkeit gesucht wird, daß ein Vieleck von unendlich vielen Seiten eben darum, weil es ein Vieleck von unendlich vielen Seiten ist, nicht gemessen werden könne, so müßte teils eben dieselbe Hilfe gegen den unendlichen Progreß, in welchem die absolute Idee sich realisieren soll, zu Gebote stehen, teils ist damit über die Hauptsache, die positive Unendlichkeit, welche nicht unendliche Menge, sondern Identität ist, nichts bestimmt, ob diese zu setzen ist; was ebensoviel heißt, als daß über Kommensurabilität oder Inkommensurabilität nichts bestimmt ist.</p>
-<!-- book-search:start -->
-<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
-  <form class="book-search-form" role="search" aria-label="Im Text suchen" action="#" autocomplete="off">
-    <label class="book-search-sr" for="book-search-input">Im Text suchen</label>
-    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
-    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-  </form>
-  <aside class="book-search-results" id="book-search-results" aria-label="Suchergebnisse im Text" hidden>
-    <div class="book-search-scroll">
-      <div class="book-search-head">
-        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
-        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-      <ol class="book-search-list" id="book-search-list"></ol>
-    </div>
-    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
-  </aside>
-</div>
-<!-- book-search:end -->
-<a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a><button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-<script id="theme-toggle-script">
-(function () {
-  var root = document.documentElement;
-  var btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
-  function current() {
-    var t = root.getAttribute('data-theme');
-    if (t === 'dark' || t === 'light') return t;
-    return mq && mq.matches ? 'dark' : 'light';
-  }
-  function stored() {
-    try {
-      var t = localStorage.getItem(storageKey);
-      return t === 'dark' || t === 'light' ? t : null;
-    } catch (e) {
-      return null;
-    }
-  }
-  function label() {
-    var dark = current() === 'dark';
-    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
-    if (text) {
-      btn.setAttribute('aria-label', text);
-      btn.title = text;
-    }
-  }
-  function apply(theme) {
-    root.setAttribute('data-theme', theme);
-    label();
-  }
-  btn.addEventListener('click', function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    apply(next);
-    try { localStorage.setItem(storageKey, next); } catch (e) {}
-  });
-  if (mq) {
-    var onSystemChange = function () {
-      if (stored()) return;
-      apply(mq.matches ? 'dark' : 'light');
-    };
-    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
-    else if (mq.addListener) mq.addListener(onSystemChange);
-  }
-  window.addEventListener('storage', function (e) {
-    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
-      apply(e.newValue);
-    }
-  });
-  window.addEventListener('pageshow', function () {
-    var saved = stored();
-    if (saved) apply(saved);
-  });
-  label();
-  // The head script adds mobile-toolbar-pending before the buttons exist.
-  // Dropping it on the next frame lets the CSS transition slide them in.
-  if (root.classList.contains('mobile-toolbar-pending')) {
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        root.classList.remove('mobile-toolbar-pending');
-      });
-    });
-  }
-})();
-</script>
 <script id="site-press-script">
 (function () {
   'use strict';

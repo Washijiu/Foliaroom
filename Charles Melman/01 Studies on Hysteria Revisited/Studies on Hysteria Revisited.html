@@ -392,6 +392,95 @@ html[data-theme="dark"]{
 </style>
 </head>
 <body>
+<!-- book-search:start -->
+<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Search the text&quot;,&quot;clear&quot;:&quot;Clear search&quot;,&quot;results&quot;:&quot;Text search results&quot;,&quot;close&quot;:&quot;Close search results&quot;,&quot;empty&quot;:&quot;No matching passages found&quot;,&quot;summaryOne&quot;:&quot;1 result found&quot;,&quot;summaryMany&quot;:&quot;{n} results found&quot;,&quot;occurrence&quot;:&quot;{n}×&quot;,&quot;heading&quot;:&quot;Heading&quot;}">
+  <form class="book-search-form" role="search" aria-label="Search the text" action="#" autocomplete="off">
+    <label class="book-search-sr" for="book-search-input">Search the text</label>
+    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Search the text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
+    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </form>
+  <aside class="book-search-results" id="book-search-results" aria-label="Text search results" hidden>
+    <div class="book-search-scroll">
+      <div class="book-search-head">
+        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
+        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <ol class="book-search-list" id="book-search-list"></ol>
+    </div>
+    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
+  </aside>
+</div>
+<!-- book-search:end -->
+<a id="back-link" href="../index.html" aria-label="Back to the index" title="Back to the index"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+<button id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" data-label-dark="Switch to dark mode" data-label-light="Switch to light mode" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+<script id="theme-toggle-script">
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function stored() {
+    try {
+      var t = localStorage.getItem(storageKey);
+      return t === 'dark' || t === 'light' ? t : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function label() {
+    var dark = current() === 'dark';
+    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
+    if (text) {
+      btn.setAttribute('aria-label', text);
+      btn.title = text;
+    }
+  }
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    label();
+  }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem(storageKey, next); } catch (e) {}
+  });
+  if (mq) {
+    var onSystemChange = function () {
+      if (stored()) return;
+      apply(mq.matches ? 'dark' : 'light');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
+      apply(e.newValue);
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    var saved = stored();
+    if (saved) apply(saved);
+  });
+  label();
+  // The head script adds mobile-toolbar-pending before the buttons exist.
+  // Dropping it on the next frame lets the CSS transition slide them in.
+  if (root.classList.contains('mobile-toolbar-pending')) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        root.classList.remove('mobile-toolbar-pending');
+      });
+    });
+  }
+})();
+</script>
 <main class="book">
 <h1 id="book-title">Studies on Hysteria Revisited: Charles Melman on Trauma, Incompatibility, Repression and the Unconscious</h1>
 <div class="book-downloads" role="group" aria-label="Download this book"><a href="Studies%20on%20Hysteria%20Revisited.epub" download="Studies on Hysteria Revisited.epub">EPUB</a><a href="Studies%20on%20Hysteria%20Revisited.md" download="Studies on Hysteria Revisited.md">Markdown</a><a href="Studies%20on%20Hysteria%20Revisited.txt" download="Studies on Hysteria Revisited.txt">TXT</a></div>
@@ -1780,95 +1869,6 @@ html[data-theme="dark"]{
 <p>Are you in agreement with all I’ve told you? So–happy holidays!</p>
 <p>14 June 1983</p>
 </main>
-<!-- book-search:start -->
-<div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Search the text&quot;,&quot;clear&quot;:&quot;Clear search&quot;,&quot;results&quot;:&quot;Text search results&quot;,&quot;close&quot;:&quot;Close search results&quot;,&quot;empty&quot;:&quot;No matching passages found&quot;,&quot;summaryOne&quot;:&quot;1 result found&quot;,&quot;summaryMany&quot;:&quot;{n} results found&quot;,&quot;occurrence&quot;:&quot;{n}×&quot;,&quot;heading&quot;:&quot;Heading&quot;}">
-  <form class="book-search-form" role="search" aria-label="Search the text" action="#" autocomplete="off">
-    <label class="book-search-sr" for="book-search-input">Search the text</label>
-    <svg class="lucide lucide-search book-search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="book-search-input" class="book-search-input" type="search" name="q" placeholder="Search the text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="book-search-results">
-    <button class="book-search-clear" type="button" hidden><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-  </form>
-  <aside class="book-search-results" id="book-search-results" aria-label="Text search results" hidden>
-    <div class="book-search-scroll">
-      <div class="book-search-head">
-        <div class="book-search-summary" id="book-search-summary" role="status" aria-live="polite"></div>
-        <button class="book-search-close" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-      <ol class="book-search-list" id="book-search-list"></ol>
-    </div>
-    <div class="book-search-scrollbar" aria-hidden="true"><div class="book-search-scrollbar-thumb"></div></div>
-  </aside>
-</div>
-<!-- book-search:end -->
-<a id="back-link" href="../index.html" aria-label="Back to the index" title="Back to the index"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
-<button id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" data-label-dark="Switch to dark mode" data-label-light="Switch to light mode" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-<svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-<script id="theme-toggle-script">
-(function () {
-  var root = document.documentElement;
-  var btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var storageKey = btn.getAttribute('data-storage-key') || 'library-theme';
-  function current() {
-    var t = root.getAttribute('data-theme');
-    if (t === 'dark' || t === 'light') return t;
-    return mq && mq.matches ? 'dark' : 'light';
-  }
-  function stored() {
-    try {
-      var t = localStorage.getItem(storageKey);
-      return t === 'dark' || t === 'light' ? t : null;
-    } catch (e) {
-      return null;
-    }
-  }
-  function label() {
-    var dark = current() === 'dark';
-    var text = btn.getAttribute(dark ? 'data-label-light' : 'data-label-dark');
-    if (text) {
-      btn.setAttribute('aria-label', text);
-      btn.title = text;
-    }
-  }
-  function apply(theme) {
-    root.setAttribute('data-theme', theme);
-    label();
-  }
-  btn.addEventListener('click', function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    apply(next);
-    try { localStorage.setItem(storageKey, next); } catch (e) {}
-  });
-  if (mq) {
-    var onSystemChange = function () {
-      if (stored()) return;
-      apply(mq.matches ? 'dark' : 'light');
-    };
-    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
-    else if (mq.addListener) mq.addListener(onSystemChange);
-  }
-  window.addEventListener('storage', function (e) {
-    if (e.key === storageKey && (e.newValue === 'dark' || e.newValue === 'light')) {
-      apply(e.newValue);
-    }
-  });
-  window.addEventListener('pageshow', function () {
-    var saved = stored();
-    if (saved) apply(saved);
-  });
-  label();
-  // The head script adds mobile-toolbar-pending before the buttons exist.
-  // Dropping it on the next frame lets the CSS transition slide them in.
-  if (root.classList.contains('mobile-toolbar-pending')) {
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        root.classList.remove('mobile-toolbar-pending');
-      });
-    });
-  }
-})();
-</script>
 <script id="site-press-script">
 (function () {
   'use strict';
