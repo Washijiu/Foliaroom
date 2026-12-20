@@ -153,7 +153,7 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   }
   html:not(.mobile-toolbar-pending) #theme-toggle,
   html:not(.mobile-toolbar-pending) #back-link{
-    animation:text-menu-in .34s cubic-bezier(.22,.8,.3,1) backwards;
+    animation:text-menu-in .44s linear backwards;
   }
 }
 
@@ -202,10 +202,26 @@ html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-i
 .text-select-menu.is-resizing{transition:left .24s cubic-bezier(.22,.8,.3,1),top .3s cubic-bezier(.2,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){.text-select-menu.is-resizing{transition:none}}
 .text-select-menu.is-repositioning{transition:none}
-.text-select-menu.is-entering{animation:text-menu-in .34s cubic-bezier(.22,.8,.3,1) backwards}
+.text-select-menu.is-entering{animation:text-menu-in .44s linear backwards}
 .text-select-menu.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
 .text-select-menu.is-closing button{animation:text-menu-button-out .16s ease-in both}
-@keyframes text-menu-in{0%{opacity:0;scale:.9}58%{opacity:1;scale:1.018}80%{scale:.997}100%{opacity:1;scale:1}}
+@keyframes text-menu-in{
+  0%{opacity:0;scale:.9}
+  8%{opacity:.294;scale:.9252}
+  16%{opacity:.538;scale:.953}
+  24%{opacity:.73;scale:.9783}
+  32%{opacity:.87;scale:.998}
+  40%{opacity:.96;scale:1.0111}
+  48%{opacity:.998;scale:1.0179}
+  54%{opacity:1;scale:1.0196}
+  60%{scale:1.019}
+  67%{scale:1.0164}
+  74%{scale:1.0126}
+  81%{scale:1.0085}
+  88%{scale:1.0046}
+  94%{scale:1.0019}
+  100%{opacity:1;scale:1}
+}
 @keyframes text-menu-out{0%{opacity:1;translate:0 0;scale:1}100%{opacity:0;translate:0 -7px;scale:.86}}
 @keyframes text-menu-button-out{0%{opacity:1;scale:1}100%{opacity:0;scale:.72}}
 @media (hover:none) and (pointer:coarse){
@@ -363,13 +379,24 @@ html:has(main.book){transition:none}
 }
 @keyframes book-search-bar-in{
   0%{opacity:0;transform:translateX(-50%) scale(.9,.92)}
-  58%{opacity:1;transform:translateX(-50%) scale(1.012,1.018)}
-  80%{transform:translateX(-50%) scale(.9985,.997)}
+  8%{opacity:.294;transform:translateX(-50%) scale(.9236,.9407)}
+  16%{opacity:.538;transform:translateX(-50%) scale(.9497,.9634)}
+  24%{opacity:.73;transform:translateX(-50%) scale(.9733,.9841)}
+  32%{opacity:.87;transform:translateX(-50%) scale(.9918,1.0003)}
+  40%{opacity:.96;transform:translateX(-50%) scale(1.0041,1.0111)}
+  48%{opacity:.998;transform:translateX(-50%) scale(1.0104,1.0166)}
+  54%{opacity:1;transform:translateX(-50%) scale(1.012,1.018)}
+  60%{transform:translateX(-50%) scale(1.0116,1.0175)}
+  67%{transform:translateX(-50%) scale(1.01,1.015)}
+  74%{transform:translateX(-50%) scale(1.0077,1.0116)}
+  81%{transform:translateX(-50%) scale(1.0052,1.0078)}
+  88%{transform:translateX(-50%) scale(1.0028,1.0043)}
+  94%{transform:translateX(-50%) scale(1.0011,1.0017)}
   100%{opacity:1;transform:translateX(-50%) scale(1)}
 }
 @media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
   html.mobile-toolbar-pending .book-search-form{opacity:0;visibility:hidden;pointer-events:none}
-  html:not(.mobile-toolbar-pending) .book-search-form{animation:book-search-bar-in .34s cubic-bezier(.22,.8,.3,1) backwards;transform-origin:50% 50%}
+  html:not(.mobile-toolbar-pending) .book-search-form{animation:book-search-bar-in .44s linear backwards;transform-origin:50% 50%}
 }
 @media (prefers-reduced-motion:reduce){
   .book-search-form,.book-search-icon,.book-search-input,.book-search-context,.book-search-count,.book-search-snippet,.book-search-clear,.book-search-close,.book-search-results,.book-search-result,.book-search-scrollbar-thumb{transition:none}
