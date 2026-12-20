@@ -136,11 +136,6 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   .book a.notenumber:hover{color:inherit}
 }
 
-@media (hover:none) and (pointer:coarse){
-  body{-webkit-user-select:none;user-select:none}
-  input,textarea{-webkit-user-select:text;user-select:text}
-}
-
 /* Mobile entrance only: the corner buttons slide down from above the viewport
    on load, then stay put; scrolling never hides them.  Reduced-motion readers
    keep the plain fixed buttons. */
@@ -212,15 +207,24 @@ html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none
 ::-moz-selection{background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit}
 html.has-custom-selection ::selection{background:transparent!important;color:inherit!important}
 html.has-custom-selection ::-moz-selection{background:transparent!important;color:inherit!important}
+html.has-input-selection .book-search-input::selection{background:transparent!important;color:inherit!important}
+html.has-input-selection .book-search-input::-moz-selection{background:transparent!important;color:inherit!important}
 .text-selection-overlay{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
 .text-selection-overlay[hidden]{display:none}
+.input-selection-overlay{position:fixed;z-index:30;overflow:hidden;pointer-events:none}
+.input-selection-overlay[hidden]{display:none}
 .text-selection-highlight{position:absolute;pointer-events:none;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px}
+
+/* Book pages contain a large DOM; interpolating the root color tokens would
+   recalculate every text node on each frame. Keep local control transitions,
+   but switch the book's text tokens immediately. */
+html:has(main.book){transition:none}
 /* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
 .book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .book-search-icon{position:absolute;top:50%;left:.82rem;display:block;width:1rem;height:1rem;color:var(--ink-soft);transform:translateY(-50%);pointer-events:auto;transition:color .22s ease}
 .book-search-icon *{pointer-events:none}
-.book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink-soft);caret-color:var(--ink-soft);background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none;transition:color .22s ease,caret-color .22s ease}
+.book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink-soft);caret-color:var(--ink-soft);-webkit-user-select:text;user-select:text;background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none;transition:color .22s ease,caret-color .22s ease}
 .book-search-input::placeholder{color:var(--line);opacity:1;text-overflow:ellipsis}
 .book-search-input::-webkit-search-decoration,.book-search-input::-webkit-search-cancel-button,.book-search-input::-webkit-search-results-button{-webkit-appearance:none;display:none}
 .book-search-form:has(.book-search-input:focus){border-color:var(--accent)}
@@ -235,6 +239,7 @@ html.has-custom-selection ::-moz-selection{background:transparent!important;colo
 @keyframes book-search-drawer-in{from{opacity:0;transform:translateX(-.6rem)}to{opacity:1;transform:translateX(0)}}
 @keyframes book-search-drawer-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-.6rem)}}
 @keyframes book-search-panel-in{from{opacity:0;transform:translateY(-.35rem)}to{opacity:1;transform:translateY(0)}}
+@keyframes book-search-panel-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-.35rem)}}
 .book-search-head{display:contents}
 .book-search-summary{display:block;min-width:0;margin:0 0 .35rem;padding:0 2.4rem 0 .65rem;color:var(--ink-soft);font-size:.78rem;line-height:1.5;letter-spacing:.01em;text-align:left}
 .book-search-close{position:absolute;top:calc(.615rem - 1px);right:calc(.615rem - 1px);z-index:2;display:none;align-items:center;justify-content:center;width:1.804rem;height:1.804rem;margin:0;padding:0;font:inherit;font-size:.82rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
@@ -298,6 +303,7 @@ html.has-custom-selection ::-moz-selection{background:transparent!important;colo
   .book-search-clear{right:0;width:44px}
   .book-search-clear svg{width:.95rem;height:.95rem}
   .book-search-results{top:calc(.615rem + 44px + .55rem + var(--vv-top,0px));right:0;bottom:auto;left:0;width:auto;height:calc(var(--vv-height,100vh) - .615rem - 44px - .55rem);max-height:none;padding:0;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
+  .book-search-results.is-closing{animation:book-search-panel-out .18s ease-in both;pointer-events:none}
   .book-search-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;box-sizing:border-box;margin:0 -.5rem .35rem;padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--card-shadow)}
   .book-search-summary{flex:1;margin:0;padding:0;font-size:.86rem}
   .book-search-close,.book-search-close:hover{position:static;display:flex;width:44px;height:44px;color:var(--ink-soft);background:transparent;border-color:transparent;box-shadow:none}
@@ -752,6 +758,8 @@ html[data-theme="dark"]{
   // covered without re-binding after every search.
   document.addEventListener('pointerdown', function (event) {
     if (event.button !== undefined && event.button !== 0) return;
+    if (event.pointerType !== 'touch' && event.target && event.target.closest
+        && event.target.closest('.book-search-input')) return;
     var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
     if (!target) return;
     clearFallback();
@@ -1015,7 +1023,14 @@ html[data-theme="dark"]{
   selectionOverlay.hidden = true;
   selectionOverlay.setAttribute('aria-hidden', 'true');
   document.body.appendChild(selectionOverlay);
+  var inputSelectionOverlay = document.createElement('div');
+  inputSelectionOverlay.className = 'input-selection-overlay';
+  inputSelectionOverlay.hidden = true;
+  inputSelectionOverlay.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(inputSelectionOverlay);
+  var inputMeasureMirror = null;
   var lastSelectedText = '';
+  var lastCopiedText = '';
   var selectionFrame = 0;
   var menuPressActive = false;
   var menuPressTimer = 0;
@@ -1145,16 +1160,58 @@ html[data-theme="dark"]{
     });
   }
 
-  function updateSelectionOverlay(range) {
-    var rects = range.getClientRects();
+  function selectionTextRects(range) {
+    var root = range.commonAncestorContainer;
+    if (root.nodeType === 3) root = root.parentNode;
+    if (!root) return [];
     var sx = window.scrollX || window.pageXOffset || 0;
     var sy = window.scrollY || window.pageYOffset || 0;
-    var list = [];
-    for (var i = 0; i < rects.length; i++) {
-      var r = rects[i];
-      if (r.width <= 0 || r.height <= 0) continue;
-      list.push({left: r.left + sx, top: r.top + sy, width: r.width, height: r.height});
+    var rects = [];
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !node.nodeValue.trim()) continue;
+      try {
+        if (!range.intersectsNode(node)) continue;
+      } catch (e) { continue; }
+      var start = node === range.startContainer ? range.startOffset : 0;
+      var end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
+      if (start >= end) continue;
+      var selected = node.nodeValue.slice(start, end);
+      if (!selected.trim()) continue;
+      start += selected.length - selected.trimStart().length;
+      end -= selected.length - selected.trimEnd().length;
+      if (start >= end) continue;
+      var part = document.createRange();
+      try {
+        part.setStart(node, start);
+        part.setEnd(node, end);
+      } catch (e) { continue; }
+      var pieces = part.getClientRects();
+      for (var i = 0; i < pieces.length; i++) {
+        var r = pieces[i];
+        if (r.width <= 0 || r.height <= 0) continue;
+        rects.push({left: r.left + sx, top: r.top + sy, width: r.width, height: r.height});
+      }
     }
+    rects.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
+    var merged = [];
+    for (var j = 0; j < rects.length; j++) {
+      var rect = rects[j];
+      var prev = merged[merged.length - 1];
+      if (prev && Math.abs(prev.top - rect.top) < 1 && Math.abs(prev.height - rect.height) < 1
+          && rect.left <= prev.left + prev.width + 2) {
+        var right = Math.max(prev.left + prev.width, rect.left + rect.width);
+        prev.width = right - prev.left;
+      } else {
+        merged.push(rect);
+      }
+    }
+    return merged;
+  }
+
+  function updateSelectionOverlay(range) {
+    var list = selectionTextRects(range);
     if (!list.length) { clearSelectionOverlay(); return; }
     selectionOverlayRects = list;
     selectionOverlayActive = true;
@@ -1297,11 +1354,87 @@ html[data-theme="dark"]{
     }
   }
 
+  function getInputMeasureMirror() {
+    if (inputMeasureMirror && inputMeasureMirror.isConnected) return inputMeasureMirror;
+    inputMeasureMirror = document.createElement('span');
+    inputMeasureMirror.setAttribute('aria-hidden', 'true');
+    inputMeasureMirror.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;white-space:pre;';
+    document.body.appendChild(inputMeasureMirror);
+    return inputMeasureMirror;
+  }
+
+  function clearInputSelectionOverlay() {
+    inputSelectionOverlay.hidden = true;
+    inputSelectionOverlay.textContent = '';
+    document.documentElement.classList.remove('has-input-selection');
+  }
+
+  function updateInputSelectionOverlay(input) {
+    if (!input || input.tagName !== 'INPUT' || document.activeElement !== input) {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var start = input.selectionStart;
+    var end = input.selectionEnd;
+    if (typeof start !== 'number' || typeof end !== 'number' || end <= start) {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var rect = input.getBoundingClientRect();
+    var cs = getComputedStyle(input);
+    if (rect.width <= 0 || rect.height <= 0 || cs.visibility === 'hidden') {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var mirror = getInputMeasureMirror();
+    var fontProps = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'letterSpacing', 'textTransform', 'fontKerning'];
+    for (var i = 0; i < fontProps.length; i++) mirror.style[fontProps[i]] = cs[fontProps[i]];
+    var value = input.value || '';
+    mirror.textContent = value.substring(0, end);
+    var endWidth = mirror.getBoundingClientRect().width;
+    mirror.textContent = value.substring(0, start);
+    var startWidth = mirror.getBoundingClientRect().width;
+    var borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+    var borderRight = parseFloat(cs.borderRightWidth) || 0;
+    var padLeft = parseFloat(cs.paddingLeft) || 0;
+    var padRight = parseFloat(cs.paddingRight) || 0;
+    var contentLeft = rect.left + borderLeft + padLeft - input.scrollLeft;
+    var clipLeft = rect.left + borderLeft;
+    var clipRight = rect.right - borderRight;
+    var left = Math.max(clipLeft, contentLeft + startWidth);
+    var right = Math.min(clipRight, contentLeft + endWidth);
+    if (right <= left) {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var fontSize = parseFloat(cs.fontSize) || 16;
+    var lineHeight = parseFloat(cs.lineHeight);
+    if (!lineHeight || isNaN(lineHeight)) lineHeight = fontSize * 1.2;
+    var highlightTop = Math.max(0, (rect.height - lineHeight) / 2);
+    inputSelectionOverlay.style.left = rect.left + 'px';
+    inputSelectionOverlay.style.top = rect.top + 'px';
+    inputSelectionOverlay.style.width = rect.width + 'px';
+    inputSelectionOverlay.style.height = rect.height + 'px';
+    inputSelectionOverlay.style.borderRadius = cs.borderRadius;
+    var piece = document.createElement('div');
+    piece.className = 'text-selection-highlight';
+    piece.style.left = (left - rect.left) + 'px';
+    piece.style.top = highlightTop + 'px';
+    piece.style.width = (right - left) + 'px';
+    piece.style.height = lineHeight + 'px';
+    inputSelectionOverlay.textContent = '';
+    inputSelectionOverlay.appendChild(piece);
+    inputSelectionOverlay.hidden = false;
+    document.documentElement.classList.add('has-input-selection');
+  }
+
   function scheduleSelectionMenu() {
     if (selectionFrame) return;
     selectionFrame = window.requestAnimationFrame(function () {
       selectionFrame = 0;
       if (menuPressActive) return;
+      var activeInputNow = activeTextInput();
+      updateInputSelectionOverlay(activeInputNow);
       if (COARSE && COARSE.matches) {
         if (inputMenuTarget && !inputMenu.hidden) {
           updateInputMenuButtons();
@@ -1309,14 +1442,12 @@ html[data-theme="dark"]{
           hideSelectionMenu();
           return;
         }
-        var activeInput = activeTextInput();
-        if (activeInput && inputHasSelection(activeInput)) {
+        if (activeInputNow && inputHasSelection(activeInputNow)) {
           clearSelectionOverlay();
           hideSelectionMenu();
-          showInputMenu(activeInput);
+          showInputMenu(activeInputNow);
           return;
         }
-        if (customSelectionRange) return;
       }
       var sel = window.getSelection();
       if (!selectionIsReading(sel)) {
@@ -1334,6 +1465,7 @@ html[data-theme="dark"]{
   }
 
   function copySelectedText(text) {
+    lastCopiedText = text;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).catch(function () { legacyCopy(text); });
       return;
@@ -1383,10 +1515,6 @@ html[data-theme="dark"]{
     var range = document.createRange();
     range.setStart(first, 0);
     range.setEnd(last, last.childNodes.length);
-    if (COARSE && COARSE.matches) {
-      applyCustomSelection(range);
-      return;
-    }
     var sel = window.getSelection();
     if (!sel) return;
     sel.removeAllRanges();
@@ -1396,24 +1524,14 @@ html[data-theme="dark"]{
 
   function selectCurrentBlock() {
     var sel = window.getSelection();
-    var range = null;
-    if (COARSE && COARSE.matches && customSelectionRange) {
-      range = customSelectionRange;
-    } else {
-      if (!sel || sel.rangeCount === 0) return;
-      range = sel.getRangeAt(0);
-    }
+    if (!sel || sel.rangeCount === 0) return;
+    var range = sel.getRangeAt(0);
     var startEl = selectionElement(range.startContainer);
     if (!startEl) return;
     var block = startEl.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
     if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return;
     var blockRange = document.createRange();
     blockRange.selectNodeContents(block);
-    if (COARSE && COARSE.matches) {
-      applyCustomSelection(blockRange);
-      return;
-    }
-    if (!sel) return;
     sel.removeAllRanges();
     sel.addRange(blockRange);
     scheduleSelectionMenu();
@@ -1505,7 +1623,12 @@ html[data-theme="dark"]{
       target.dispatchEvent(new Event('input', {bubbles: true}));
     }
     if (navigator.clipboard && navigator.clipboard.readText) {
-      navigator.clipboard.readText().then(insert).catch(function () {});
+      navigator.clipboard.readText().then(insert).catch(function () {
+        if (lastCopiedText) insert(lastCopiedText);
+        else { try { target.focus(); document.execCommand('paste'); } catch (e) {} }
+      });
+    } else if (lastCopiedText) {
+      insert(lastCopiedText);
     } else {
       try { target.focus(); document.execCommand('paste'); } catch (e) {}
     }
@@ -1582,68 +1705,39 @@ html[data-theme="dark"]{
   document.addEventListener('pointerup', clearInputPress);
   document.addEventListener('pointercancel', clearInputPress);
 
-  document.addEventListener('pointerdown', function (event) {
-    if (!customSelectionRange) return;
-    if (selectionMenu.contains(event.target)) return;
-    clearCustomSelection();
-  }, true);
-
-  function clearReadingPress() {
-    if (readingPressTimer) { clearTimeout(readingPressTimer); readingPressTimer = 0; }
-    readingDragging = false;
-    readingAnchorRange = null;
-  }
-  document.addEventListener('pointerdown', function (event) {
-    if (event.pointerType !== 'touch' || !COARSE || !COARSE.matches) return;
-    if (!readingBlockFrom(event.target)) return;
-    clearReadingPress();
-    readingPressX = event.clientX;
-    readingPressY = event.clientY;
-    readingPressTimer = window.setTimeout(function () {
-      readingPressTimer = 0;
-      var range = wordRangeAtPoint(readingPressX, readingPressY);
-      if (!range || !rangeIsReading(range)) return;
-      readingAnchorRange = range.cloneRange();
-      readingDragging = true;
-      applyCustomSelection(range);
-    }, 500);
-  });
-  document.addEventListener('pointermove', function (event) {
-    if (event.pointerType !== 'touch' || !COARSE || !COARSE.matches) return;
-    if (readingPressTimer) {
-      if (Math.abs(event.clientX - readingPressX) + Math.abs(event.clientY - readingPressY) > 8) {
-        clearReadingPress();
-      }
-      return;
-    }
-    if (!readingDragging || !readingAnchorRange) return;
-    var focus = caretRangeAtPoint(event.clientX, event.clientY);
-    if (!focus) return;
-    var range = document.createRange();
-    range.setStart(readingAnchorRange.startContainer, readingAnchorRange.startOffset);
-    range.setEnd(readingAnchorRange.endContainer, readingAnchorRange.endOffset);
-    try {
-      var position = range.comparePoint(focus.startContainer, focus.startOffset);
-      if (position < 0) range.setStart(focus.startContainer, focus.startOffset);
-      else if (position > 0) range.setEnd(focus.startContainer, focus.startOffset);
-    } catch (e) { return; }
-    if (!range.collapsed && rangeIsReading(range)) applyCustomSelection(range);
-  }, {passive: true});
-  document.addEventListener('pointerup', clearReadingPress);
-  document.addEventListener('pointercancel', clearReadingPress);
-
   document.addEventListener('selectionchange', scheduleSelectionMenu);
+  document.addEventListener('selectionchange', function () {
+    updateInputSelectionOverlay(activeTextInput());
+  });
+  document.addEventListener('mouseup', function () {
+    updateInputSelectionOverlay(activeTextInput());
+  });
+  document.addEventListener('touchend', function () {
+    updateInputSelectionOverlay(activeTextInput());
+  });
+  var searchInputForOverlay = document.getElementById('book-search-input');
+  if (searchInputForOverlay) {
+    ['input', 'keyup', 'focus'].forEach(function (name) {
+      searchInputForOverlay.addEventListener(name, function () {
+        updateInputSelectionOverlay(searchInputForOverlay);
+      });
+    });
+    searchInputForOverlay.addEventListener('scroll', function () {
+      updateInputSelectionOverlay(searchInputForOverlay);
+    });
+    searchInputForOverlay.addEventListener('blur', function () {
+      updateInputSelectionOverlay(null);
+    });
+  }
   window.addEventListener('scroll', function () {
     if (!selectionMenu.hidden) hideSelectionMenu();
     scheduleOverlayLayout();
     refreshInputMenuPosition();
+    updateInputSelectionOverlay(activeTextInput());
   }, {passive: true});
   window.addEventListener('resize', function () {
     refreshInputMenuPosition();
-    if (customSelectionRange) {
-      applyCustomSelection(customSelectionRange);
-      return;
-    }
+    updateInputSelectionOverlay(activeTextInput());
     clearSelectionOverlay();
     hideSelectionMenu();
     scheduleSelectionMenu();
@@ -1653,11 +1747,13 @@ html[data-theme="dark"]{
       scheduleOverlayLayout();
       hideSelectionMenu();
       refreshInputMenuPosition();
+      updateInputSelectionOverlay(activeTextInput());
     });
     window.visualViewport.addEventListener('scroll', function () {
       scheduleOverlayLayout();
       hideSelectionMenu();
       refreshInputMenuPosition();
+      updateInputSelectionOverlay(activeTextInput());
     });
   }
   // Links (notably the download cards) would otherwise start the browser's
@@ -1699,6 +1795,10 @@ html[data-theme="dark"]{
   var closingTimer = null;
   var composing = false;
   var suppressFocusOpen = false;
+  var downX = 0;
+  var downY = 0;
+  var downMoved = false;
+  var downActive = false;
 
   function label(name, fallback) {
     return typeof labels[name] === 'string' && labels[name] ? labels[name] : fallback;
@@ -1956,7 +2056,8 @@ html[data-theme="dark"]{
   }
 
   function onPanelAnimationEnd(event) {
-    if (event.target !== panel || event.animationName !== 'book-search-drawer-out') return;
+    if (event.target !== panel
+        || (event.animationName !== 'book-search-drawer-out' && event.animationName !== 'book-search-panel-out')) return;
     if (!panel.classList.contains('is-closing')) return;
     finishPanelClose();
   }
@@ -1980,7 +2081,7 @@ html[data-theme="dark"]{
       }
     }
     if (panel.hidden || panel.classList.contains('is-closing')) return;
-    if (!mobileQuery.matches && !reduceMotion.matches) {
+    if (!reduceMotion.matches) {
       panel.classList.add('is-closing');
       if (closingTimer) clearTimeout(closingTimer);
       closingTimer = window.setTimeout(finishPanelClose, 260);
@@ -2069,7 +2170,7 @@ html[data-theme="dark"]{
       });
     }
     if (mobileQuery.matches) {
-      finishPanelClose();
+      closePanel(false);
       input.blur();
     }
   }
@@ -2164,8 +2265,34 @@ html[data-theme="dark"]{
   });
 
   document.addEventListener('pointerdown', function (event) {
-    if (!isPanelOpen()) return;
-    if (root.contains(event.target)) return;
+    if (event.button !== undefined && event.button !== 0) { downActive = false; return; }
+    downActive = true;
+    downX = event.clientX;
+    downY = event.clientY;
+    downMoved = false;
+  }, true);
+  document.addEventListener('pointermove', function (event) {
+    if (!downActive) return;
+    if (Math.abs(event.clientX - downX) + Math.abs(event.clientY - downY) > 8) downMoved = true;
+  }, {capture: true, passive: true});
+  document.addEventListener('pointercancel', function () {
+    downActive = false;
+    downMoved = false;
+  }, true);
+
+  document.addEventListener('click', function (event) {
+    if (mobileQuery.matches || !isPanelOpen()) return;
+    if (downMoved) { downMoved = false; downActive = false; return; }
+    downActive = false;
+    var target = event.target;
+    if (!target || !target.closest || root.contains(target)) return;
+    if (target.closest('#theme-toggle,#back-link,.book-downloads a,.toc,.translator-note,.text-select-menu,button')) return;
+    var reading = target.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    if (reading) {
+      if (event.detail > 1 || event.shiftKey) return;
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().trim()) return;
+    }
     closePanel(false);
   });
 
