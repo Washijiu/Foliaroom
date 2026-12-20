@@ -251,6 +251,7 @@ html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-i
 .text-select-menu{position:fixed;z-index:90;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;max-width:calc(100vw - 16px);padding:0;color:var(--ink-soft);font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .text-select-menu[hidden]{display:none}
 .text-select-menu{transform-origin:center center;transition:left .34s cubic-bezier(.2,1.45,.35,1),top .3s cubic-bezier(.2,.9,.3,1)}
+.text-select-menu.reading-select-menu{position:absolute;z-index:5}
 .text-select-menu.is-resizing{transition:left .24s cubic-bezier(.22,.8,.3,1),top .3s cubic-bezier(.2,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){.text-select-menu.is-resizing{transition:none}}
 .text-select-menu.is-repositioning{transition:none}
@@ -2062,6 +2063,7 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     return menu;
   }
   var selectionMenu = buildTextMenu(textActions, ['copy', 'all-block', 'all', 'search', 'web-search']);
+  selectionMenu.classList.add('reading-select-menu');
   document.body.appendChild(selectionMenu);
   var inputMenu = buildTextMenu(inputActions, ['cut', 'copy', 'paste', 'all']);
   document.body.appendChild(inputMenu);
@@ -2194,23 +2196,31 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
       menu._w = mw;
       menu._h = mh;
     }
-    var left = rect.left + rect.width / 2 - mw / 2;
-    var minLeft = vx + 8;
-    var maxLeft = Math.max(minLeft, vx + vw - mw - 8);
+    var readingMenu = rect.reading === true;
+    var pageX = readingMenu ? (window.scrollX || window.pageXOffset || 0) : 0;
+    var left = rect.left + rect.width / 2 - mw / 2 + pageX;
+    var minLeft = vx + pageX + 8;
+    var maxLeft = Math.max(minLeft, vx + pageX + vw - mw - 8);
     left = Math.min(maxLeft, Math.max(minLeft, left));
     var top;
-    if (rect.forceTop != null) {
-      top = rect.forceTop;
-    } else if (rect.forceBelow) {
-      top = rect.bottom + 10;
+    if (readingMenu) {
+      // Document coordinates: the reading menu scrolls with the text and is
+      // allowed to leave the viewport above or below; it is never docked.
+      top = rect.topDocument;
     } else {
-      top = rect.top - mh - 10;
-      if (top < vy + 8) top = rect.bottom + 10;
+      if (rect.forceTop != null) {
+        top = rect.forceTop;
+      } else if (rect.forceBelow) {
+        top = rect.bottom + 10;
+      } else {
+        top = rect.top - mh - 10;
+        if (top < vy + 8) top = rect.bottom + 10;
+      }
+      var minTop = vy + 8;
+      if (rect.minTop != null) minTop = Math.max(minTop, rect.minTop);
+      var maxTop = Math.max(minTop, vy + vh - mh - 8);
+      top = Math.min(maxTop, Math.max(minTop, top));
     }
-    var minTop = vy + 8;
-    if (rect.minTop != null) minTop = Math.max(minTop, rect.minTop);
-    var maxTop = Math.max(minTop, vy + vh - mh - 8);
-    top = Math.min(maxTop, Math.max(minTop, top));
     var leftValue = Math.round(left) + 'px';
     var topValue = Math.round(top) + 'px';
     var snapPosition = !!snap || !!menu._fresh;
@@ -2394,6 +2404,17 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     return fallbackCenter;
   }
 
+  function selectionMenuFullyOutsideViewport() {
+    if (!selectionMenu || selectionMenu.hidden) return false;
+    var r = selectionMenu.getBoundingClientRect();
+    var vv = window.visualViewport;
+    var vx = vv ? vv.offsetLeft : 0;
+    var vy = vv ? vv.offsetTop : 0;
+    var vw = vv ? vv.width : window.innerWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    return r.bottom <= vy || r.top >= vy + vh || r.right <= vx || r.left >= vx + vw;
+  }
+
   function selectionMenuAnchor(range) {
     var rect = selectionStartRect(range);
     if (!rect) return null;
@@ -2402,6 +2423,7 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     var vy = vv ? vv.offsetTop : 0;
     var vw = vv ? vv.width : window.innerWidth;
     var vh = vv ? vv.height : window.innerHeight;
+    var pageY = window.scrollY || window.pageYOffset || 0;
     var mh = selectionMenu._h || selectionMenu.offsetHeight || 44;
     var searchForm = document.querySelector('.book-search-form');
     if (searchForm && (!selectionMenuBarBottom || !menuOpen(selectionMenu))) {
@@ -2413,32 +2435,27 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     var centerX = selectionMenuCenterX(range, rect, endRect, vx + vw / 2);
     var aboveTop = rect.top - mh - 10;
     var belowTop = rect.bottom + 10;
-    var fresh = !menuOpen(selectionMenu) || selectionMenuPlacement === null;
-    if (fresh) {
+    // Choose above/below once when the menu opens for this selection. While
+    // scrolling or extending the selection it stays on that side in document
+    // coordinates; it never switches to a docked position under the top cards.
+    if (!menuOpen(selectionMenu) || selectionMenuPlacement === null) {
       if (aboveTop >= minTop && aboveTop <= maxTop) {
         selectionMenuPlacement = 'above';
-      } else if (aboveTop < minTop && belowTop >= minTop && belowTop <= maxTop) {
+      } else if (belowTop >= minTop && belowTop <= maxTop) {
         selectionMenuPlacement = 'below';
+      } else if (aboveTop >= vy + 8) {
+        selectionMenuPlacement = 'above';
       } else {
-        selectionMenuPlacement = 'dock';
+        selectionMenuPlacement = 'below';
       }
-    } else if (selectionMenuPlacement === 'below') {
-      if (aboveTop >= minTop + 6 && aboveTop <= maxTop) selectionMenuPlacement = 'above';
-    } else if (aboveTop >= minTop && aboveTop <= maxTop) {
-      selectionMenuPlacement = 'above';
-    } else {
-      selectionMenuPlacement = 'dock';
     }
-    if (selectionMenuPlacement === 'below') {
-      if (belowTop >= minTop && belowTop <= maxTop) {
-        return {left: centerX, width: 0, forceTop: belowTop, minTop: minTop};
-      }
-      selectionMenuPlacement = (aboveTop >= minTop && aboveTop <= maxTop) ? 'above' : 'dock';
-    }
-    if (selectionMenuPlacement === 'above') {
-      return {left: centerX, width: 0, forceTop: aboveTop, minTop: minTop};
-    }
-    return {left: centerX, width: 0, forceTop: minTop, minTop: minTop};
+    var topViewport = selectionMenuPlacement === 'above' ? aboveTop : belowTop;
+    return {
+      left: centerX,
+      width: 0,
+      reading: true,
+      topDocument: topViewport + pageY
+    };
   }
 
   function refreshSelectionMenuPosition() {
@@ -3391,6 +3408,17 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
   function beginReadingSelection(x, y) {
     var word = wordRangeAtPoint(x, y);
     if (!word || word.collapsed) { readingEndTouch(null); return; }
+    if (menuOpen(selectionMenu) && selectionMenuFullyOutsideViewport()) {
+      // The old selection and its menu are entirely off-screen.  Open the new
+      // selection's menu as a fresh entrance at its own place instead of
+      // animating the hidden old card in from outside the screen.
+      if (selectionMenu._hideTimer) { clearTimeout(selectionMenu._hideTimer); selectionMenu._hideTimer = 0; }
+      selectionMenu.classList.remove('is-closing');
+      selectionMenu.classList.remove('is-entering');
+      selectionMenu.hidden = true;
+      selectionMenu._w = 0;
+      selectionMenu._h = 0;
+    }
     selectionMenuPlacement = null;
     readingAnchorRange = word.cloneRange();
     readingGestureActive = true;
@@ -3990,7 +4018,8 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
   window.addEventListener('scroll', function () {
     if (!readingGestureActive) {
       refreshViewportOverlay();
-      scheduleSelectionMenuPositionRefresh();
+      // The reading menu is absolute in document coordinates and scrolls with
+      // the text by itself; no repositioning or clamping on scroll.
       refreshInputMenuPosition();
     }
     updateInputSelectionOverlay(activeTextInput());
@@ -4018,7 +4047,6 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     });
     window.visualViewport.addEventListener('scroll', function () {
       refreshViewportOverlay();
-      scheduleSelectionMenuPositionRefresh();
       refreshInputMenuPosition();
       updateInputSelectionOverlay(activeTextInput());
     });
