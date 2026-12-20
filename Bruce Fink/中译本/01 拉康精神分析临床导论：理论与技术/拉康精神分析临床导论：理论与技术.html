@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <title>拉康精神分析临床导论：理论与技术</title>
 <style>
 /* Book-library theme: shared across every reading and index page.
@@ -43,6 +43,7 @@ a{color:var(--ink-soft);text-decoration-line:underline;text-decoration-color:var
 a:hover{color:var(--accent);text-decoration-color:currentColor}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 html{scroll-behavior:smooth}
+html{touch-action:pan-x pan-y}
 h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:4.5em}
 .lede{color:var(--ink-soft);font-size:.95em;text-align:center;margin:-.1em 0 2.2em;text-wrap:balance}
 .note{color:var(--ink-soft);font-size:.92em;padding:0;margin:.9em 0 1.1em}
@@ -318,6 +319,18 @@ html.has-input-selection .book-search-input::-moz-selection{background:transpare
    recalculate every text node on each frame. Keep local control transitions,
    but switch the book's text tokens immediately. */
 html:has(main.book){transition:none}
+
+/* Chinese prose paragraphs: ordinary paragraphs begin with a two-character
+   indent. Headings, centred quotations, dialogue, figures, lists, notes labels,
+   references, indexes and hanging indents keep their own layouts. */
+html[lang^="zh"] main.book p{text-indent:2em}
+html[lang^="zh"] main.book p:is(.note-label,.dedication,.calibre_10,.calibre_21,.calibre_73,.calibre_119,.calibre_128,.reference-list-item){text-indent:0}
+html[lang^="zh"] main.book p.index-entry{text-indent:-1.2em}
+html[lang^="zh"] main.book p.calibre_120{text-indent:-16pt}
+html[lang^="zh"] main.book p:is(.calibre_124,.calibre_125){text-indent:-22pt}
+html[lang^="zh"] main.book p.calibre_126{text-indent:3em}
+html[lang^="zh"] main.book p.calibre_127{text-indent:5em}
+html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
 /* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
 .book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
@@ -1266,6 +1279,17 @@ blockquote{margin:1em 0 1em 1.6em;padding:0}
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="dark-mode-style">
 html[data-theme="dark"]{
@@ -6242,169 +6266,169 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 <p class="calibre_15" id="note-afterword-5"><a class="notenumber noteback" href="#noteref-afterword-5-1">5</a>. 正如拉康本人反复说的，风格可以是人本身（Ecrits，9），但风格与一个人的思想是一回事吗？两者之间的关系显然是辩证的。像我这样表达拉康的思想，意味着损失冲击力——损失某种令读者不安、激怒读者的效果——也损失他写作中那些常常令人愉悦的述行效果。我只能希望，我的写作以别的方式“补偿”读者所失去的这些。</p>
 <h3 id="sec-18" class="part">推荐阅读</h3>
 <p class="calibre_9">在这一部分，我先提到具有普遍意义、涉及精神分析临床实践许多方面的一些著作，然后列出与前面各章相关的短篇选段（通常只有几页，或一两讲），出自各书或文章。这样，读者只需研读或重温弗洛伊德和拉康文本中与手头讨论直接相关的那些页面，不必为了寻找某一个临床概念而把一整部理论论著读完。我优先列入已有英文版本的著作，但对于能读法语的读者，我也列出现在只有法文版的著作。凡是所引著作的主题不能从标题直接看出的，我都简短说明它涵盖哪些题目；如果初学者可能在文体、概念或这两方面都觉得文本难懂，我就加上“较难”的标注。在每一个标题下，弗洛伊德和拉康的著作列在前面，其他作者的著作随后按重要程度排列。</p>
-<p class="calibre_21">一般</p>
-<p class="calibre_124">拉康，《第三研讨班：精神病》（New York: Norton, 1993）。这个研讨班——对临床工作者来说，或许是拉康迄今已出版的著作中最容易读、也最切合需要的一部——由 Russell Grigg 出色地译成了英文。在拉康众多的研讨班中，目前有英译本的只有第一、第二、第七和第十一期研讨班；我翻译的《第二十研讨班》即将出版。</p>
-<p class="calibre_9">《第一研讨班：弗洛伊德的技术性论文》（New York: Norton, 1988）。</p>
-<p class="calibre_9">“Direction of the Treatment”，Ecrits，585–645/226–280；较难。</p>
-<p class="calibre_124">Bruce Fink, The Lacanian Subject: Between Language and Jouissance（Princeton: Princeton University Press, 1995）。</p>
-<p class="calibre_124">Bruce Fink、Richard Feldstein 与 Maire Jaanus 编，Reading Seminars I and II: Lacan's Return to Freud（Albany: SUNY Press, 1996）。这是弗洛伊德事业学院的主要分析师为初学拉康精神分析的学生所做的一场场讲座的结集。书中收录的临床文章，就通俗易懂和清晰程度而言，在英语文献中无可企及。</p>
-<p class="calibre_125">Bruce Fink、Richard Feldstein 与 Maire Jaanus 编，Reading Seminar XI: Lacan's Four Fundamental Concepts of Psychoanalysis（Albany: SUNY Press, 1995）。这是弗洛伊德事业学院的分析师所著讲座的第二卷，以非常清晰直接的方式介绍拉康的基本概念。</p>
-<p class="calibre_124">J. Laplanche 与 J.-B. Pontalis, The Language of Psychoanalysis（New York: Norton, 1973）。这是关于弗洛伊德概念最好的单卷百科式参考书，由拉康的两位杰出学生撰写。</p>
-<p class="calibre_21">1. 分析中的欲望</p>
-<p class="calibre_124">弗洛伊德，Introductory Lectures on Psychoanalysis（1917），SE XVI，第19讲；论阻抗与压抑。</p>
-<p class="calibre_124">“Analysis of a Case of Hysteria”［朵拉］（1905），SE VII，105；分析师的欲望的一个反例。</p>
-<p class="calibre_9">拉康，《第一研讨班》，第1–4章；论阻抗、防御与自我。</p>
-<p class="calibre_124">“Introduction à l'édition allemande d'un premier volume des Écrits”，Scilicet 5（1975）：11–17；较难。</p>
-<p class="calibre_124">科莱特·索莱尔，“The Real Aims of the Analytic Act”，Lacanian Ink 5（1992）：53–60；较难。期刊 Lacanian Ink 只在少数书店有售，但可以写信到 Lacanian Ink, 133 Wooster Street, New York, NY, 10012 订阅。</p>
-<p class="calibre_21">2. 让来访者进入治疗过程</p>
-<p class="calibre_124">弗洛伊德，“Recommendations to Physicians Practising Psychoanalysis”（1912），SE XII，111–120；论分析师的立场。</p>
-<p class="calibre_124">“On Beginning the Treatment”（1913），SE XII，123–144；论分析师的一般进路。</p>
-<p class="calibre_124">“The Handling of Dream-Interpretation in Psychoanalysis”（1911），SE XII，91–96。</p>
-<p class="calibre_124">“Remarks on the Theory and Practice of Dream-Interpretation”（1923），SE XIX，109–121。</p>
-<p class="calibre_124">“Some Additional Notes on Dream-Interpretation as a Whole”（1925），SE XIX，127–138。</p>
-<p class="calibre_124">Introductory Lectures on Psychoanalysis，SE XVI，284–285；自我并不是“自己家里的主人”。</p>
-<p class="calibre_124">拉康，《第三研讨班》，第4、7、10、12 和 13 章；论意义与符号，以及作为问题的欲望。</p>
-<p class="calibre_9">Ecrits，310–322/95–107；论时间与可变时长会谈。</p>
-<p class="calibre_124">《第八研讨班：转移》，Bruce Fink 译（New York: Norton，即将出版），435；分析师作为镜子。</p>
-<p class="calibre_124">《第十研讨班：焦虑》（Angoisse），1963年6月12日；论分析开始时症状的系统化。</p>
-<p class="calibre_124">“Geneva Lecture on the Symptom”，Analysis 1（1989）：10；论不要把来访者过早放上躺椅。期刊 Analysis 在极少数书店有售，但可以写信到 Australian Centre for Psychoanalysis in the Freudian Field, P.O. Box 509, Carlton South, Victoria 3053, Australia 订阅。</p>
-<p class="calibre_125">“The Freudian Thing, or the Meaning of the Return to Freud in Psychoanalysis”，Ecrits；较难。</p>
-<p class="calibre_9">“Subversion of the Subject and Dialectic of Desire”，Ecrits；较难。</p>
-<p class="calibre_124">《第五研讨班：无意识的形成》（未出版）；论双关语、口误以及各种过失行为。</p>
-<p class="calibre_124">Jacques-Alain Miller，“La sortie d'analyse”，La lettre mensuelle de l'ECF 119（1993）：31–38；论一种“自主的”要求的出现；较难。</p>
-<p class="calibre_124">Michel Sylvestre, Demain la psychanalyse（Paris: Navarin, 1987），66；分析师装作没有理解或没有听清。</p>
-<p class="calibre_126">3. 分析关系</p>
-<p class="calibre_9">弗洛伊德，Introductory Lectures on Psychoanalysis，第27–28讲。</p>
-<p class="calibre_10">“The Dynamics of Transference”（1912）。</p>
-<p class="calibre_10">“Remembering, Repeating and Working-Through”（1914），SE XII，147–156。</p>
-<p class="calibre_10">“Observations on Transference-Love”（1915），SE XII，159–171。</p>
-<p class="calibre_10">Studies on Hysteria（1895），SE III，第1–2章。</p>
-<p class="calibre_10">《第三研讨班》，第7章。</p>
-<p class="calibre_10">《第八研讨班》，第12–13章。</p>
-<p class="calibre_10">“The Direction of the Treatment”，Ecrits；较难。</p>
-<p class="calibre_124">《第十一期研讨班：精神分析的四个基本概念》，第18章；较难。</p>
-<p class="calibre_124">“Intervention on Transference”，Ecrits；英译文载 Feminine Sexuality（New York: Norton, 1982）。</p>
-<p class="calibre_124">“Variations on the Standard Treatment”，Ecrits，332–336；尚无英文版。</p>
-<p class="calibre_21">4. 解释：打开欲望的空间</p>
-<p class="calibre_9">弗洛伊德，New Introductory Lectures on Psychoanalysis，SE XXII，第31讲。</p>
-<p class="calibre_9">拉康，《第三研讨班》，184，293–305。</p>
-<p class="calibre_124">《第八研讨班》，Bruce Fink 译（New York: Norton，即将出版），第1–11章和第14–15章。</p>
-<p class="calibre_10">《第十八研讨班》，1971年1月13日（未出版）。</p>
-<p class="calibre_10">Ecrits 106/13 和 588/228。</p>
-<p class="calibre_10">Scilicet 5（1975）：16。</p>
-<p class="calibre_10">Bruce Fink, The Lacanian Subject，第3、7、8、10章。</p>
-<p class="calibre_21">5. 欲望的辩证法</p>
-<p class="calibre_124">弗洛伊德，The Origins of Psychoanalysis（New York: Basic Books, 1954），163–164，1896年5月30日的信。</p>
-<p class="calibre_124">“Project for a Scientific Psychology”，SE I，338–339（论幻觉）以及 353–356（论延迟作用）。</p>
-<p class="calibre_62">The Interpretation of Dreams，SE IV，146–151；“风趣的屠夫妻子”讲述的梦。</p>
-<p class="calibre_124">Introductory Lectures on Psychoanalysis，SE XVI，第21讲，“力比多的发展与性的组织”。</p>
-<p class="calibre_9">“Analysis Terminable and Interminable”（1937），SE XXIII，252–253。</p>
-<p class="calibre_9">“Constructions in Analysis”（1937），SE XXIII，257–269。拉康，“Direction of the Treatment”，Ecrits，621–636/258–271；较难。</p>
-<p class="calibre_10">《第八研讨班》，第15–18章和第25章。</p>
-<p class="calibre_10">《第十研讨班》，1962年11月14日（未出版）。</p>
-<p class="calibre_10">《第十四研讨班：幻想的逻辑》（未出版）；较难。</p>
-<p class="calibre_10">“On Freud's ‘Trieb’ and the Psychoanalyst's Desire”，Bruce Fink 译，载 Reading Seminars I and II，417–421。</p>
-<p class="calibre_124">《第六研讨班：欲望及其解释》（1958–1959）。其中七次会谈由 Jacques-Alain Miller 编辑，发表于 Ornicar? 24（1981）：7–31；25（1982）：13–36；以及 26–27（1983）：7–44。最后三次会谈讨论《哈姆雷特》，由 James Hulbert 译成“Desire and the Interpretation of Desire in Hamlet”，Yale French Studies 55–56（1977）：11–52。</p>
-<p class="calibre_9">“Subversion of the Subject and Dialectic of Desire”，Ecrits；较难。</p>
-<p class="calibre_124">科莱特·索莱尔，“History and Hysteria: The Witty Butcher's Wife”，Newsletter of the Freudian Field 6（1992）：16–33。这份通讯现已停刊，但可以写信到 Department of English, Tate Hall, University of Missouri, Columbia, MO 65211 获取。</p>
-<p class="calibre_124">“Hysteria and Obsession”，Reading Seminars I and II，248–282。Comment finissent les analyses（Paris: Seuil, 1994），163–210；这是一部集体著作。Bruce Fink, The Lacanian Subject，第1、5、6、7章。</p>
-<p class="calibre_124">“Reading Hamlet with Lacan”，载 Richard Feldstein 与 Willy Apollon 编，Lacan, Politics, Aesthetics（Albany: SUNY Press, 1995）。</p>
-<p class="calibre_124">Elizabeth Roudinesco, Jacques Lacan &amp; Co.: A History of Psychoanalysis in France, 1925–1985，Jeffrey Mehlman 译（Chicago: University of Chicago Press, 1990）。不同的分析师在这里讨论他们与拉康做分析的经历。</p>
-<p class="calibre_126">6. 拉康式的诊断进路</p>
-<p class="calibre_9">弗洛伊德，Introductory Lectures on Psychoanalysis，第23讲和第28讲。</p>
-<p class="calibre_10">“Neurosis and Psychosis”（1923），SE XIX，149–153。</p>
-<p class="calibre_10">“The Infantile Genital Organization”（1923），SE XIX，141–145。</p>
-<p class="calibre_10">“The Loss of Reality in Neurosis and Psychosis”（1924），SE XIX，183–187。</p>
-<p class="calibre_10">“Negation”（1924），SE XIX，236–239。</p>
-<p class="calibre_10">“An Outline of Psychoanalysis”，第8章（1938），SE XXIII，195–204。</p>
-<p class="calibre_10">“Splitting of the Ego in the Process of Defence”（1938），SE XXIII，275–278。</p>
-<p class="calibre_10">“Fetishism”（1927），SE XXI，152–157。</p>
-<p class="calibre_10">拉康，《第一研讨班》，第4–5章；拉康将其改写，收入 Ecrits，369–399。</p>
-<p class="calibre_10">拉康，《第三研讨班》，第1、3、20 和 25 章。</p>
-<p class="calibre_124">《第二十一研讨班：非愚者迷途》（Les non-dupes errent），1974年3月19日（未出版）；较难。</p>
-<p class="calibre_124">Jacques-Alain Miller，“An Introduction to Lacan's Clinical Perspectives”，载 Reading Seminars I and II，241–247。</p>
-<p class="calibre_125">Jean Hyppolite，“A Spoken Commentary on Freud's ‘Verneinung’［‘Negation’］”，Ecrits，879–887；英译文载《第一研讨班》，289–297；较难。</p>
-<p class="calibre_9">Bruce Fink, The Lacanian Subject，第5–6章。</p>
-<p class="calibre_127">7. 精神病</p>
-<p class="calibre_124">弗洛伊德，“Psychoanalytic Notes on an Autobiographical Account of a Case of Paranoia”［施雷伯］，SE XII，9–82。</p>
-<p class="calibre_9">拉康，《第三研讨班》。</p>
-<p class="calibre_124">“On a Question Preliminary to Any Possible Treatment of Psychosis”，Ecrits，531–583/179–225；较难。</p>
-<p class="calibre_124">Jacques-Alain Miller，“An Introduction to Lacan's Clinical Perspectives”，载 Reading Seminars I and II，241–247。</p>
-<p class="calibre_124">Jean-Claude Schaetzel，“Bronzehelmet, or the Itinerary of the Psychotherapy of a Psychotic”，Stuart Schneiderman 译，载 Schneiderman 编，How Lacan's Ideas Are Used in Clinical Practice（Northvale, N.J.: Aronson, 1993），184–194。这篇文章所在文集较早的版本对许多读者来说更为熟悉：Returning to Freud: Clinical Psychoanalysis in the School of Lacan（New Haven: Yale University Press, 1980）。</p>
-<p class="calibre_124">Daniel Paul Schreber, Memoirs of My Nervous Illness（Cambridge, Mass.: Harvard University Press, 1988）。</p>
-<p class="calibre_124">Clinique différentielle des psychoses（Paris: Navarin, 1988）。书中收录弗洛伊德事业学院许多成员的评论；较难。</p>
-<p class="calibre_124">Françoise Gorog，“Clinical Vignette: A Case of Transsexualism”，载 Reading Seminars I and II，283–286。</p>
-<p class="calibre_9">纽扣结（锚定点或缝合点）</p>
-<p class="calibre_124">拉康，“Subversion of the Subject and Dialectic of Desire”，Ecrits，804–827/302–325；较难。</p>
-<p class="calibre_9">Slavoj Žižek, The Sublime Object of Ideology（London: Verso, 1989），第3章。</p>
-<p class="calibre_124">Russell Grigg，“Metaphor and Metonymy”，Newsletter of the Freudian Field 3（1989）：58–79。</p>
-<p class="calibre_10">作为客体的自我</p>
-<p class="calibre_10">弗洛伊德，The Ego and the Id（1923），SE XIX，19–39。</p>
-<p class="calibre_10">拉康，《第二研讨班》，62–69/46–52。</p>
-<p class="calibre_10">“The Mirror Stage as Formative of the Function of the I”，Ecrits，93–100/1–7。</p>
-<p class="calibre_10">《第八研讨班》，第23–24章。</p>
-<p class="calibre_10">Bruce Fink, The Lacanian Subject，第1、2、4、5章。</p>
-<p class="calibre_127">8. 神经症</p>
-<p class="calibre_9">弗洛伊德，“Negation”（1924），SE XIX，236–239。</p>
-<p class="calibre_9">Introductory Lectures on Psychoanalysis，第20–21章。</p>
-<p class="calibre_9">“Constructions in Analysis”（1937），SE XXIII，257–269。</p>
-<p class="calibre_128">拉康，“On Freud's ‘Trieb’ and the Psychoanalyst's Desire”，载 Reading Seminars I and II。</p>
-<p class="calibre_9">“Direction of the Treatment”，Ecrits，604–607/243–245。</p>
-<p class="calibre_124">“Subversion of the Subject and Dialectic of Desire”，Ecrits，820–827/318–324。</p>
-<p class="calibre_10">Jacques-Alain Miller，“Done”，1994年5月11日；以法语讲授的未出版研讨班。</p>
-<p class="calibre_10">Bruce Fink, The Lacanian Subject，第1、5、7、8章。</p>
-<p class="calibre_10">癔症与强迫症</p>
-<p class="calibre_124">弗洛伊德，The Interpretation of Dreams（1899），SE IV，146–151；“风趣的屠夫妻子”讲述的梦。</p>
-<p class="calibre_124">“Notes upon a Case of Obsessional Neurosis”［鼠人］（1909），SE X，158–249。</p>
-<p class="calibre_9">Introductory Lectures on Psychoanalysis，SE XVI，261–269。</p>
-<p class="calibre_124">Freud's Letters to Fliess，Jeffrey Masson 译（Cambridge, Mass.: Harvard University Press, 1988），141（1895年10月8日的信），144（1895年10月15日的信），145（1895年10月16日的信），154（1895年12月8日的信），164–169（K 草稿），187–190（1896年5月30日的信）。</p>
-<p class="calibre_10">与 Joseph Breuer 合著，Studies on Hysteria（1895），SE II，21–47。</p>
-<p class="calibre_10">拉康，《第三研讨班》，第12–13章。</p>
-<p class="calibre_10">《第八研讨班》，第15–18章。</p>
-<p class="calibre_124">“Direction of the Treatment”，Ecrits，621–627；论“风趣的屠夫妻子”；较难。</p>
-<p class="calibre_9">《第十研讨班》，1963年6月25日；论强迫症中的欲望。</p>
-<p class="calibre_9">《第十一期研讨班》，67/69–70。</p>
-<p class="calibre_124">《第十七研讨班：精神分析的反面》（L'envers de la psychanalyse），第1–5章；论癔症的话语；较难。</p>
-<p class="calibre_124">Jacques-Alain Miller，“H20”，Bruce Fink 译，载 Hystoria（New York: Lacan Study Notes, 1988）。</p>
-<p class="calibre_124">Hystérie et Obsession（Paris: Navarin, 1986）。书中收录弗洛伊德事业学院许多成员的评论；较难。</p>
-<p class="calibre_9">科莱特·索莱尔，“Hysteria and Obsession”，Reading Seminars I and II，248–282。</p>
-<p class="calibre_124">“History and Hysteria: The Witty Butcher's Wife”，Newsletter of the Freudian Field 6（1992）：16–33。</p>
-<p class="calibre_10">Bruce Fink, The Lacanian Subject，第7、8、9章。</p>
-<p class="calibre_10">恐惧症</p>
-<p class="calibre_10">拉康，“Direction of the Treatment”，Ecrits，610–611/248–249。</p>
-<p class="calibre_10">《第四研讨班：对象关系》（La relation d'objet）（Paris: Seuil, 1994），第12–24章。</p>
-<p class="calibre_10">异化与分离</p>
-<p class="calibre_10">拉康，《第十一期研讨班》，第16和17章；较难。</p>
-<p class="calibre_10">《第十四研讨班》；较难。</p>
-<p class="calibre_9">《第十五研讨班》；较难。</p>
-<p class="calibre_125">Jacques-Alain Miller，“Du symptôme au fantasme et retour”（未出版研讨班），1983年3月9、16、23日的课程；“1,2,3,4”（未出版研讨班），1984年11月21日和28日的课程。Miller 的著作是有关异化与分离的开创性工作。</p>
-<p class="calibre_128">Bruce Fink, The Lacanian Subject，第5–6章。</p>
-<p class="calibre_124">“Alienation and Separation: Logical Moments of Lacan's Dialectic of Desire”，Newsletter of the Freudian Field 4（1990）：78–119；本文主要依据 Miller 的“Du symptôme au fantasme et retour”和“1,2,3,4”（未出版）。通讯的编辑在本文中引入了一些实质性错误。澄清请向作者咨询。</p>
-<p class="calibre_9">超我</p>
-<p class="calibre_124">Jacques-Alain Miller，“A Discussion of Lacan's ‘Kant with Sade’”，载 Reading Seminars I and II，212–237。</p>
-<p class="calibre_21">9. 倒错</p>
-<p class="calibre_10">弗洛伊德，Introductory Lectures on Psychoanalysis，第20–21讲。</p>
-<p class="calibre_10">“The Infantile Genital Organization”，SE XIX，141–145。</p>
-<p class="calibre_10">“Negation”（1925），SE XIX，235–239。</p>
-<p class="calibre_10">“Fetishism”（1927），SE XXI，152–157。</p>
-<p class="calibre_10">“An Outline of Psychoanalysis”，第8章。</p>
-<p class="calibre_10">“Splitting of the Ego in the Process of Defence”（1938），SE XXIII，275–278。</p>
-<p class="calibre_10">拉康，《第四研讨班：对象关系》（La relation d'objet），第6–11章。</p>
-<p class="calibre_124">《第十研讨班：焦虑》（Angoisse）（1962–1963），1962年12月5日；1963年1月16日；1963年2月27日；1963年3月13日；1963年3月20日；1963年3月26日；1963年5月22日；1963年6月19日；以及1963年7月3日。</p>
-<p class="calibre_124">“Kant with Sade”，Ecrits；不要用 October 51（1989）中那个无法使用的译文；较难。</p>
-<p class="calibre_124">“Position of the Unconscious”，Ecrits；见 Bruce Fink 的译文，载 Reading Seminar XI。</p>
-<p class="calibre_9">Jacques-Alain Miller，“On Perversion”，载 Reading Seminars I and II，306–320。</p>
-<p class="calibre_124">“A Discussion of Lacan's ‘Kant with Sade’”，载 Reading Seminars I and II，212–237。</p>
-<p class="calibre_124">René Tostain，“Fetishization of a Phobic Object”，Stuart Schneiderman 译，载 How Lacan's Ideas Are Used in Clinical Practice，247–260。</p>
-<p class="calibre_124">Moustapha Safouan，“Contribution to the Psychoanalysis of Transsexualism”，Stuart Schneiderman 译，载 How Lacan's Ideas Are Used in Clinical Practice，195–212；文中用临床例子说明倒错与精神病之间的区别。</p>
-<p class="calibre_124">Traits de perversion dans les structures cliniques（Paris: Navarin, 1990）。书中收录弗洛伊德事业学院许多成员的评论；较难。</p>
+<p class="calibre_21 reference-list-item">一般</p>
+<p class="calibre_124 reference-list-item">拉康，《第三研讨班：精神病》（New York: Norton, 1993）。这个研讨班——对临床工作者来说，或许是拉康迄今已出版的著作中最容易读、也最切合需要的一部——由 Russell Grigg 出色地译成了英文。在拉康众多的研讨班中，目前有英译本的只有第一、第二、第七和第十一期研讨班；我翻译的《第二十研讨班》即将出版。</p>
+<p class="calibre_9 reference-list-item">《第一研讨班：弗洛伊德的技术性论文》（New York: Norton, 1988）。</p>
+<p class="calibre_9 reference-list-item">“Direction of the Treatment”，Ecrits，585–645/226–280；较难。</p>
+<p class="calibre_124 reference-list-item">Bruce Fink, The Lacanian Subject: Between Language and Jouissance（Princeton: Princeton University Press, 1995）。</p>
+<p class="calibre_124 reference-list-item">Bruce Fink、Richard Feldstein 与 Maire Jaanus 编，Reading Seminars I and II: Lacan's Return to Freud（Albany: SUNY Press, 1996）。这是弗洛伊德事业学院的主要分析师为初学拉康精神分析的学生所做的一场场讲座的结集。书中收录的临床文章，就通俗易懂和清晰程度而言，在英语文献中无可企及。</p>
+<p class="calibre_125 reference-list-item">Bruce Fink、Richard Feldstein 与 Maire Jaanus 编，Reading Seminar XI: Lacan's Four Fundamental Concepts of Psychoanalysis（Albany: SUNY Press, 1995）。这是弗洛伊德事业学院的分析师所著讲座的第二卷，以非常清晰直接的方式介绍拉康的基本概念。</p>
+<p class="calibre_124 reference-list-item">J. Laplanche 与 J.-B. Pontalis, The Language of Psychoanalysis（New York: Norton, 1973）。这是关于弗洛伊德概念最好的单卷百科式参考书，由拉康的两位杰出学生撰写。</p>
+<p class="calibre_21 reference-list-item">1. 分析中的欲望</p>
+<p class="calibre_124 reference-list-item">弗洛伊德，Introductory Lectures on Psychoanalysis（1917），SE XVI，第19讲；论阻抗与压抑。</p>
+<p class="calibre_124 reference-list-item">“Analysis of a Case of Hysteria”［朵拉］（1905），SE VII，105；分析师的欲望的一个反例。</p>
+<p class="calibre_9 reference-list-item">拉康，《第一研讨班》，第1–4章；论阻抗、防御与自我。</p>
+<p class="calibre_124 reference-list-item">“Introduction à l'édition allemande d'un premier volume des Écrits”，Scilicet 5（1975）：11–17；较难。</p>
+<p class="calibre_124 reference-list-item">科莱特·索莱尔，“The Real Aims of the Analytic Act”，Lacanian Ink 5（1992）：53–60；较难。期刊 Lacanian Ink 只在少数书店有售，但可以写信到 Lacanian Ink, 133 Wooster Street, New York, NY, 10012 订阅。</p>
+<p class="calibre_21 reference-list-item">2. 让来访者进入治疗过程</p>
+<p class="calibre_124 reference-list-item">弗洛伊德，“Recommendations to Physicians Practising Psychoanalysis”（1912），SE XII，111–120；论分析师的立场。</p>
+<p class="calibre_124 reference-list-item">“On Beginning the Treatment”（1913），SE XII，123–144；论分析师的一般进路。</p>
+<p class="calibre_124 reference-list-item">“The Handling of Dream-Interpretation in Psychoanalysis”（1911），SE XII，91–96。</p>
+<p class="calibre_124 reference-list-item">“Remarks on the Theory and Practice of Dream-Interpretation”（1923），SE XIX，109–121。</p>
+<p class="calibre_124 reference-list-item">“Some Additional Notes on Dream-Interpretation as a Whole”（1925），SE XIX，127–138。</p>
+<p class="calibre_124 reference-list-item">Introductory Lectures on Psychoanalysis，SE XVI，284–285；自我并不是“自己家里的主人”。</p>
+<p class="calibre_124 reference-list-item">拉康，《第三研讨班》，第4、7、10、12 和 13 章；论意义与符号，以及作为问题的欲望。</p>
+<p class="calibre_9 reference-list-item">Ecrits，310–322/95–107；论时间与可变时长会谈。</p>
+<p class="calibre_124 reference-list-item">《第八研讨班：转移》，Bruce Fink 译（New York: Norton，即将出版），435；分析师作为镜子。</p>
+<p class="calibre_124 reference-list-item">《第十研讨班：焦虑》（Angoisse），1963年6月12日；论分析开始时症状的系统化。</p>
+<p class="calibre_124 reference-list-item">“Geneva Lecture on the Symptom”，Analysis 1（1989）：10；论不要把来访者过早放上躺椅。期刊 Analysis 在极少数书店有售，但可以写信到 Australian Centre for Psychoanalysis in the Freudian Field, P.O. Box 509, Carlton South, Victoria 3053, Australia 订阅。</p>
+<p class="calibre_125 reference-list-item">“The Freudian Thing, or the Meaning of the Return to Freud in Psychoanalysis”，Ecrits；较难。</p>
+<p class="calibre_9 reference-list-item">“Subversion of the Subject and Dialectic of Desire”，Ecrits；较难。</p>
+<p class="calibre_124 reference-list-item">《第五研讨班：无意识的形成》（未出版）；论双关语、口误以及各种过失行为。</p>
+<p class="calibre_124 reference-list-item">Jacques-Alain Miller，“La sortie d'analyse”，La lettre mensuelle de l'ECF 119（1993）：31–38；论一种“自主的”要求的出现；较难。</p>
+<p class="calibre_124 reference-list-item">Michel Sylvestre, Demain la psychanalyse（Paris: Navarin, 1987），66；分析师装作没有理解或没有听清。</p>
+<p class="calibre_126 reference-list-item">3. 分析关系</p>
+<p class="calibre_9 reference-list-item">弗洛伊德，Introductory Lectures on Psychoanalysis，第27–28讲。</p>
+<p class="calibre_10 reference-list-item">“The Dynamics of Transference”（1912）。</p>
+<p class="calibre_10 reference-list-item">“Remembering, Repeating and Working-Through”（1914），SE XII，147–156。</p>
+<p class="calibre_10 reference-list-item">“Observations on Transference-Love”（1915），SE XII，159–171。</p>
+<p class="calibre_10 reference-list-item">Studies on Hysteria（1895），SE III，第1–2章。</p>
+<p class="calibre_10 reference-list-item">《第三研讨班》，第7章。</p>
+<p class="calibre_10 reference-list-item">《第八研讨班》，第12–13章。</p>
+<p class="calibre_10 reference-list-item">“The Direction of the Treatment”，Ecrits；较难。</p>
+<p class="calibre_124 reference-list-item">《第十一期研讨班：精神分析的四个基本概念》，第18章；较难。</p>
+<p class="calibre_124 reference-list-item">“Intervention on Transference”，Ecrits；英译文载 Feminine Sexuality（New York: Norton, 1982）。</p>
+<p class="calibre_124 reference-list-item">“Variations on the Standard Treatment”，Ecrits，332–336；尚无英文版。</p>
+<p class="calibre_21 reference-list-item">4. 解释：打开欲望的空间</p>
+<p class="calibre_9 reference-list-item">弗洛伊德，New Introductory Lectures on Psychoanalysis，SE XXII，第31讲。</p>
+<p class="calibre_9 reference-list-item">拉康，《第三研讨班》，184，293–305。</p>
+<p class="calibre_124 reference-list-item">《第八研讨班》，Bruce Fink 译（New York: Norton，即将出版），第1–11章和第14–15章。</p>
+<p class="calibre_10 reference-list-item">《第十八研讨班》，1971年1月13日（未出版）。</p>
+<p class="calibre_10 reference-list-item">Ecrits 106/13 和 588/228。</p>
+<p class="calibre_10 reference-list-item">Scilicet 5（1975）：16。</p>
+<p class="calibre_10 reference-list-item">Bruce Fink, The Lacanian Subject，第3、7、8、10章。</p>
+<p class="calibre_21 reference-list-item">5. 欲望的辩证法</p>
+<p class="calibre_124 reference-list-item">弗洛伊德，The Origins of Psychoanalysis（New York: Basic Books, 1954），163–164，1896年5月30日的信。</p>
+<p class="calibre_124 reference-list-item">“Project for a Scientific Psychology”，SE I，338–339（论幻觉）以及 353–356（论延迟作用）。</p>
+<p class="calibre_62 reference-list-item">The Interpretation of Dreams，SE IV，146–151；“风趣的屠夫妻子”讲述的梦。</p>
+<p class="calibre_124 reference-list-item">Introductory Lectures on Psychoanalysis，SE XVI，第21讲，“力比多的发展与性的组织”。</p>
+<p class="calibre_9 reference-list-item">“Analysis Terminable and Interminable”（1937），SE XXIII，252–253。</p>
+<p class="calibre_9 reference-list-item">“Constructions in Analysis”（1937），SE XXIII，257–269。拉康，“Direction of the Treatment”，Ecrits，621–636/258–271；较难。</p>
+<p class="calibre_10 reference-list-item">《第八研讨班》，第15–18章和第25章。</p>
+<p class="calibre_10 reference-list-item">《第十研讨班》，1962年11月14日（未出版）。</p>
+<p class="calibre_10 reference-list-item">《第十四研讨班：幻想的逻辑》（未出版）；较难。</p>
+<p class="calibre_10 reference-list-item">“On Freud's ‘Trieb’ and the Psychoanalyst's Desire”，Bruce Fink 译，载 Reading Seminars I and II，417–421。</p>
+<p class="calibre_124 reference-list-item">《第六研讨班：欲望及其解释》（1958–1959）。其中七次会谈由 Jacques-Alain Miller 编辑，发表于 Ornicar? 24（1981）：7–31；25（1982）：13–36；以及 26–27（1983）：7–44。最后三次会谈讨论《哈姆雷特》，由 James Hulbert 译成“Desire and the Interpretation of Desire in Hamlet”，Yale French Studies 55–56（1977）：11–52。</p>
+<p class="calibre_9 reference-list-item">“Subversion of the Subject and Dialectic of Desire”，Ecrits；较难。</p>
+<p class="calibre_124 reference-list-item">科莱特·索莱尔，“History and Hysteria: The Witty Butcher's Wife”，Newsletter of the Freudian Field 6（1992）：16–33。这份通讯现已停刊，但可以写信到 Department of English, Tate Hall, University of Missouri, Columbia, MO 65211 获取。</p>
+<p class="calibre_124 reference-list-item">“Hysteria and Obsession”，Reading Seminars I and II，248–282。Comment finissent les analyses（Paris: Seuil, 1994），163–210；这是一部集体著作。Bruce Fink, The Lacanian Subject，第1、5、6、7章。</p>
+<p class="calibre_124 reference-list-item">“Reading Hamlet with Lacan”，载 Richard Feldstein 与 Willy Apollon 编，Lacan, Politics, Aesthetics（Albany: SUNY Press, 1995）。</p>
+<p class="calibre_124 reference-list-item">Elizabeth Roudinesco, Jacques Lacan &amp; Co.: A History of Psychoanalysis in France, 1925–1985，Jeffrey Mehlman 译（Chicago: University of Chicago Press, 1990）。不同的分析师在这里讨论他们与拉康做分析的经历。</p>
+<p class="calibre_126 reference-list-item">6. 拉康式的诊断进路</p>
+<p class="calibre_9 reference-list-item">弗洛伊德，Introductory Lectures on Psychoanalysis，第23讲和第28讲。</p>
+<p class="calibre_10 reference-list-item">“Neurosis and Psychosis”（1923），SE XIX，149–153。</p>
+<p class="calibre_10 reference-list-item">“The Infantile Genital Organization”（1923），SE XIX，141–145。</p>
+<p class="calibre_10 reference-list-item">“The Loss of Reality in Neurosis and Psychosis”（1924），SE XIX，183–187。</p>
+<p class="calibre_10 reference-list-item">“Negation”（1924），SE XIX，236–239。</p>
+<p class="calibre_10 reference-list-item">“An Outline of Psychoanalysis”，第8章（1938），SE XXIII，195–204。</p>
+<p class="calibre_10 reference-list-item">“Splitting of the Ego in the Process of Defence”（1938），SE XXIII，275–278。</p>
+<p class="calibre_10 reference-list-item">“Fetishism”（1927），SE XXI，152–157。</p>
+<p class="calibre_10 reference-list-item">拉康，《第一研讨班》，第4–5章；拉康将其改写，收入 Ecrits，369–399。</p>
+<p class="calibre_10 reference-list-item">拉康，《第三研讨班》，第1、3、20 和 25 章。</p>
+<p class="calibre_124 reference-list-item">《第二十一研讨班：非愚者迷途》（Les non-dupes errent），1974年3月19日（未出版）；较难。</p>
+<p class="calibre_124 reference-list-item">Jacques-Alain Miller，“An Introduction to Lacan's Clinical Perspectives”，载 Reading Seminars I and II，241–247。</p>
+<p class="calibre_125 reference-list-item">Jean Hyppolite，“A Spoken Commentary on Freud's ‘Verneinung’［‘Negation’］”，Ecrits，879–887；英译文载《第一研讨班》，289–297；较难。</p>
+<p class="calibre_9 reference-list-item">Bruce Fink, The Lacanian Subject，第5–6章。</p>
+<p class="calibre_127 reference-list-item">7. 精神病</p>
+<p class="calibre_124 reference-list-item">弗洛伊德，“Psychoanalytic Notes on an Autobiographical Account of a Case of Paranoia”［施雷伯］，SE XII，9–82。</p>
+<p class="calibre_9 reference-list-item">拉康，《第三研讨班》。</p>
+<p class="calibre_124 reference-list-item">“On a Question Preliminary to Any Possible Treatment of Psychosis”，Ecrits，531–583/179–225；较难。</p>
+<p class="calibre_124 reference-list-item">Jacques-Alain Miller，“An Introduction to Lacan's Clinical Perspectives”，载 Reading Seminars I and II，241–247。</p>
+<p class="calibre_124 reference-list-item">Jean-Claude Schaetzel，“Bronzehelmet, or the Itinerary of the Psychotherapy of a Psychotic”，Stuart Schneiderman 译，载 Schneiderman 编，How Lacan's Ideas Are Used in Clinical Practice（Northvale, N.J.: Aronson, 1993），184–194。这篇文章所在文集较早的版本对许多读者来说更为熟悉：Returning to Freud: Clinical Psychoanalysis in the School of Lacan（New Haven: Yale University Press, 1980）。</p>
+<p class="calibre_124 reference-list-item">Daniel Paul Schreber, Memoirs of My Nervous Illness（Cambridge, Mass.: Harvard University Press, 1988）。</p>
+<p class="calibre_124 reference-list-item">Clinique différentielle des psychoses（Paris: Navarin, 1988）。书中收录弗洛伊德事业学院许多成员的评论；较难。</p>
+<p class="calibre_124 reference-list-item">Françoise Gorog，“Clinical Vignette: A Case of Transsexualism”，载 Reading Seminars I and II，283–286。</p>
+<p class="calibre_9 reference-list-item">纽扣结（锚定点或缝合点）</p>
+<p class="calibre_124 reference-list-item">拉康，“Subversion of the Subject and Dialectic of Desire”，Ecrits，804–827/302–325；较难。</p>
+<p class="calibre_9 reference-list-item">Slavoj Žižek, The Sublime Object of Ideology（London: Verso, 1989），第3章。</p>
+<p class="calibre_124 reference-list-item">Russell Grigg，“Metaphor and Metonymy”，Newsletter of the Freudian Field 3（1989）：58–79。</p>
+<p class="calibre_10 reference-list-item">作为客体的自我</p>
+<p class="calibre_10 reference-list-item">弗洛伊德，The Ego and the Id（1923），SE XIX，19–39。</p>
+<p class="calibre_10 reference-list-item">拉康，《第二研讨班》，62–69/46–52。</p>
+<p class="calibre_10 reference-list-item">“The Mirror Stage as Formative of the Function of the I”，Ecrits，93–100/1–7。</p>
+<p class="calibre_10 reference-list-item">《第八研讨班》，第23–24章。</p>
+<p class="calibre_10 reference-list-item">Bruce Fink, The Lacanian Subject，第1、2、4、5章。</p>
+<p class="calibre_127 reference-list-item">8. 神经症</p>
+<p class="calibre_9 reference-list-item">弗洛伊德，“Negation”（1924），SE XIX，236–239。</p>
+<p class="calibre_9 reference-list-item">Introductory Lectures on Psychoanalysis，第20–21章。</p>
+<p class="calibre_9 reference-list-item">“Constructions in Analysis”（1937），SE XXIII，257–269。</p>
+<p class="calibre_128 reference-list-item">拉康，“On Freud's ‘Trieb’ and the Psychoanalyst's Desire”，载 Reading Seminars I and II。</p>
+<p class="calibre_9 reference-list-item">“Direction of the Treatment”，Ecrits，604–607/243–245。</p>
+<p class="calibre_124 reference-list-item">“Subversion of the Subject and Dialectic of Desire”，Ecrits，820–827/318–324。</p>
+<p class="calibre_10 reference-list-item">Jacques-Alain Miller，“Done”，1994年5月11日；以法语讲授的未出版研讨班。</p>
+<p class="calibre_10 reference-list-item">Bruce Fink, The Lacanian Subject，第1、5、7、8章。</p>
+<p class="calibre_10 reference-list-item">癔症与强迫症</p>
+<p class="calibre_124 reference-list-item">弗洛伊德，The Interpretation of Dreams（1899），SE IV，146–151；“风趣的屠夫妻子”讲述的梦。</p>
+<p class="calibre_124 reference-list-item">“Notes upon a Case of Obsessional Neurosis”［鼠人］（1909），SE X，158–249。</p>
+<p class="calibre_9 reference-list-item">Introductory Lectures on Psychoanalysis，SE XVI，261–269。</p>
+<p class="calibre_124 reference-list-item">Freud's Letters to Fliess，Jeffrey Masson 译（Cambridge, Mass.: Harvard University Press, 1988），141（1895年10月8日的信），144（1895年10月15日的信），145（1895年10月16日的信），154（1895年12月8日的信），164–169（K 草稿），187–190（1896年5月30日的信）。</p>
+<p class="calibre_10 reference-list-item">与 Joseph Breuer 合著，Studies on Hysteria（1895），SE II，21–47。</p>
+<p class="calibre_10 reference-list-item">拉康，《第三研讨班》，第12–13章。</p>
+<p class="calibre_10 reference-list-item">《第八研讨班》，第15–18章。</p>
+<p class="calibre_124 reference-list-item">“Direction of the Treatment”，Ecrits，621–627；论“风趣的屠夫妻子”；较难。</p>
+<p class="calibre_9 reference-list-item">《第十研讨班》，1963年6月25日；论强迫症中的欲望。</p>
+<p class="calibre_9 reference-list-item">《第十一期研讨班》，67/69–70。</p>
+<p class="calibre_124 reference-list-item">《第十七研讨班：精神分析的反面》（L'envers de la psychanalyse），第1–5章；论癔症的话语；较难。</p>
+<p class="calibre_124 reference-list-item">Jacques-Alain Miller，“H20”，Bruce Fink 译，载 Hystoria（New York: Lacan Study Notes, 1988）。</p>
+<p class="calibre_124 reference-list-item">Hystérie et Obsession（Paris: Navarin, 1986）。书中收录弗洛伊德事业学院许多成员的评论；较难。</p>
+<p class="calibre_9 reference-list-item">科莱特·索莱尔，“Hysteria and Obsession”，Reading Seminars I and II，248–282。</p>
+<p class="calibre_124 reference-list-item">“History and Hysteria: The Witty Butcher's Wife”，Newsletter of the Freudian Field 6（1992）：16–33。</p>
+<p class="calibre_10 reference-list-item">Bruce Fink, The Lacanian Subject，第7、8、9章。</p>
+<p class="calibre_10 reference-list-item">恐惧症</p>
+<p class="calibre_10 reference-list-item">拉康，“Direction of the Treatment”，Ecrits，610–611/248–249。</p>
+<p class="calibre_10 reference-list-item">《第四研讨班：对象关系》（La relation d'objet）（Paris: Seuil, 1994），第12–24章。</p>
+<p class="calibre_10 reference-list-item">异化与分离</p>
+<p class="calibre_10 reference-list-item">拉康，《第十一期研讨班》，第16和17章；较难。</p>
+<p class="calibre_10 reference-list-item">《第十四研讨班》；较难。</p>
+<p class="calibre_9 reference-list-item">《第十五研讨班》；较难。</p>
+<p class="calibre_125 reference-list-item">Jacques-Alain Miller，“Du symptôme au fantasme et retour”（未出版研讨班），1983年3月9、16、23日的课程；“1,2,3,4”（未出版研讨班），1984年11月21日和28日的课程。Miller 的著作是有关异化与分离的开创性工作。</p>
+<p class="calibre_128 reference-list-item">Bruce Fink, The Lacanian Subject，第5–6章。</p>
+<p class="calibre_124 reference-list-item">“Alienation and Separation: Logical Moments of Lacan's Dialectic of Desire”，Newsletter of the Freudian Field 4（1990）：78–119；本文主要依据 Miller 的“Du symptôme au fantasme et retour”和“1,2,3,4”（未出版）。通讯的编辑在本文中引入了一些实质性错误。澄清请向作者咨询。</p>
+<p class="calibre_9 reference-list-item">超我</p>
+<p class="calibre_124 reference-list-item">Jacques-Alain Miller，“A Discussion of Lacan's ‘Kant with Sade’”，载 Reading Seminars I and II，212–237。</p>
+<p class="calibre_21 reference-list-item">9. 倒错</p>
+<p class="calibre_10 reference-list-item">弗洛伊德，Introductory Lectures on Psychoanalysis，第20–21讲。</p>
+<p class="calibre_10 reference-list-item">“The Infantile Genital Organization”，SE XIX，141–145。</p>
+<p class="calibre_10 reference-list-item">“Negation”（1925），SE XIX，235–239。</p>
+<p class="calibre_10 reference-list-item">“Fetishism”（1927），SE XXI，152–157。</p>
+<p class="calibre_10 reference-list-item">“An Outline of Psychoanalysis”，第8章。</p>
+<p class="calibre_10 reference-list-item">“Splitting of the Ego in the Process of Defence”（1938），SE XXIII，275–278。</p>
+<p class="calibre_10 reference-list-item">拉康，《第四研讨班：对象关系》（La relation d'objet），第6–11章。</p>
+<p class="calibre_124 reference-list-item">《第十研讨班：焦虑》（Angoisse）（1962–1963），1962年12月5日；1963年1月16日；1963年2月27日；1963年3月13日；1963年3月20日；1963年3月26日；1963年5月22日；1963年6月19日；以及1963年7月3日。</p>
+<p class="calibre_124 reference-list-item">“Kant with Sade”，Ecrits；不要用 October 51（1989）中那个无法使用的译文；较难。</p>
+<p class="calibre_124 reference-list-item">“Position of the Unconscious”，Ecrits；见 Bruce Fink 的译文，载 Reading Seminar XI。</p>
+<p class="calibre_9 reference-list-item">Jacques-Alain Miller，“On Perversion”，载 Reading Seminars I and II，306–320。</p>
+<p class="calibre_124 reference-list-item">“A Discussion of Lacan's ‘Kant with Sade’”，载 Reading Seminars I and II，212–237。</p>
+<p class="calibre_124 reference-list-item">René Tostain，“Fetishization of a Phobic Object”，Stuart Schneiderman 译，载 How Lacan's Ideas Are Used in Clinical Practice，247–260。</p>
+<p class="calibre_124 reference-list-item">Moustapha Safouan，“Contribution to the Psychoanalysis of Transsexualism”，Stuart Schneiderman 译，载 How Lacan's Ideas Are Used in Clinical Practice，195–212；文中用临床例子说明倒错与精神病之间的区别。</p>
+<p class="calibre_124 reference-list-item">Traits de perversion dans les structures cliniques（Paris: Navarin, 1990）。书中收录弗洛伊德事业学院许多成员的评论；较难。</p>
 <blockquote class="calibre_39">10. 从欲望到享乐</blockquote>
-<p class="calibre_124">拉康，“On Freud's ‘Trieb’ and the Psychoanalyst's Desire”，Ecrits；851–854；Bruce Fink 译，载 Reading Seminars I and II，417–421。较难。</p>
-<p class="calibre_9">《第十研讨班》，1963年3月13日。</p>
-<p class="calibre_124">“Proposition du 9 octobre 1967 sur le psychanalyste de l'École”，Scilicet 1（1968）：14–30；较难。</p>
-<p class="calibre_124">Jacques-Alain Miller，“Done”（1993–1994），以法语讲授的未出版研讨班。其中有若干重要书页被摘出，由 Bruce Fink 译成“Commentary on Lacan's Text”，载 Reading Seminars I and II，422–427。</p>
-<p class="calibre_9">Anne Dunand，“The End of Analysis”，载 Reading Seminar XI，243–256。</p>
-<p class="calibre_9">Jean Paulhan, Le guerrier appliqué（Paris: Gallimard, 1930）。</p>
+<p class="calibre_124 reference-list-item">拉康，“On Freud's ‘Trieb’ and the Psychoanalyst's Desire”，Ecrits；851–854；Bruce Fink 译，载 Reading Seminars I and II，417–421。较难。</p>
+<p class="calibre_9 reference-list-item">《第十研讨班》，1963年3月13日。</p>
+<p class="calibre_124 reference-list-item">“Proposition du 9 octobre 1967 sur le psychanalyste de l'École”，Scilicet 1（1968）：14–30；较难。</p>
+<p class="calibre_124 reference-list-item">Jacques-Alain Miller，“Done”（1993–1994），以法语讲授的未出版研讨班。其中有若干重要书页被摘出，由 Bruce Fink 译成“Commentary on Lacan's Text”，载 Reading Seminars I and II，422–427。</p>
+<p class="calibre_9 reference-list-item">Anne Dunand，“The End of Analysis”，载 Reading Seminar XI，243–256。</p>
+<p class="calibre_9 reference-list-item">Jean Paulhan, Le guerrier appliqué（Paris: Gallimard, 1930）。</p>
 <h3 id="sec-19" class="part">索引</h3>
 <p class="index-entry">亚伯拉罕，卡尔，52</p>
 <p class="index-entry">情感，212，215，278–279n25；与压抑的关系，113–114</p>

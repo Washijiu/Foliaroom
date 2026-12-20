@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <title>Bruce Fink</title>
 <style>
 /* Book-library theme: shared across every reading and index page.
@@ -43,6 +43,7 @@ a{color:var(--ink-soft);text-decoration-line:underline;text-decoration-color:var
 a:hover{color:var(--accent);text-decoration-color:currentColor}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 html{scroll-behavior:smooth}
+html{touch-action:pan-x pan-y}
 h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:4.5em}
 .lede{color:var(--ink-soft);font-size:.95em;text-align:center;margin:-.1em 0 2.2em;text-wrap:balance}
 .note{color:var(--ink-soft);font-size:.92em;padding:0;margin:.9em 0 1.1em}
@@ -318,6 +319,18 @@ html.has-input-selection .book-search-input::-moz-selection{background:transpare
    recalculate every text node on each frame. Keep local control transitions,
    but switch the book's text tokens immediately. */
 html:has(main.book){transition:none}
+
+/* Chinese prose paragraphs: ordinary paragraphs begin with a two-character
+   indent. Headings, centred quotations, dialogue, figures, lists, notes labels,
+   references, indexes and hanging indents keep their own layouts. */
+html[lang^="zh"] main.book p{text-indent:2em}
+html[lang^="zh"] main.book p:is(.note-label,.dedication,.calibre_10,.calibre_21,.calibre_73,.calibre_119,.calibre_128,.reference-list-item){text-indent:0}
+html[lang^="zh"] main.book p.index-entry{text-indent:-1.2em}
+html[lang^="zh"] main.book p.calibre_120{text-indent:-16pt}
+html[lang^="zh"] main.book p:is(.calibre_124,.calibre_125){text-indent:-22pt}
+html[lang^="zh"] main.book p.calibre_126{text-indent:3em}
+html[lang^="zh"] main.book p.calibre_127{text-indent:5em}
+html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
 /* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
 .book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
@@ -488,6 +501,17 @@ html:has(main.book){transition:none}
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="dark-mode-style">
 html[data-theme="dark"]{
