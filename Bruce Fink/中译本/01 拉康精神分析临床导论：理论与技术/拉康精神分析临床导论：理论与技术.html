@@ -104,7 +104,7 @@ html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(
    slightly smaller gutters, and the smallest screens scale the title and
    tighten TOC indentation.  Touch controls grow to 44px while TOC line
    spacing stays exactly as it is on every device. */
-html{-webkit-tap-highlight-color:transparent}
+html{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
 @media (max-width:34em){
   body{padding-left:.95em;padding-right:.95em}
@@ -138,6 +138,11 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   #theme-toggle:hover,#back-link:hover{color:var(--ink-soft);border-color:var(--line)}
   .book a.noteref:hover{color:var(--ink-marker)}
   .book a.notenumber:hover{color:inherit}
+}
+
+@media (hover:none) and (pointer:coarse){
+  body{-webkit-user-select:none;user-select:none}
+  input,textarea{-webkit-user-select:text;user-select:text}
 }
 
 /* Mobile entrance only: the corner buttons slide down from above the viewport
@@ -207,15 +212,20 @@ html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none
 }
 @media (prefers-reduced-motion:reduce){.text-select-menu button{transition:none}}
 @media print{.text-select-menu{display:none!important}}
-::selection{background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);color:inherit}
-::-moz-selection{background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);color:inherit}
+::selection{background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit}
+::-moz-selection{background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit}
+html.has-custom-selection ::selection{background:transparent!important;color:inherit!important}
+html.has-custom-selection ::-moz-selection{background:transparent!important;color:inherit!important}
+.text-selection-overlay{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
+.text-selection-overlay[hidden]{display:none}
+.text-selection-highlight{position:absolute;pointer-events:none;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px}
 /* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
 .book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .book-search-icon{position:absolute;top:50%;left:.82rem;display:block;width:1rem;height:1rem;color:var(--ink-soft);transform:translateY(-50%);pointer-events:auto;transition:color .22s ease}
 .book-search-icon *{pointer-events:none}
-.book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink);background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none;transition:color .22s ease,caret-color .22s ease}
-.book-search-input::placeholder{color:var(--ink-soft);opacity:.82;text-overflow:ellipsis}
+.book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink-soft);caret-color:var(--ink-soft);background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none;transition:color .22s ease,caret-color .22s ease}
+.book-search-input::placeholder{color:var(--line);opacity:1;text-overflow:ellipsis}
 .book-search-input::-webkit-search-decoration,.book-search-input::-webkit-search-cancel-button,.book-search-input::-webkit-search-results-button{-webkit-appearance:none;display:none}
 .book-search-form:has(.book-search-input:focus){border-color:var(--accent)}
 .book-search-form.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.985))}
@@ -244,7 +254,7 @@ html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none
   .book-search-form:hover .book-search-icon{color:var(--accent)}
   .book-search-form:hover .book-search-input{color:var(--accent);caret-color:var(--accent)}
   .book-search-form:has(.book-search-clear:hover) .book-search-icon{color:var(--ink-soft)}
-  .book-search-form:has(.book-search-clear:hover) .book-search-input{color:var(--ink);caret-color:var(--ink)}
+  .book-search-form:has(.book-search-clear:hover) .book-search-input{color:var(--ink-soft);caret-color:var(--ink-soft)}
   .book-search-clear:hover{color:var(--accent)}
   .book-search-close:hover{color:var(--accent);border-color:var(--accent)}
 }
@@ -254,7 +264,7 @@ html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none
 .book-search-form.is-field-pressing:has(.book-search-clear:hover) .book-search-input{color:var(--accent);caret-color:var(--accent)}
 .book-search-form.is-clear-pressing .book-search-clear{color:var(--accent)}
 .book-search-form.is-clear-pressing .book-search-icon{color:var(--ink-soft)}
-.book-search-form.is-clear-pressing .book-search-input{color:var(--ink);caret-color:var(--ink)}
+.book-search-form.is-clear-pressing .book-search-input{color:var(--ink-soft);caret-color:var(--ink-soft)}
 .book-search-list{list-style:none;margin:0;padding:0}
 .book-search-item{margin:0;padding:.24rem 0}
 .book-search-result{display:block;box-sizing:border-box;width:100%;margin:0;padding:.55rem .65rem .6rem;font:inherit;color:inherit;text-align:left;background:transparent;border:1px solid transparent;border-radius:11px;cursor:pointer;transition:background-color .22s ease,border-color .22s ease,color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
@@ -4274,68 +4284,151 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     }
     if (containerHeld && containerEl) updateDragOffset(containerDrag, containerLimits, event);
   });
-  // Touch long-press menus are unwanted on controls and navigation; text
-  // fields keep their native paste/selection menu.
+  // Touch long-press menus are suppressed on touch devices; text inputs get
+  // their own custom paste/selection toolbar below.
+  var COARSE = window.matchMedia ? window.matchMedia('(hover:none) and (pointer:coarse)') : null;
   var lastPointerType = '';
+  var lastTouchAt = 0;
+  var touchStartAt = 0;
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var touchMoved = false;
+  var suppressClickUntil = 0;
+  var suppressClickTarget = null;
   document.addEventListener('pointerdown', function (event) {
     lastPointerType = event.pointerType || '';
+    if (event.pointerType === 'touch') {
+      lastTouchAt = Date.now();
+      touchStartAt = lastTouchAt;
+      touchStartX = event.clientX;
+      touchStartY = event.clientY;
+      touchMoved = false;
+    }
+  }, true);
+  document.addEventListener('pointermove', function (event) {
+    if (!touchStartAt || event.pointerType !== 'touch') return;
+    if (Math.abs(event.clientX - touchStartX) + Math.abs(event.clientY - touchStartY) > 8) {
+      touchMoved = true;
+    }
+  }, {capture: true, passive: true});
+  document.addEventListener('pointerup', function (event) {
+    if (!touchStartAt || event.pointerType !== 'touch') return;
+    if (!touchMoved && Date.now() - touchStartAt >= 500) {
+      suppressClickUntil = Date.now() + 800;
+      suppressClickTarget = event.target;
+    }
+    touchStartAt = 0;
+  }, true);
+  document.addEventListener('pointercancel', function () {
+    touchStartAt = 0;
+  }, true);
+  document.addEventListener('click', function (event) {
+    if (Date.now() >= suppressClickUntil || !suppressClickTarget) return;
+    if (suppressClickTarget !== event.target
+        && !(suppressClickTarget.contains && suppressClickTarget.contains(event.target))) return;
+    suppressClickUntil = 0;
+    suppressClickTarget = null;
+    event.preventDefault();
+    event.stopPropagation();
   }, true);
   document.addEventListener('contextmenu', function (event) {
-    var touchContext = event.pointerType === 'touch'
-      || (!event.pointerType && lastPointerType === 'touch');
+    var touchContext = (COARSE && COARSE.matches)
+      || event.pointerType === 'touch'
+      || lastPointerType === 'touch'
+      || Date.now() - lastTouchAt < 1500;
     if (!touchContext) return;
-    if (event.target && event.target.closest
-        && event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
     event.preventDefault();
-  });
+  }, true);
 
-  // Custom mobile text-selection toolbar. It provides three web actions while
+  // Custom mobile text-selection toolbar. It provides web actions while
   // the browser still owns the native selection handles.
-  var COARSE = window.matchMedia ? window.matchMedia('(hover:none) and (pointer:coarse)') : null;
   var LANG = (document.documentElement.lang || 'zh').slice(0, 2).toLowerCase();
   var TEXT_ACTIONS = {
-    zh: {copy: '复制', all: '全选', search: '搜索', label: '文字操作'},
-    en: {copy: 'Copy', all: 'Select all', search: 'Search', label: 'Text actions'},
-    de: {copy: 'Kopieren', all: 'Alles auswählen', search: 'Suchen', label: 'Textaktionen'}
+    zh: {copy: '复制', 'all-block': '全选本段', all: '全选', search: '搜索正文', 'web-search': '网络搜索', label: '文字操作'},
+    en: {copy: 'Copy', 'all-block': 'Select paragraph', all: 'Select all', search: 'Search in book', 'web-search': 'Search the web', label: 'Text actions'},
+    de: {copy: 'Kopieren', 'all-block': 'Absatz auswählen', all: 'Alles auswählen', search: 'Im Buch suchen', 'web-search': 'Im Web suchen', label: 'Textaktionen'}
+  };
+  var INPUT_ACTIONS = {
+    zh: {cut: '剪切', copy: '复制', paste: '粘贴', all: '全选', label: '输入操作'},
+    en: {cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select all', label: 'Input actions'},
+    de: {cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einfügen', all: 'Alles auswählen', label: 'Eingabeaktionen'}
   };
   var textActions = TEXT_ACTIONS[LANG] || TEXT_ACTIONS.zh;
+  var inputActions = INPUT_ACTIONS[LANG] || INPUT_ACTIONS.zh;
   var TEXT_ICONS = {
     copy: '<svg class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+    'all-block': '<svg class="lucide lucide-pilcrow" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/></svg>',
     all: '<svg class="lucide lucide-square-check-big" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9.344"/><path d="m9 11 3 3L22 4"/></svg>',
-    search: '<svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
+    search: '<svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    'web-search': '<svg class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+    cut: '<svg class="lucide lucide-scissors" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>',
+    paste: '<svg class="lucide lucide-clipboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>'
   };
-  var selectionMenu = document.createElement('div');
-  selectionMenu.className = 'text-select-menu';
-  selectionMenu.hidden = true;
-  selectionMenu.setAttribute('role', 'toolbar');
-  selectionMenu.setAttribute('aria-label', textActions.label);
-  ['copy', 'all', 'search'].forEach(function (action) {
-    var button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('data-selection-action', action);
-    button.innerHTML = TEXT_ICONS[action];
-    button.setAttribute('aria-label', textActions[action]);
-    button.title = textActions[action];
-    if (action === 'search' && !document.getElementById('book-search-input')) button.hidden = true;
-    selectionMenu.appendChild(button);
-  });
+  function buildTextMenu(labels, actions) {
+    var menu = document.createElement('div');
+    menu.className = 'text-select-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'toolbar');
+    menu.setAttribute('aria-label', labels.label);
+    actions.forEach(function (action) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('data-selection-action', action);
+      button.innerHTML = TEXT_ICONS[action];
+      button.setAttribute('aria-label', labels[action]);
+      button.title = labels[action];
+      if (action === 'search' && !document.getElementById('book-search-input')) button.hidden = true;
+      menu.appendChild(button);
+    });
+    return menu;
+  }
+  var selectionMenu = buildTextMenu(textActions, ['copy', 'all-block', 'all', 'search', 'web-search']);
   document.body.appendChild(selectionMenu);
+  var inputMenu = buildTextMenu(inputActions, ['cut', 'copy', 'paste', 'all']);
+  document.body.appendChild(inputMenu);
+  var inputMenuButtons = {};
+  Array.prototype.forEach.call(inputMenu.querySelectorAll('button'), function (button) {
+    inputMenuButtons[button.getAttribute('data-selection-action')] = button;
+  });
+  var selectionOverlay = document.createElement('div');
+  selectionOverlay.className = 'text-selection-overlay';
+  selectionOverlay.hidden = true;
+  selectionOverlay.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(selectionOverlay);
   var lastSelectedText = '';
   var selectionFrame = 0;
   var menuPressActive = false;
   var menuPressTimer = 0;
+  var selectionOverlayRects = [];
+  var selectionOverlayActive = false;
+  var overlayFrame = 0;
+  var inputMenuTarget = null;
+  var inputPressTarget = null;
+  var inputPressTimer = 0;
+  var inputPressX = 0;
+  var inputPressY = 0;
+  var customSelectionRange = null;
+  var readingPressTimer = 0;
+  var readingPressX = 0;
+  var readingPressY = 0;
+  var readingAnchorRange = null;
+  var readingDragging = false;
 
   function hideSelectionMenu() {
     selectionMenu.hidden = true;
+  }
+
+  function hideInputMenu() {
+    inputMenu.hidden = true;
+    inputMenuTarget = null;
   }
 
   function selectionElement(node) {
     return node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
   }
 
-  function selectionIsReading(sel) {
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
-    var range = sel.getRangeAt(0);
+  function rangeIsReading(range) {
+    if (!range || range.collapsed) return false;
     var startEl = selectionElement(range.startContainer);
     var endEl = selectionElement(range.endContainer);
     if (!startEl || !endEl) return false;
@@ -4348,23 +4441,20 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     return allowed(startEl) && allowed(endEl);
   }
 
-  function showSelectionMenu(range) {
-    var sel = window.getSelection();
-    var text = sel ? sel.toString() : '';
-    if (!text.trim()) { hideSelectionMenu(); return; }
-    lastSelectedText = text;
-    var rect = range.getBoundingClientRect();
-    if ((!rect || (!rect.width && !rect.height)) && range.getClientRects().length) {
-      rect = range.getClientRects()[0];
-    }
-    selectionMenu.hidden = false;
+  function selectionIsReading(sel) {
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
+    return rangeIsReading(sel.getRangeAt(0));
+  }
+
+  function positionTextMenu(menu, rect) {
+    menu.hidden = false;
     var vv = window.visualViewport;
     var vw = vv ? vv.width : window.innerWidth;
     var vh = vv ? vv.height : window.innerHeight;
     var vx = vv ? vv.offsetLeft : 0;
     var vy = vv ? vv.offsetTop : 0;
-    var mw = selectionMenu.offsetWidth;
-    var mh = selectionMenu.offsetHeight;
+    var mw = menu.offsetWidth;
+    var mh = menu.offsetHeight;
     var left = rect.left + rect.width / 2 - mw / 2;
     var minLeft = vx + 8;
     var maxLeft = Math.max(minLeft, vx + vw - mw - 8);
@@ -4374,19 +4464,252 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     var minTop = vy + 8;
     var maxTop = Math.max(minTop, vy + vh - mh - 8);
     top = Math.min(maxTop, Math.max(minTop, top));
-    selectionMenu.style.left = Math.round(left) + 'px';
-    selectionMenu.style.top = Math.round(top) + 'px';
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
+  }
+
+  function showSelectionMenu(range, text) {
+    if (text === undefined) {
+      var sel = window.getSelection();
+      text = sel ? sel.toString() : '';
+    }
+    if (!text.trim()) { hideSelectionMenu(); return; }
+    lastSelectedText = text;
+    var rect = range.getBoundingClientRect();
+    if ((!rect || (!rect.width && !rect.height)) && range.getClientRects().length) {
+      rect = range.getClientRects()[0];
+    }
+    positionTextMenu(selectionMenu, rect);
+  }
+
+  function clearSelectionOverlay() {
+    selectionOverlayRects = [];
+    selectionOverlayActive = false;
+    selectionOverlay.hidden = true;
+    selectionOverlay.textContent = '';
+    document.documentElement.classList.remove('has-custom-selection');
+  }
+
+  function layoutSelectionOverlay() {
+    if (!selectionOverlayActive) return;
+    var sx = window.scrollX || window.pageXOffset || 0;
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var minX = sx - 120;
+    var maxX = sx + vw + 120;
+    var minY = sy - 120;
+    var maxY = sy + vh + 120;
+    var fragment = document.createDocumentFragment();
+    for (var i = 0; i < selectionOverlayRects.length; i++) {
+      var rect = selectionOverlayRects[i];
+      if (rect.left > maxX || rect.left + rect.width < minX
+          || rect.top > maxY || rect.top + rect.height < minY) continue;
+      var piece = document.createElement('div');
+      piece.className = 'text-selection-highlight';
+      piece.style.left = rect.left + 'px';
+      piece.style.top = rect.top + 'px';
+      piece.style.width = rect.width + 'px';
+      piece.style.height = rect.height + 'px';
+      fragment.appendChild(piece);
+    }
+    selectionOverlay.textContent = '';
+    selectionOverlay.appendChild(fragment);
+  }
+
+  function scheduleOverlayLayout() {
+    if (!selectionOverlayActive || overlayFrame) return;
+    overlayFrame = window.requestAnimationFrame(function () {
+      overlayFrame = 0;
+      layoutSelectionOverlay();
+    });
+  }
+
+  function updateSelectionOverlay(range) {
+    var rects = range.getClientRects();
+    var sx = window.scrollX || window.pageXOffset || 0;
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var list = [];
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (r.width <= 0 || r.height <= 0) continue;
+      list.push({left: r.left + sx, top: r.top + sy, width: r.width, height: r.height});
+    }
+    if (!list.length) { clearSelectionOverlay(); return; }
+    selectionOverlayRects = list;
+    selectionOverlayActive = true;
+    selectionOverlay.hidden = false;
+    document.documentElement.classList.add('has-custom-selection');
+    layoutSelectionOverlay();
+  }
+
+  function clearCustomSelection() {
+    customSelectionRange = null;
+    clearSelectionOverlay();
+    hideSelectionMenu();
+  }
+
+  function applyCustomSelection(range) {
+    if (!range || range.collapsed) return;
+    customSelectionRange = range;
+    lastSelectedText = range.toString();
+    updateSelectionOverlay(range);
+    if (COARSE && COARSE.matches) showSelectionMenu(range, lastSelectedText);
+  }
+
+  function caretRangeAtPoint(x, y) {
+    if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+    if (document.caretPositionFromPoint) {
+      var pos = document.caretPositionFromPoint(x, y);
+      if (!pos) return null;
+      var range = document.createRange();
+      range.setStart(pos.offsetNode, pos.offset);
+      range.collapse(true);
+      return range;
+    }
+    return null;
+  }
+
+  function readingBlockFrom(target) {
+    if (!target || !target.closest) return null;
+    if (target.closest('a,button,input,textarea,select,label,summary,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link,.text-select-menu')) return null;
+    var block = target.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar')) return null;
+    return block;
+  }
+
+  function wordRangeAtPoint(x, y) {
+    var caret = caretRangeAtPoint(x, y);
+    if (!caret) return null;
+    var node = caret.startContainer;
+    var offset = caret.startOffset;
+    if (node.nodeType !== 3) {
+      var child = node.childNodes[Math.min(offset, node.childNodes.length - 1)];
+      if (!child || child.nodeType !== 3) return null;
+      node = child;
+      offset = 0;
+    }
+    var text = node.textContent || '';
+    if (!text) return null;
+    var start = offset;
+    var end = offset;
+    if (window.Intl && Intl.Segmenter) {
+      try {
+        var segmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
+        var segments = segmenter.segment(text)[Symbol.iterator]();
+        var item;
+        while (!(item = segments.next()).done) {
+          var part = item.value;
+          if (offset >= part.index && offset < part.index + part.segment.length) {
+            if (part.isWordLike) {
+              start = part.index;
+              end = part.index + part.segment.length;
+            }
+            break;
+          }
+        }
+      } catch (e) {}
+    }
+    if (start === end) {
+      var wordChar = /[\p{L}\p{N}_'-]/u;
+      while (start > 0 && wordChar.test(text.charAt(start - 1))) start--;
+      while (end < text.length && wordChar.test(text.charAt(end))) end++;
+      if (start === end && text.length) {
+        if (offset > 0) start = offset - 1;
+        end = Math.min(text.length, start + 1);
+      }
+    }
+    if (start === end) return null;
+    var word = document.createRange();
+    word.setStart(node, start);
+    word.setEnd(node, end);
+    return word;
+  }
+
+  var TEXT_INPUT_TYPES = /^(text|search|email|url|tel|password|number)$/i;
+
+  function textInputFrom(target) {
+    if (!target || !target.closest) return null;
+    var el = target.closest('input,textarea');
+    if (!el) return null;
+    if (el.tagName === 'INPUT' && !TEXT_INPUT_TYPES.test(el.type || 'text')) return null;
+    return el;
+  }
+
+  function activeTextInput() {
+    var el = document.activeElement;
+    if (!el) return null;
+    if (el.tagName === 'TEXTAREA') return el;
+    if (el.tagName === 'INPUT' && TEXT_INPUT_TYPES.test(el.type || 'text')) return el;
+    return null;
+  }
+
+  function inputHasSelection(target) {
+    return !!(target && typeof target.selectionStart === 'number'
+      && typeof target.selectionEnd === 'number'
+      && target.selectionEnd > target.selectionStart);
+  }
+
+  function updateInputMenuButtons() {
+    var target = inputMenuTarget;
+    if (!target) return;
+    var hasText = !!(target.value && target.value.length);
+    var hasSelection = inputHasSelection(target);
+    inputMenuButtons.cut.hidden = !hasSelection;
+    inputMenuButtons.copy.hidden = !hasSelection;
+    inputMenuButtons.paste.hidden = false;
+    inputMenuButtons.all.hidden = !hasText;
+  }
+
+  function showInputMenu(target) {
+    if (!COARSE || !COARSE.matches) return;
+    inputMenuTarget = target;
+    if (document.activeElement !== target) {
+      try { target.focus({preventScroll: true}); } catch (e) { target.focus(); }
+    }
+    updateInputMenuButtons();
+    positionTextMenu(inputMenu, target.getBoundingClientRect());
+  }
+
+  function refreshInputMenuPosition() {
+    if (inputMenuTarget && !inputMenu.hidden) {
+      positionTextMenu(inputMenu, inputMenuTarget.getBoundingClientRect());
+    }
   }
 
   function scheduleSelectionMenu() {
-    if (!COARSE || !COARSE.matches) { hideSelectionMenu(); return; }
     if (selectionFrame) return;
     selectionFrame = window.requestAnimationFrame(function () {
       selectionFrame = 0;
       if (menuPressActive) return;
+      if (COARSE && COARSE.matches) {
+        if (inputMenuTarget && !inputMenu.hidden) {
+          updateInputMenuButtons();
+          clearSelectionOverlay();
+          hideSelectionMenu();
+          return;
+        }
+        var activeInput = activeTextInput();
+        if (activeInput && inputHasSelection(activeInput)) {
+          clearSelectionOverlay();
+          hideSelectionMenu();
+          showInputMenu(activeInput);
+          return;
+        }
+        if (customSelectionRange) return;
+      }
       var sel = window.getSelection();
-      if (!selectionIsReading(sel)) { hideSelectionMenu(); return; }
-      showSelectionMenu(sel.getRangeAt(0));
+      if (!selectionIsReading(sel)) {
+        clearSelectionOverlay();
+        hideSelectionMenu();
+        hideInputMenu();
+        return;
+      }
+      var range = sel.getRangeAt(0);
+      updateSelectionOverlay(range);
+      if (!COARSE || !COARSE.matches) { hideSelectionMenu(); return; }
+      hideInputMenu();
+      showSelectionMenu(range);
     });
   }
 
@@ -4440,10 +4763,39 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     var range = document.createRange();
     range.setStart(first, 0);
     range.setEnd(last, last.childNodes.length);
+    if (COARSE && COARSE.matches) {
+      applyCustomSelection(range);
+      return;
+    }
     var sel = window.getSelection();
     if (!sel) return;
     sel.removeAllRanges();
     sel.addRange(range);
+    scheduleSelectionMenu();
+  }
+
+  function selectCurrentBlock() {
+    var sel = window.getSelection();
+    var range = null;
+    if (COARSE && COARSE.matches && customSelectionRange) {
+      range = customSelectionRange;
+    } else {
+      if (!sel || sel.rangeCount === 0) return;
+      range = sel.getRangeAt(0);
+    }
+    var startEl = selectionElement(range.startContainer);
+    if (!startEl) return;
+    var block = startEl.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return;
+    var blockRange = document.createRange();
+    blockRange.selectNodeContents(block);
+    if (COARSE && COARSE.matches) {
+      applyCustomSelection(blockRange);
+      return;
+    }
+    if (!sel) return;
+    sel.removeAllRanges();
+    sel.addRange(blockRange);
     scheduleSelectionMenu();
   }
 
@@ -4454,7 +4806,7 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     if (!query) return false;
     var sel = window.getSelection();
     if (sel) sel.removeAllRanges();
-    hideSelectionMenu();
+    clearCustomSelection();
     input.focus();
     input.value = query;
     try { input.setSelectionRange(query.length, query.length); } catch (e) {}
@@ -4462,24 +4814,108 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     return true;
   }
 
+  function webSearchText(text) {
+    var query = text.replace(/\s+/g, ' ').trim();
+    if (!query) return;
+    window.open('https://www.bing.com/search?q=' + encodeURIComponent(query),
+      '_blank', 'noopener,noreferrer');
+    hideSelectionMenu();
+  }
+
   function runSelectionAction(action) {
     if (action === 'copy') {
       if (!lastSelectedText) return;
       copySelectedText(lastSelectedText);
       hideSelectionMenu();
+    } else if (action === 'all-block') {
+      selectCurrentBlock();
     } else if (action === 'all') {
       selectAllReading();
     } else if (action === 'search') {
       searchSelectedText(lastSelectedText);
+    } else if (action === 'web-search') {
+      webSearchText(lastSelectedText);
     }
   }
 
-  selectionMenu.addEventListener('pointerdown', function (event) {
-    var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
-    if (!button) return;
-    menuPressActive = true;
-    if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
-  });
+  function runInputAction(action) {
+    var target = inputMenuTarget;
+    if (!target) return;
+    var value = target.value || '';
+    var start = typeof target.selectionStart === 'number' ? target.selectionStart : 0;
+    var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
+    if (action === 'copy') {
+      if (end > start) copySelectedText(value.substring(start, end));
+      hideInputMenu();
+      target.focus();
+    } else if (action === 'cut') {
+      if (end > start) {
+        copySelectedText(value.substring(start, end));
+        target.value = value.slice(0, start) + value.slice(end);
+        try { target.setSelectionRange(start, start); } catch (e) {}
+        target.dispatchEvent(new Event('input', {bubbles: true}));
+      }
+      hideInputMenu();
+      target.focus();
+    } else if (action === 'paste') {
+      target.focus();
+      pasteIntoInput(target);
+      hideInputMenu();
+    } else if (action === 'all') {
+      target.focus();
+      target.select();
+      try { target.setSelectionRange(0, target.value.length); } catch (e) {}
+      updateInputMenuButtons();
+      showInputMenu(target);
+    }
+  }
+
+  function pasteIntoInput(target) {
+    function insert(text) {
+      if (!target || !target.isConnected) return;
+      var value = target.value || '';
+      var start = typeof target.selectionStart === 'number' ? target.selectionStart : value.length;
+      var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
+      if (typeof target.setRangeText === 'function') {
+        target.setRangeText(text, start, end, 'end');
+      } else {
+        target.value = value.slice(0, start) + text + value.slice(end);
+      }
+      try { target.setSelectionRange(start + text.length, start + text.length); } catch (e) {}
+      target.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(insert).catch(function () {});
+    } else {
+      try { target.focus(); document.execCommand('paste'); } catch (e) {}
+    }
+  }
+
+  function wireTextMenu(menu) {
+    menu.addEventListener('pointerdown', function (event) {
+      var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
+      if (!button) return;
+      menuPressActive = true;
+      if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
+    });
+    menu.addEventListener('click', function (event) {
+      var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
+      if (!button) return;
+      event.preventDefault();
+      if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
+      menuPressActive = false;
+      var action = button.getAttribute('data-selection-action');
+      if (menu === inputMenu) {
+        runInputAction(action);
+      } else {
+        runSelectionAction(action);
+        if (action === 'all' || action === 'all-block') scheduleSelectionMenu();
+      }
+    });
+  }
+  wireTextMenu(selectionMenu);
+  wireTextMenu(inputMenu);
+
   function releaseMenuPress() {
     if (!menuPressActive) return;
     if (menuPressTimer) clearTimeout(menuPressTimer);
@@ -4491,24 +4927,118 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
   }
   document.addEventListener('pointerup', releaseMenuPress);
   document.addEventListener('pointercancel', releaseMenuPress);
-  selectionMenu.addEventListener('click', function (event) {
-    var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
-    if (!button) return;
-    event.preventDefault();
-    if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
-    menuPressActive = false;
-    var action = button.getAttribute('data-selection-action');
-    runSelectionAction(action);
-    if (action === 'all') scheduleSelectionMenu();
+
+  document.addEventListener('pointerdown', function (event) {
+    if (inputMenu.hidden) return;
+    if (inputMenu.contains(event.target)) return;
+    hideInputMenu();
+  }, true);
+
+  function clearInputPress() {
+    if (inputPressTimer) { clearTimeout(inputPressTimer); inputPressTimer = 0; }
+    inputPressTarget = null;
+  }
+  document.addEventListener('pointerdown', function (event) {
+    if (event.pointerType !== 'touch' || !COARSE || !COARSE.matches) return;
+    var target = textInputFrom(event.target);
+    if (!target) return;
+    clearInputPress();
+    inputPressTarget = target;
+    inputPressX = event.clientX;
+    inputPressY = event.clientY;
+    inputPressTimer = window.setTimeout(function () {
+      inputPressTimer = 0;
+      var held = inputPressTarget;
+      inputPressTarget = null;
+      if (held) showInputMenu(held);
+    }, 500);
   });
+  document.addEventListener('pointermove', function (event) {
+    if (!inputPressTimer || !inputPressTarget) return;
+    if (Math.abs(event.clientX - inputPressX) + Math.abs(event.clientY - inputPressY) > 8) {
+      clearInputPress();
+    }
+  });
+  document.addEventListener('pointerup', clearInputPress);
+  document.addEventListener('pointercancel', clearInputPress);
+
+  document.addEventListener('pointerdown', function (event) {
+    if (!customSelectionRange) return;
+    if (selectionMenu.contains(event.target)) return;
+    clearCustomSelection();
+  }, true);
+
+  function clearReadingPress() {
+    if (readingPressTimer) { clearTimeout(readingPressTimer); readingPressTimer = 0; }
+    readingDragging = false;
+    readingAnchorRange = null;
+  }
+  document.addEventListener('pointerdown', function (event) {
+    if (event.pointerType !== 'touch' || !COARSE || !COARSE.matches) return;
+    if (!readingBlockFrom(event.target)) return;
+    clearReadingPress();
+    readingPressX = event.clientX;
+    readingPressY = event.clientY;
+    readingPressTimer = window.setTimeout(function () {
+      readingPressTimer = 0;
+      var range = wordRangeAtPoint(readingPressX, readingPressY);
+      if (!range || !rangeIsReading(range)) return;
+      readingAnchorRange = range.cloneRange();
+      readingDragging = true;
+      applyCustomSelection(range);
+    }, 500);
+  });
+  document.addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'touch' || !COARSE || !COARSE.matches) return;
+    if (readingPressTimer) {
+      if (Math.abs(event.clientX - readingPressX) + Math.abs(event.clientY - readingPressY) > 8) {
+        clearReadingPress();
+      }
+      return;
+    }
+    if (!readingDragging || !readingAnchorRange) return;
+    var focus = caretRangeAtPoint(event.clientX, event.clientY);
+    if (!focus) return;
+    var range = document.createRange();
+    range.setStart(readingAnchorRange.startContainer, readingAnchorRange.startOffset);
+    range.setEnd(readingAnchorRange.endContainer, readingAnchorRange.endOffset);
+    try {
+      var position = range.comparePoint(focus.startContainer, focus.startOffset);
+      if (position < 0) range.setStart(focus.startContainer, focus.startOffset);
+      else if (position > 0) range.setEnd(focus.startContainer, focus.startOffset);
+    } catch (e) { return; }
+    if (!range.collapsed && rangeIsReading(range)) applyCustomSelection(range);
+  }, {passive: true});
+  document.addEventListener('pointerup', clearReadingPress);
+  document.addEventListener('pointercancel', clearReadingPress);
+
   document.addEventListener('selectionchange', scheduleSelectionMenu);
   window.addEventListener('scroll', function () {
     if (!selectionMenu.hidden) hideSelectionMenu();
+    scheduleOverlayLayout();
+    refreshInputMenuPosition();
   }, {passive: true});
-  window.addEventListener('resize', hideSelectionMenu);
+  window.addEventListener('resize', function () {
+    refreshInputMenuPosition();
+    if (customSelectionRange) {
+      applyCustomSelection(customSelectionRange);
+      return;
+    }
+    clearSelectionOverlay();
+    hideSelectionMenu();
+    scheduleSelectionMenu();
+  });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', hideSelectionMenu);
-    window.visualViewport.addEventListener('scroll', hideSelectionMenu);
+    window.visualViewport.addEventListener('resize', function () {
+      scheduleOverlayLayout();
+      hideSelectionMenu();
+      refreshInputMenuPosition();
+    });
+    window.visualViewport.addEventListener('scroll', function () {
+      scheduleOverlayLayout();
+      hideSelectionMenu();
+      refreshInputMenuPosition();
+    });
   }
   // Links (notably the download cards) would otherwise start the browser's
   // native drag-and-drop on movement, which cancels the pointer press before
