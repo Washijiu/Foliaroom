@@ -293,8 +293,9 @@ html:has(main.book){transition:none}
 .book-search-snippet mark{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);border-radius:2px;padding:0}
 .book-search-hit{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:34em),(hover:none) and (pointer:coarse){
-  .book-search::before{content:"";position:fixed;top:var(--vv-top,0px);right:0;left:0;z-index:9;height:calc(.615rem + 44px + .55rem);background:transparent;pointer-events:none}
+  .book-search::before{content:"";position:fixed;top:var(--vv-top,0px);right:0;left:0;z-index:9;height:calc(.615rem + 44px + .55rem);background:transparent;pointer-events:none;transition:background-color .18s ease-out}
   .book-search.is-open::before{background:var(--paper)}
+  .book-search.is-open.is-closing::before{background:transparent;transition-timing-function:ease-in}
   .book-search-form,.book-search-input,.book-search-clear{touch-action:none}
   .book-search-form{left:50%;top:calc(.615rem + var(--vv-top,0px));width:min(calc(100vw - 88px - 2.13rem),26rem);height:44px;padding-right:.12rem;font-size:1rem;transform:translateX(-50%)}
   .book-search-form.is-pressing{transform:translateX(-50%) scale(var(--press-scale,.985))}
@@ -335,6 +336,7 @@ html:has(main.book){transition:none}
 }
 @media (prefers-reduced-motion:reduce){
   .book-search-form,.book-search-icon,.book-search-input,.book-search-context,.book-search-count,.book-search-snippet,.book-search-clear,.book-search-close,.book-search-results,.book-search-result,.book-search-scrollbar-thumb{transition:none}
+  .book-search::before{transition:none}
   .book-search-results,.book-search-results.is-closing{animation:none}
 }
 @media print{
@@ -4473,6 +4475,7 @@ html[data-theme="dark"]{
     panel.classList.remove('is-closing');
     panel.hidden = true;
     root.classList.remove('is-open');
+    root.classList.remove('is-closing');
     if (!state.query) {
       list.textContent = '';
       summary.textContent = '';
@@ -4490,6 +4493,7 @@ html[data-theme="dark"]{
     if (!state.query) return;
     if (closingTimer) { clearTimeout(closingTimer); closingTimer = null; }
     panel.classList.remove('is-closing');
+    root.classList.remove('is-closing');
     if (panel.hidden) panel.hidden = false;
     root.classList.add('is-open');
   }
@@ -4506,6 +4510,7 @@ html[data-theme="dark"]{
     }
     if (panel.hidden || panel.classList.contains('is-closing')) return;
     if (!reduceMotion.matches) {
+      root.classList.add('is-closing');
       panel.classList.add('is-closing');
       if (closingTimer) clearTimeout(closingTimer);
       closingTimer = window.setTimeout(finishPanelClose, 260);
