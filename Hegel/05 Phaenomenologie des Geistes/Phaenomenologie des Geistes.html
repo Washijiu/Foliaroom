@@ -169,12 +169,14 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
    offset and keep their normal text-selection behaviour. */
 @media (hover:hover) and (pointer:fine){
   .is-pressing{-webkit-user-select:none;user-select:none}
+  .book-search-form.is-pressing .book-search-input{-webkit-user-select:text;user-select:text}
 }
 
 /* While a desktop card is actually being dragged, every other element stops
    receiving pointer hover/press so passing over neighbouring cards produces no
    hover frame, text highlight or accidental interaction. */
 html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none!important}
+html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-input{pointer-events:auto!important}
 
 /* A press-driven edge highlight withdraws once the pointer leaves the
    clickable card, because releasing there will not activate the control. */
@@ -192,6 +194,24 @@ html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none
 
 .text-select-menu{position:fixed;z-index:90;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;max-width:calc(100vw - 16px);padding:0;color:var(--ink-soft);font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .text-select-menu[hidden]{display:none}
+.text-select-menu{transform-origin:center center;transition:left .34s cubic-bezier(.2,1.45,.35,1),top .3s cubic-bezier(.2,.9,.3,1)}
+.text-select-menu.is-repositioning{transition:none}
+.text-select-menu.is-entering{animation:text-menu-in .34s cubic-bezier(.22,.8,.3,1) backwards}
+.text-select-menu.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
+.text-select-menu.is-closing button{animation:text-menu-button-out .16s ease-in both}
+@keyframes text-menu-in{0%{opacity:0;scale:.9}58%{opacity:1;scale:1.018}80%{scale:.997}100%{opacity:1;scale:1}}
+@keyframes text-menu-out{0%{opacity:1;translate:0 0;scale:1}100%{opacity:0;translate:0 -7px;scale:.86}}
+@keyframes text-menu-button-out{0%{opacity:1;scale:1}100%{opacity:0;scale:.72}}
+@media (hover:none) and (pointer:coarse){
+  html.touch-reading-select body{-webkit-user-select:none;user-select:none}
+  html.touch-reading-select input,
+  html.touch-reading-select textarea,
+  html.touch-reading-select .book-search-input{-webkit-user-select:none;user-select:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .text-select-menu{transition:none}
+  .text-select-menu.is-entering,.text-select-menu.is-entering button,.text-select-menu.is-closing,.text-select-menu.is-closing button{animation:none}
+}
 .text-select-menu button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;font:inherit;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .text-select-menu button svg{display:block;width:1.5em;height:1.5em;pointer-events:none}
 .text-select-menu button[hidden]{display:none}
@@ -212,6 +232,7 @@ html.has-input-selection .book-search-input::-moz-selection{background:transpare
 .text-selection-overlay{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
 .text-selection-overlay[hidden]{display:none}
 .input-selection-overlay{position:fixed;z-index:30;overflow:hidden;pointer-events:none}
+.book-search-form .input-selection-overlay{position:absolute}
 .input-selection-overlay[hidden]{display:none}
 .text-selection-highlight{position:absolute;pointer-events:none;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px}
 
@@ -473,6 +494,2304 @@ html[data-theme="dark"]{
       });
     });
   }
+})();
+</script>
+<div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
+<script id="site-scrollbar-script">
+(function () {
+  'use strict';
+  var MIN_THUMB = 28;
+
+  // Both the page scrollbar and the search-card scrollbar use this single
+  // formula: track * viewport / content, with the same minimum thumb length.
+  function thumbLength(trackLength, viewportLength, contentLength) {
+    return Math.min(trackLength, Math.max(MIN_THUMB, trackLength * viewportLength / Math.max(contentLength, 1)));
+  }
+
+  function attach(scroller, track, thumb, options) {
+    options = options || {};
+    var dragging = false, dragStartY = 0, dragStartTop = 0;
+    var pressMs = 120, pressHeld = false, pressBottom = false, pressStart = 0, pressTimer = null;
+    function clearPressTimer() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }
+    function finishPress() { clearPressTimer(); if (!pressHeld) thumb.classList.remove('is-pressing'); }
+    function startPress() {
+      clearPressTimer();
+      pressHeld = true; pressBottom = false; pressStart = Date.now();
+      thumb.classList.add('is-pressing');
+      pressTimer = window.setTimeout(function () {
+        pressTimer = null;
+        if (thumb.classList.contains('is-pressing')) { pressBottom = true; if (!pressHeld) finishPress(); }
+      }, pressMs + 80);
+    }
+    function endPress() {
+      if (!pressHeld) return;
+      pressHeld = false;
+      if (pressBottom || Date.now() - pressStart >= pressMs) finishPress();
+    }
+    thumb.addEventListener('transitionend', function (event) {
+      if (event.target !== thumb || event.propertyName !== 'scale') return;
+      if (!thumb.classList.contains('is-pressing')) return;
+      pressBottom = true;
+      if (!pressHeld) finishPress();
+    });
+    function maxScroll() { return Math.max(0, scroller.scrollHeight - scroller.clientHeight); }
+    function isActive() { return !options.isActive || options.isActive(); }
+    function setTop(value) { if (options.setTop) options.setTop(value); else scroller.scrollTop = value; }
+    function update() {
+      if (!isActive()) { track.hidden = true; return; }
+      track.hidden = false;
+      var trackHeight = track.getBoundingClientRect().height;
+      if (!trackHeight || maxScroll() <= 0) { track.hidden = true; return; }
+      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
+      var top = (trackHeight - h) * (scroller.scrollTop / maxScroll());
+      thumb.style.height = h + 'px';
+      thumb.style.translate = '0 ' + top + 'px';
+    }
+
+    (options.scrollTarget || scroller).addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    document.addEventListener('DOMContentLoaded', update);
+    window.addEventListener('pageshow', update);
+    if (window.ResizeObserver && options.observeResize !== false) {
+      new ResizeObserver(update).observe(options.resizeTarget || scroller);
+    }
+    window.requestAnimationFrame(update);
+    window.setTimeout(update, 0);
+
+    function pointerTop(clientY) {
+      var rect = track.getBoundingClientRect();
+      var h = thumbLength(rect.height, scroller.clientHeight, scroller.scrollHeight);
+      var y = Math.max(0, Math.min(rect.height - h, clientY - rect.top - h / 2));
+      return (y / Math.max(1, rect.height - h)) * maxScroll();
+    }
+
+    thumb.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0) return;
+      dragging = true;
+      dragStartY = event.clientY;
+      dragStartTop = scroller.scrollTop;
+      thumb.classList.add('is-dragging');
+      startPress();
+      if (thumb.setPointerCapture) thumb.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    thumb.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      var trackHeight = track.getBoundingClientRect().height;
+      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
+      var maxTop = trackHeight - h;
+      if (maxTop <= 0 || maxScroll() <= 0) return;
+      setTop(dragStartTop + (event.clientY - dragStartY) * (maxScroll() / maxTop));
+      update();
+    });
+    function endDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      thumb.classList.remove('is-dragging');
+      if (event && event.pointerId != null && thumb.releasePointerCapture) {
+        try { thumb.releasePointerCapture(event.pointerId); } catch (error) {}
+      }
+    }
+    thumb.addEventListener('pointerup', endDrag);
+    thumb.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', endPress);
+    window.addEventListener('pointercancel', endPress);
+    window.addEventListener('blur', endPress);
+    track.addEventListener('pointerdown', function (event) {
+      if (event.target !== track) return;
+      startPress();
+      setTop(pointerTop(event.clientY));
+      update();
+      event.preventDefault();
+    });
+    track.addEventListener('wheel', function (event) {
+      if (!event.deltaY) return;
+      setTop(scroller.scrollTop + event.deltaY);
+      update();
+      event.preventDefault();
+    }, { passive: false });
+
+    return { update: update };
+  }
+
+  var root = document.querySelector('[data-book-search]');
+  var panel = root && root.querySelector('.book-search-results');
+  var area = root && root.querySelector('.book-search-scroll');
+  var track = root && root.querySelector('.book-search-scrollbar');
+  var thumb = root && root.querySelector('.book-search-scrollbar-thumb');
+  if (panel && area && track && thumb) {
+    var cardBar = attach(area, track, thumb, {
+      isActive: function () { return !panel.hidden && !panel.classList.contains('is-closing'); },
+      observeResize: true
+    });
+    if (window.MutationObserver) {
+      new MutationObserver(cardBar.update).observe(area.querySelector('.book-search-list'), {
+        childList: true, subtree: true, characterData: true
+      });
+      new MutationObserver(cardBar.update).observe(panel, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
+  }
+
+  var pageTrack = document.querySelector('.page-scrollbar');
+  var pageThumb = document.querySelector('.page-scrollbar-thumb');
+  if (pageTrack && pageThumb) {
+    attach(document.documentElement, pageTrack, pageThumb, {
+      scrollTarget: window,
+      observeResize: true,
+      resizeTarget: document.body || document.documentElement,
+      setTop: function (value) {
+        var rootElement = document.documentElement;
+        if (rootElement.scrollTo) rootElement.scrollTo({ top: value, left: 0, behavior: 'instant' });
+        else rootElement.scrollTop = value;
+      }
+    });
+  }
+})();
+</script>
+<script id="site-press-script">
+(function () {
+  'use strict';
+  // Every press target uses the same .12s-per-leg transform transition; the
+  // colours keep their original transitions in CSS.
+  var PRESS_MS = 120;
+  // Press shrink is computed at pointer-down from the visible card size:
+  // clamp(4 / (visibleWidth + visibleHeight), 0.008, 0.06).  Small controls
+  // get a proportionally larger shrink (but never more than 6%), while large
+  // cards never drop below a perceptible 0.8% shrink (scale .992).
+  var MIN_PRESS_SHRINK = 0.008;
+  var MAX_PRESS_SHRINK = 0.06;
+  // Drag feedback is a soft, per-axis rubber band.  Each axis starts at 2% of
+  // pointer travel and approaches its asymptote gradually (no hard boundary),
+  // so moving horizontally after a long vertical drag still slides the card
+  // horizontally while the vertical offset stays put.
+  var DRAG_LIMIT = 16;
+  var DRAG_SOFT_DISTANCE = 800;
+  var FOLLOW_TAU = 32;
+  var SPRING_STIFFNESS = 320;
+  var SPRING_DAMPING = 15;
+  var DRAG_LOCK_DISTANCE = 4;
+  var DESKTOP_CARD_MEDIA = window.matchMedia
+    ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
+    : null;
+  var TARGETS = '.book-search-form, #back-link, #theme-toggle, .book-downloads a, .book-search-result, .text-select-menu button';
+  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var pressEl = null;
+  var held = false;
+  var atBottom = false;
+  var legMs = PRESS_MS;
+  var bottomAt = 0;
+  var fallbackTimer = null;
+  var pressLimits = null;
+  var pressDrag = newDragState();
+  var pressSuppressOutside = false;
+
+  function motionOff() {
+    return !!(reduceMotion && reduceMotion.matches);
+  }
+
+  function clearFallback() {
+    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+  }
+
+  // Scale around the visual centre of the part of the control actually
+  // visible on screen.  Intersect its border box with the viewport and any
+  // clipping scroll/overflow ancestors, then use that visible rectangle's
+  // centre.  Fully visible controls use their own centre; a tall card that
+  // crosses the viewport edge uses the centre of its visible portion.
+  function setVisibleCenterOrigin(el) {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return;
+    var er = el.getBoundingClientRect();
+    if (!er.width || !er.height) return;
+    var left = Math.max(er.left, 0);
+    var top = Math.max(er.top, 0);
+    var right = Math.min(er.right, window.innerWidth);
+    var bottom = Math.min(er.bottom, window.innerHeight);
+    if (window.getComputedStyle(el).position !== 'fixed') {
+      var node = el.parentElement;
+      while (node && node !== document.documentElement && node !== document.body) {
+        var pcs = window.getComputedStyle(node);
+        var ox = pcs.overflowX, oy = pcs.overflowY;
+        if (ox !== 'visible' || oy !== 'visible') {
+          var pr = node.getBoundingClientRect();
+          if (ox !== 'visible') { left = Math.max(left, pr.left); right = Math.min(right, pr.right); }
+          if (oy !== 'visible') { top = Math.max(top, pr.top); bottom = Math.min(bottom, pr.bottom); }
+        }
+        if (pcs.position === 'fixed') break;
+        node = node.parentElement;
+      }
+    }
+    if (!(right > left) || !(bottom > top)) return;
+    var cs = window.getComputedStyle(el);
+    var sx = 1, sy = 1;
+    if (cs.transform && cs.transform !== 'none') {
+      var m = new DOMMatrixReadOnly(cs.transform);
+      sx = m.a || 1;
+      sy = m.d || 1;
+    }
+    if (cs.scale && cs.scale !== 'none') {
+      var parts = cs.scale.split(/\s+/);
+      var ix = parseFloat(parts[0]);
+      var iy = parts.length > 1 ? parseFloat(parts[1]) : ix;
+      if (isFinite(ix)) sx *= ix;
+      if (isFinite(iy)) sy *= iy;
+    }
+    var x = ((left + right) / 2 - er.left) / (sx || 1);
+    var y = ((top + bottom) / 2 - er.top) / (sy || 1);
+    el.style.transformOrigin = x.toFixed(2) + 'px ' + y.toFixed(2) + 'px';
+    var visibleW = (right - left) / (sx || 1);
+    var visibleH = (bottom - top) / (sy || 1);
+    var shrink = Math.min(MAX_PRESS_SHRINK, Math.max(MIN_PRESS_SHRINK, 4 / (visibleW + visibleH)));
+    var scale = 1 - shrink;
+    el.style.setProperty('--press-scale', scale.toFixed(4));
+  }
+
+  function makeDragLimits(el, event) {
+    if (motionOff()) return null;
+    // Flat-layer search rows and the flat result sheet have no press style.
+    if ((el.classList.contains('book-search-result') || el.classList.contains('book-search-results'))
+        && !(DESKTOP_CARD_MEDIA && DESKTOP_CARD_MEDIA.matches)) return null;
+    return {startX: event.clientX, startY: event.clientY};
+  }
+
+  function newDragState() {
+    return {el: null, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, held: false, dragging: false, raf: 0, last: 0};
+  }
+
+  function stopDrag(state) {
+    if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
+    if (state.dragging) {
+      if (state.el) state.el.classList.remove('is-press-dragging-target');
+      document.documentElement.classList.remove('is-press-dragging');
+      state.dragging = false;
+    }
+    if (state.el) state.el.style.removeProperty('translate');
+    state.el = null;
+    state.x = state.y = state.tx = state.ty = state.vx = state.vy = 0;
+    state.held = false;
+  }
+
+  function stepDrag(state, now) {
+    if (!state.el) { state.raf = 0; return; }
+    var dt = Math.min(32, Math.max(0, now - state.last));
+    state.last = now;
+    var dtSec = dt / 1000;
+    if (state.held) {
+      var k = 1 - Math.exp(-dt / FOLLOW_TAU);
+      var beforeX = state.x;
+      var beforeY = state.y;
+      state.x += (state.tx - state.x) * k;
+      state.y += (state.ty - state.y) * k;
+      if (dtSec > 0) {
+        state.vx = (state.x - beforeX) / dtSec;
+        state.vy = (state.y - beforeY) / dtSec;
+      }
+      if (Math.abs(state.tx - state.x) < 0.01 && Math.abs(state.ty - state.y) < 0.01) {
+        state.x = state.tx;
+        state.y = state.ty;
+        state.vx = state.vy = 0;
+        state.raf = 0;
+        state.el.style.translate = state.x.toFixed(2) + 'px ' + state.y.toFixed(2) + 'px';
+        return;
+      }
+    } else {
+      // Under-damped spring rebound: a small overshoot gives the release a
+      // soft, elastic settle while keeping the initial release velocity.
+      var steps = Math.max(1, Math.ceil(dtSec / 0.004));
+      var h = dtSec / steps;
+      for (var s = 0; s < steps; s++) {
+        state.vx += (-SPRING_STIFFNESS * state.x - SPRING_DAMPING * state.vx) * h;
+        state.vy += (-SPRING_STIFFNESS * state.y - SPRING_DAMPING * state.vy) * h;
+        state.x += state.vx * h;
+        state.y += state.vy * h;
+      }
+      if (Math.abs(state.x) < 0.01 && Math.abs(state.y) < 0.01
+          && Math.abs(state.vx) < 0.08 && Math.abs(state.vy) < 0.08) {
+        state.raf = 0;
+        state.el.style.removeProperty('translate');
+        state.el = null;
+        state.x = state.y = state.vx = state.vy = 0;
+        return;
+      }
+    }
+    state.el.style.translate = state.x.toFixed(2) + 'px ' + state.y.toFixed(2) + 'px';
+    state.raf = requestAnimationFrame(function (time) { stepDrag(state, time); });
+  }
+
+  function kickDrag(state) {
+    if (!state.el || state.raf) return;
+    state.last = performance.now();
+    state.raf = requestAnimationFrame(function (time) { stepDrag(state, time); });
+  }
+
+  function startDrag(state, el, limits) {
+    stopDrag(state);
+    if (!limits) return;
+    state.el = el;
+    state.held = true;
+    state.x = state.y = state.tx = state.ty = state.vx = state.vy = 0;
+  }
+
+  function updateDragOffset(state, limits, event) {
+    if (!state.el || !limits) return;
+    var dxPointer = event.clientX - limits.startX;
+    var dyPointer = event.clientY - limits.startY;
+    if (!state.dragging && Math.abs(dxPointer) + Math.abs(dyPointer) >= DRAG_LOCK_DISTANCE) {
+      state.dragging = true;
+      state.el.classList.add('is-press-dragging-target');
+      document.documentElement.classList.add('is-press-dragging');
+    }
+    var absX = Math.abs(dxPointer);
+    var absY = Math.abs(dyPointer);
+    state.tx = dxPointer * DRAG_LIMIT / (DRAG_SOFT_DISTANCE + absX);
+    state.ty = dyPointer * DRAG_LIMIT / (DRAG_SOFT_DISTANCE + absY);
+    kickDrag(state);
+  }
+
+  // Press-driven edge highlights follow the pointer: leaving the card cancels
+  // the highlight because a release outside will no longer activate that
+  // control.  Presses starting on the search input are exempt: the input keeps
+  // focus while held, so its border highlight persists.
+  function updatePressOutside(el, event) {
+    if (!el || !pressSuppressOutside) return;
+    var r = el.getBoundingClientRect();
+    var outside = event.clientX < r.left || event.clientX > r.right
+      || event.clientY < r.top || event.clientY > r.bottom;
+    el.classList.toggle('is-press-outside', outside);
+  }
+
+  function releaseDrag(state) {
+    if (!state.el) return;
+    if (state.dragging) {
+      state.el.classList.remove('is-press-dragging-target');
+      document.documentElement.classList.remove('is-press-dragging');
+      state.dragging = false;
+    }
+    state.held = false;
+    state.tx = 0;
+    state.ty = 0;
+    if (motionOff()) { stopDrag(state); return; }
+    kickDrag(state);
+  }
+
+  function finishPress() {
+    clearFallback();
+    if (!held && pressEl) {
+      pressEl.classList.remove('is-pressing');
+      pressEl.classList.remove('is-press-outside');
+      pressEl.classList.remove('is-field-pressing');
+      pressEl.classList.remove('is-clear-pressing');
+      if (motionOff()) {
+        pressEl.classList.remove('is-releasing');
+      } else if (!pressEl.classList.contains('is-releasing')) {
+        pressEl.classList.add('is-releasing');
+      }
+    }
+  }
+
+  function endPress() {
+    if (!held || !pressEl) return;
+    held = false;
+    releaseDrag(pressDrag);
+    pressLimits = null;
+    // If the downward transition is still running, wait for its transitionend
+    // so the rise starts immediately at the bottom without any timer pause.
+    if (atBottom || motionOff()) finishPress();
+  }
+
+  function onTransformEnd(event) {
+    if (!pressEl || event.target !== pressEl || event.propertyName !== 'transform') return;
+    if (!pressEl.classList.contains('is-pressing')) {
+      // The rebound has finished; the next (possibly keyboard) press starts
+      // from the default centre again.
+      pressEl.style.removeProperty('transform-origin');
+      pressEl.style.removeProperty('--press-scale');
+      pressEl.classList.remove('is-releasing');
+      pressLimits = null;
+      return;
+    }
+    atBottom = true;
+    if (!held) finishPress();
+  }
+
+  // Delegated so the search result buttons, which are rendered later, are
+  // covered without re-binding after every search.
+  document.addEventListener('pointerdown', function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
+    if (!target) return;
+    clearFallback();
+    if (pressEl) pressEl.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
+    target.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
+    var searchForm = target.classList.contains('book-search-form');
+    var fromSearchInput = !!(event.target && event.target.closest && event.target.closest('.book-search-input'));
+    var fromSearchClear = !!(event.target && event.target.closest && event.target.closest('.book-search-clear'));
+    pressSuppressOutside = !searchForm || !fromSearchInput;
+    if (searchForm) {
+      if (fromSearchClear) target.classList.add('is-clear-pressing');
+      else target.classList.add('is-field-pressing');
+    }
+    if (pressEl && pressEl !== target) {
+      pressEl.classList.remove('is-pressing');
+    }
+    pressEl = target;
+    held = true;
+    atBottom = motionOff();
+    legMs = PRESS_MS;
+    setVisibleCenterOrigin(target);
+    pressLimits = makeDragLimits(target, event);
+    startDrag(pressDrag, target, pressLimits);
+    target.classList.add('is-pressing');
+    bottomAt = Date.now() + (motionOff() ? 0 : legMs);
+    if (!atBottom) {
+      // Safety net only: normally transitionend drives the reversal.  This
+      // also covers a press that starts while the same element is mid-rise.
+      fallbackTimer = window.setTimeout(function () {
+        fallbackTimer = null;
+        if (pressEl === target && target.classList.contains('is-pressing')) {
+          atBottom = true;
+          if (!held) finishPress();
+        }
+      }, legMs + 80);
+    }
+  });
+  document.addEventListener('pointerup', endPress);
+  document.addEventListener('pointercancel', endPress);
+  window.addEventListener('blur', endPress);
+  document.addEventListener('transitionend', onTransformEnd, true);
+
+  // The back link is a navigation link.  For a plain pointer click, let the
+  // press finish its rise before leaving.  Modified clicks and keyboard
+  // activation keep their native immediate behaviour.
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest ? event.target.closest('#back-link') : null;
+    if (!link) return;
+    if (event.defaultPrevented || event.button !== 0 || event.detail === 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var href = link.getAttribute('href');
+    if (!href) return;
+    var now = Date.now();
+    var wait = Math.max(bottomAt - now, 0) + (motionOff() ? 0 : legMs) + 16;
+    event.preventDefault();
+    window.setTimeout(function () { window.location.href = href; }, wait);
+  });
+
+  // Container cards: only a press on a non-functional area of the card itself
+  // plays the press.  A press on a link, button, result entry or scrollbar
+  // inside the card belongs to that control and does not press the container.
+  // Containers only shrink; their borders do not light up.
+  var CONTAINERS = '.book-search-results, .toc, .translator-note';
+  var FUNCTIONAL = 'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="tab"], .book-search-scrollbar';
+  var containerEl = null;
+  var containerHeld = false;
+  var containerAtBottom = false;
+  var containerTimer = null;
+  var containerLimits = null;
+  var containerDrag = newDragState();
+
+  function clearContainerFallback() {
+    if (containerTimer) { clearTimeout(containerTimer); containerTimer = null; }
+  }
+  function finishContainerPress() {
+    clearContainerFallback();
+    if (!containerHeld && containerEl) {
+      containerEl.classList.remove('is-pressing');
+      if (motionOff()) {
+        containerEl.classList.remove('is-releasing');
+      } else if (!containerEl.classList.contains('is-releasing')) {
+        containerEl.classList.add('is-releasing');
+      }
+    }
+  }
+  function endContainerPress() {
+    if (!containerHeld || !containerEl) return;
+    containerHeld = false;
+    releaseDrag(containerDrag);
+    containerLimits = null;
+    if (containerAtBottom || motionOff()) finishContainerPress();
+  }
+
+  document.addEventListener('pointerdown', function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    // Large content containers (TOC, translator notes) follow the scrolling
+    // page on touch screens and must not steal the touch gesture.  Their
+    // press/drag handling is for fine pointers only.
+    if (event.pointerType === 'touch') return;
+    var target = event.target && event.target.closest ? event.target.closest(CONTAINERS) : null;
+    if (!target) return;
+    var functional = event.target.closest ? event.target.closest(FUNCTIONAL) : null;
+    // The TOC is one pressable card: pressing its text links also plays the
+    // card's scale feedback.  Other containers still leave functional children
+    // (buttons, inputs, search entries, etc.) to their own press handling.
+    if (functional && target.contains(functional)
+        && !(target.classList.contains('toc') && functional.matches && functional.matches('a'))) return;
+    clearContainerFallback();
+    if (containerEl) containerEl.classList.remove('is-releasing');
+    target.classList.remove('is-releasing');
+    if (containerEl && containerEl !== target) {
+      containerEl.classList.remove('is-pressing');
+    }
+    containerEl = target;
+    containerHeld = true;
+    containerAtBottom = motionOff();
+    setVisibleCenterOrigin(target);
+    containerLimits = makeDragLimits(target, event);
+    startDrag(containerDrag, target, containerLimits);
+    target.classList.add('is-pressing');
+    if (!containerAtBottom) {
+      containerTimer = window.setTimeout(function () {
+        containerTimer = null;
+        if (containerEl === target && target.classList.contains('is-pressing')) {
+          containerAtBottom = true;
+          if (!containerHeld) finishContainerPress();
+        }
+      }, PRESS_MS + 80);
+    }
+  });
+  document.addEventListener('pointerup', endContainerPress);
+  document.addEventListener('pointercancel', endContainerPress);
+  window.addEventListener('blur', endContainerPress);
+  document.addEventListener('transitionend', function (event) {
+    if (!containerEl || event.target !== containerEl || event.propertyName !== 'scale') return;
+    if (!containerEl.classList.contains('is-pressing')) {
+      containerEl.style.removeProperty('transform-origin');
+      containerEl.style.removeProperty('--press-scale');
+      containerEl.classList.remove('is-releasing');
+      return;
+    }
+    containerAtBottom = true;
+    if (!containerHeld) finishContainerPress();
+  }, true);
+
+  document.addEventListener('pointermove', function (event) {
+    if (held && pressEl) {
+      updatePressOutside(pressEl, event);
+      updateDragOffset(pressDrag, pressLimits, event);
+    }
+    if (containerHeld && containerEl) updateDragOffset(containerDrag, containerLimits, event);
+  });
+  // Touch long-press menus are suppressed on touch devices; text inputs get
+  // their own custom paste/selection toolbar below.
+  var COARSE = window.matchMedia ? window.matchMedia('(hover:none) and (pointer:coarse)') : null;
+  if (COARSE && COARSE.matches && document.querySelector('[data-book-search]')
+      && (document.caretRangeFromPoint || document.caretPositionFromPoint)) {
+    document.documentElement.classList.add('touch-reading-select');
+  }
+  var lastPointerType = '';
+  var lastTouchAt = 0;
+  var touchStartAt = 0;
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var touchMoved = false;
+  var suppressClickUntil = 0;
+  var suppressClickTarget = null;
+  document.addEventListener('pointerdown', function (event) {
+    lastPointerType = event.pointerType || '';
+    if (event.pointerType === 'touch') {
+      lastTouchAt = Date.now();
+      touchStartAt = lastTouchAt;
+      touchStartX = event.clientX;
+      touchStartY = event.clientY;
+      touchMoved = false;
+    }
+  }, true);
+  document.addEventListener('pointermove', function (event) {
+    if (!touchStartAt || event.pointerType !== 'touch') return;
+    if (Math.abs(event.clientX - touchStartX) + Math.abs(event.clientY - touchStartY) > 8) {
+      touchMoved = true;
+    }
+  }, {capture: true, passive: true});
+  document.addEventListener('pointerup', function (event) {
+    if (!touchStartAt || event.pointerType !== 'touch') return;
+    if (!touchMoved && Date.now() - touchStartAt >= 500) {
+      suppressClickUntil = Date.now() + 800;
+      suppressClickTarget = event.target;
+    }
+    touchStartAt = 0;
+  }, true);
+  document.addEventListener('pointercancel', function () {
+    touchStartAt = 0;
+  }, true);
+  document.addEventListener('click', function (event) {
+    if (Date.now() >= suppressClickUntil || !suppressClickTarget) return;
+    if (suppressClickTarget !== event.target
+        && !(suppressClickTarget.contains && suppressClickTarget.contains(event.target))) return;
+    suppressClickUntil = 0;
+    suppressClickTarget = null;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  document.addEventListener('contextmenu', function (event) {
+    var touchContext = (COARSE && COARSE.matches)
+      || event.pointerType === 'touch'
+      || lastPointerType === 'touch'
+      || Date.now() - lastTouchAt < 1500;
+    if (!touchContext) return;
+    event.preventDefault();
+  }, true);
+
+  // Custom mobile text-selection toolbar. It provides web actions while
+  // the browser still owns the native selection handles.
+  var LANG = (document.documentElement.lang || 'zh').slice(0, 2).toLowerCase();
+  var TEXT_ACTIONS = {
+    zh: {copy: '复制', 'all-block': '全选本段', all: '全选', search: '搜索正文', 'web-search': '网络搜索', label: '文字操作'},
+    en: {copy: 'Copy', 'all-block': 'Select paragraph', all: 'Select all', search: 'Search in book', 'web-search': 'Search the web', label: 'Text actions'},
+    de: {copy: 'Kopieren', 'all-block': 'Absatz auswählen', all: 'Alles auswählen', search: 'Im Buch suchen', 'web-search': 'Im Web suchen', label: 'Textaktionen'}
+  };
+  var INPUT_ACTIONS = {
+    zh: {cut: '剪切', copy: '复制', paste: '粘贴', all: '全选', label: '输入操作'},
+    en: {cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select all', label: 'Input actions'},
+    de: {cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einfügen', all: 'Alles auswählen', label: 'Eingabeaktionen'}
+  };
+  var textActions = TEXT_ACTIONS[LANG] || TEXT_ACTIONS.zh;
+  var inputActions = INPUT_ACTIONS[LANG] || INPUT_ACTIONS.zh;
+  var TEXT_ICONS = {
+    copy: '<svg class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+    'all-block': '<svg class="lucide lucide-pilcrow" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/></svg>',
+    all: '<svg class="lucide lucide-square-check-big" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9.344"/><path d="m9 11 3 3L22 4"/></svg>',
+    search: '<svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    'web-search': '<svg class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+    cut: '<svg class="lucide lucide-scissors" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>',
+    paste: '<svg class="lucide lucide-clipboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>'
+  };
+  function buildTextMenu(labels, actions) {
+    var menu = document.createElement('div');
+    menu.className = 'text-select-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'toolbar');
+    menu.setAttribute('aria-label', labels.label);
+    actions.forEach(function (action) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('data-selection-action', action);
+      button.innerHTML = TEXT_ICONS[action];
+      button.setAttribute('aria-label', labels[action]);
+      button.title = labels[action];
+      if (action === 'search' && !document.getElementById('book-search-input')) button.hidden = true;
+      menu.appendChild(button);
+    });
+    return menu;
+  }
+  var selectionMenu = buildTextMenu(textActions, ['copy', 'all-block', 'all', 'search', 'web-search']);
+  document.body.appendChild(selectionMenu);
+  var inputMenu = buildTextMenu(inputActions, ['cut', 'copy', 'paste', 'all']);
+  document.body.appendChild(inputMenu);
+  var inputMenuButtons = {};
+  Array.prototype.forEach.call(inputMenu.querySelectorAll('button'), function (button) {
+    inputMenuButtons[button.getAttribute('data-selection-action')] = button;
+  });
+  var selectionOverlay = document.createElement('div');
+  selectionOverlay.className = 'text-selection-overlay';
+  selectionOverlay.hidden = true;
+  selectionOverlay.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(selectionOverlay);
+  var inputSelectionOverlay = document.createElement('div');
+  inputSelectionOverlay.className = 'input-selection-overlay';
+  inputSelectionOverlay.hidden = true;
+  inputSelectionOverlay.setAttribute('aria-hidden', 'true');
+  var inputSelectionHost = document.querySelector('.book-search-form');
+  (inputSelectionHost || document.body).appendChild(inputSelectionOverlay);
+  var inputMeasureMirror = null;
+  var lastSelectedText = '';
+  var lastCopiedText = '';
+  var selectionFrame = 0;
+  var menuPressActive = false;
+  var menuPressTimer = 0;
+  var selectionOverlayRects = [];
+  var selectionOverlayActive = false;
+  var overlayFrame = 0;
+  var inputMenuTarget = null;
+  var inputPressTarget = null;
+  var inputPressTimer = 0;
+  var inputPressX = 0;
+  var inputPressY = 0;
+  var customSelectionRange = null;
+  var readingPressTimer = 0;
+  var readingPressX = 0;
+  var readingPressY = 0;
+  var readingAnchorRange = null;
+  var readingDragging = false;
+
+  function hideSelectionMenu() {
+    selectionMenuPlacement = null;
+    concealMenu(selectionMenu);
+  }
+
+  function hideInputMenu() {
+    concealMenu(inputMenu);
+    inputMenuTarget = null;
+  }
+
+  function selectionElement(node) {
+    return node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
+  }
+
+  function rangeIsReading(range) {
+    if (!range || range.collapsed) return false;
+    var startEl = selectionElement(range.startContainer);
+    var endEl = selectionElement(range.endContainer);
+    if (!startEl || !endEl) return false;
+    function allowed(el) {
+      if (!el.closest) return false;
+      if (el.closest('input,textarea,select,[contenteditable="true"],.text-select-menu')) return false;
+      if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return false;
+      return !!el.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    }
+    return allowed(startEl) && allowed(endEl);
+  }
+
+  function selectionIsReading(sel) {
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
+    return rangeIsReading(sel.getRangeAt(0));
+  }
+
+  function menuOpen(menu) {
+    return !!(menu && !menu.hidden && !menu.classList.contains('is-closing'));
+  }
+
+  function revealMenu(menu) {
+    if (menu._hideTimer) { clearTimeout(menu._hideTimer); menu._hideTimer = 0; }
+    var wasHidden = menu.hidden;
+    var wasClosing = menu.classList.contains('is-closing');
+    menu.classList.remove('is-closing');
+    menu._fresh = wasHidden || wasClosing;
+    if (wasHidden) {
+      menu.hidden = false;
+      menu._w = 0;
+      menu._h = 0;
+      menu.classList.add('is-entering');
+    }
+  }
+
+  function concealMenu(menu) {
+    if (!menu || menu.hidden) return;
+    if (menu.classList.contains('is-closing')) return;
+    if (menu._hideTimer) { clearTimeout(menu._hideTimer); menu._hideTimer = 0; }
+    menu.classList.remove('is-entering');
+    menu.classList.add('is-closing');
+    menu._hideTimer = window.setTimeout(function () {
+      menu._hideTimer = 0;
+      if (menu.classList.contains('is-closing')) {
+        menu.hidden = true;
+        menu._w = 0;
+        menu._h = 0;
+        menu.classList.remove('is-closing');
+        menu.classList.remove('is-entering');
+      }
+    }, 230);
+  }
+
+  function positionTextMenu(menu, rect, snap) {
+    revealMenu(menu);
+    var vv = window.visualViewport;
+    var vw = vv ? vv.width : window.innerWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    var vx = vv ? vv.offsetLeft : 0;
+    var vy = vv ? vv.offsetTop : 0;
+    var mw = menu._w;
+    var mh = menu._h;
+    if (!mw || !mh) {
+      var visibleButtons = menu.querySelectorAll('button:not([hidden])').length;
+      var menuStyle = window.getComputedStyle(menu);
+      var gapText = menuStyle.columnGap || menuStyle.gap || '0px';
+      var menuGap = parseFloat(gapText);
+      if (visibleButtons && isFinite(menuGap)) {
+        mw = visibleButtons * 44 + (visibleButtons - 1) * menuGap;
+        mh = 44;
+      } else {
+        mw = menu.offsetWidth;
+        mh = menu.offsetHeight;
+      }
+      menu._w = mw;
+      menu._h = mh;
+    }
+    var left = rect.left + rect.width / 2 - mw / 2;
+    var minLeft = vx + 8;
+    var maxLeft = Math.max(minLeft, vx + vw - mw - 8);
+    left = Math.min(maxLeft, Math.max(minLeft, left));
+    var top;
+    if (rect.forceTop != null) {
+      top = rect.forceTop;
+    } else if (rect.forceBelow) {
+      top = rect.bottom + 10;
+    } else {
+      top = rect.top - mh - 10;
+      if (top < vy + 8) top = rect.bottom + 10;
+    }
+    var minTop = vy + 8;
+    if (rect.minTop != null) minTop = Math.max(minTop, rect.minTop);
+    var maxTop = Math.max(minTop, vy + vh - mh - 8);
+    top = Math.min(maxTop, Math.max(minTop, top));
+    var leftValue = Math.round(left) + 'px';
+    var topValue = Math.round(top) + 'px';
+    var snapPosition = !!snap || !!menu._fresh;
+    menu._fresh = false;
+    if (snapPosition) menu.classList.add('is-repositioning');
+    if (menu.style.left !== leftValue) menu.style.left = leftValue;
+    if (menu.style.top !== topValue) menu.style.top = topValue;
+    if (snapPosition) {
+      void menu.offsetWidth;
+      window.requestAnimationFrame(function () {
+        if (!menu._fresh) menu.classList.remove('is-repositioning');
+      });
+    }
+  }
+
+  var selectionMenuPositionFrame = 0;
+  var customOverlayFrame = 0;
+  var selectionMenuPlacement = null;
+  var selectionMenuBarBottom = 0;
+  var selectionOverlayPieces = new Map();
+  var selectionVisibleBounds = {count: 0, left: 0, right: 0};
+  var selectionStartCache = {node: null, offset: -1, left: 0, top: 0, width: 0, height: 0};
+  var selectionEndCache = {node: null, offset: -1, left: 0, top: 0, width: 0, height: 0};
+
+  function selectionStartRect(range) {
+    if (!range) return null;
+    var node = range.startContainer;
+    var offset = range.startOffset;
+    var cache = selectionStartCache;
+    if (cache.node === node && cache.offset === offset) {
+      var csx = window.scrollX || window.pageXOffset || 0;
+      var csy = window.scrollY || window.pageYOffset || 0;
+      var ctop = cache.top - csy;
+      return {left: cache.left - csx, top: ctop, width: cache.width,
+              height: cache.height, bottom: ctop + cache.height};
+    }
+    var temp = document.createRange();
+    var r = null;
+    if (node && node.nodeType === 3) {
+      var len = node.nodeValue ? node.nodeValue.length : 0;
+      if (offset < len) {
+        temp.setStart(node, offset);
+        temp.setEnd(node, Math.min(len, offset + 1));
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) {
+        var parent = node.parentElement;
+        r = parent ? parent.getBoundingClientRect() : null;
+      }
+    } else if (node && node.nodeType === 1) {
+      var child = node.childNodes[Math.min(offset, node.childNodes.length - 1)];
+      if (child && child.nodeType === 3 && child.nodeValue && child.nodeValue.length) {
+        temp.setStart(child, 0);
+        temp.setEnd(child, 1);
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) {
+        var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+        var tn;
+        while ((tn = walker.nextNode())) {
+          if (!tn.nodeValue || !tn.nodeValue.trim()) continue;
+          temp.setStart(tn, 0);
+          temp.setEnd(tn, Math.min(1, tn.nodeValue.length));
+          r = temp.getBoundingClientRect();
+          if (r && (r.width || r.height)) break;
+        }
+      }
+      if (!r || (!r.width && !r.height)) r = node.getBoundingClientRect();
+    }
+    if (!r) return null;
+    var sx0 = window.scrollX || window.pageXOffset || 0;
+    var sy0 = window.scrollY || window.pageYOffset || 0;
+    cache.node = node;
+    cache.offset = offset;
+    cache.left = r.left + sx0;
+    cache.top = r.top + sy0;
+    cache.width = r.width;
+    cache.height = r.height;
+    return {left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.top + r.height};
+  }
+
+  function scheduleCustomSelectionOverlayRefresh() {
+    if (customOverlayFrame) return;
+    customOverlayFrame = window.requestAnimationFrame(function () {
+      customOverlayFrame = 0;
+      if (customSelectionRange && !customSelectionRange.collapsed) {
+        updateSelectionOverlay(customSelectionRange);
+      }
+    });
+  }
+
+  function selectionEndRect(range) {
+    if (!range) return null;
+    var node = range.endContainer;
+    var offset = range.endOffset;
+    var cache = selectionEndCache;
+    if (cache.node === node && cache.offset === offset) {
+      var csx = window.scrollX || window.pageXOffset || 0;
+      var csy = window.scrollY || window.pageYOffset || 0;
+      var ctop = cache.top - csy;
+      return {left: cache.left - csx, top: ctop, width: cache.width,
+              height: cache.height, bottom: ctop + cache.height};
+    }
+    var temp = document.createRange();
+    var r = null;
+    if (node && node.nodeType === 3) {
+      if (offset > 0) {
+        temp.setStart(node, offset - 1);
+        temp.setEnd(node, offset);
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) {
+        var prev = node.previousSibling;
+        while (prev && !(prev.nodeType === 3 && prev.nodeValue && prev.nodeValue.length)) prev = prev.previousSibling;
+        if (prev) {
+          temp.setStart(prev, Math.max(0, prev.nodeValue.length - 1));
+          temp.setEnd(prev, prev.nodeValue.length);
+          r = temp.getBoundingClientRect();
+        }
+      }
+      if (!r || (!r.width && !r.height)) {
+        var parent = node.parentElement;
+        r = parent ? parent.getBoundingClientRect() : null;
+      }
+    } else if (node && node.nodeType === 1) {
+      var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+      var last = null, tn;
+      while ((tn = walker.nextNode())) {
+        if (tn.nodeValue && tn.nodeValue.trim()) last = tn;
+      }
+      if (last) {
+        temp.setStart(last, Math.max(0, last.nodeValue.length - 1));
+        temp.setEnd(last, last.nodeValue.length);
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) r = node.getBoundingClientRect();
+    }
+    if (!r) return null;
+    var sx0 = window.scrollX || window.pageXOffset || 0;
+    var sy0 = window.scrollY || window.pageYOffset || 0;
+    cache.node = node;
+    cache.offset = offset;
+    cache.left = r.left + sx0;
+    cache.top = r.top + sy0;
+    cache.width = r.width;
+    cache.height = r.height;
+    return {left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.top + r.height};
+  }
+
+  function selectionMenuCenterX(range, startRect, endRect, fallbackCenter) {
+    if (endRect) {
+      var multiLine = Math.abs(endRect.top - startRect.top) >= Math.max(6, startRect.height * 0.5);
+      if (multiLine) {
+        var sc = range.startContainer, ec = range.endContainer;
+        var sEl = readingBlockFrom(sc && sc.nodeType === 1 ? sc : (sc ? sc.parentElement : null));
+        var eEl = readingBlockFrom(ec && ec.nodeType === 1 ? ec : (ec ? ec.parentElement : null));
+        var left = Infinity, right = -Infinity;
+        if (sEl) {
+          var sr = sEl.getBoundingClientRect();
+          if (sr.width) { left = Math.min(left, sr.left); right = Math.max(right, sr.right); }
+        }
+        if (eEl) {
+          var er = eEl.getBoundingClientRect();
+          if (er.width) { left = Math.min(left, er.left); right = Math.max(right, er.right); }
+        }
+        if (right > left) return (left + right) / 2;
+      } else {
+        return (startRect.left + endRect.left + endRect.width) / 2;
+        }
+    }
+    if (selectionOverlayActive && selectionVisibleBounds.count > 0) {
+      var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+      return (selectionVisibleBounds.left + selectionVisibleBounds.right) / 2 - sx;
+    }
+    if (customSelectionRange !== range) {
+      try {
+        var b = range.getBoundingClientRect();
+        if (b && (b.width || b.height)) return b.left + b.width / 2;
+      } catch (e) {}
+    }
+    return fallbackCenter;
+  }
+
+  function selectionMenuAnchor(range) {
+    var rect = selectionStartRect(range);
+    if (!rect) return null;
+    var vv = window.visualViewport;
+    var vx = vv ? vv.offsetLeft : 0;
+    var vy = vv ? vv.offsetTop : 0;
+    var vw = vv ? vv.width : window.innerWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    var mh = selectionMenu._h || selectionMenu.offsetHeight || 44;
+    var searchForm = document.querySelector('.book-search-form');
+    if (searchForm && (!selectionMenuBarBottom || !menuOpen(selectionMenu))) {
+      selectionMenuBarBottom = searchForm.getBoundingClientRect().bottom;
+    }
+    var minTop = searchForm ? selectionMenuBarBottom + 10 : vy + 8;
+    var maxTop = Math.max(minTop, vy + vh - mh - 8);
+    var endRect = selectionEndRect(range);
+    var centerX = selectionMenuCenterX(range, rect, endRect, vx + vw / 2);
+    var aboveTop = rect.top - mh - 10;
+    var belowTop = rect.bottom + 10;
+    var fresh = !menuOpen(selectionMenu) || selectionMenuPlacement === null;
+    if (fresh) {
+      if (aboveTop >= minTop && aboveTop <= maxTop) {
+        selectionMenuPlacement = 'above';
+      } else if (aboveTop < minTop && belowTop >= minTop && belowTop <= maxTop) {
+        selectionMenuPlacement = 'below';
+      } else {
+        selectionMenuPlacement = 'dock';
+      }
+    } else if (selectionMenuPlacement === 'below') {
+      if (aboveTop >= minTop + 6 && aboveTop <= maxTop) selectionMenuPlacement = 'above';
+    } else if (aboveTop >= minTop && aboveTop <= maxTop) {
+      selectionMenuPlacement = 'above';
+    } else {
+      selectionMenuPlacement = 'dock';
+    }
+    if (selectionMenuPlacement === 'below') {
+      if (belowTop >= minTop && belowTop <= maxTop) {
+        return {left: centerX, width: 0, forceTop: belowTop, minTop: minTop};
+      }
+      selectionMenuPlacement = (aboveTop >= minTop && aboveTop <= maxTop) ? 'above' : 'dock';
+    }
+    if (selectionMenuPlacement === 'above') {
+      return {left: centerX, width: 0, forceTop: aboveTop, minTop: minTop};
+    }
+    return {left: centerX, width: 0, forceTop: minTop, minTop: minTop};
+  }
+
+  function refreshSelectionMenuPosition() {
+    if (!menuOpen(selectionMenu)) return;
+    selectionMenuBarBottom = 0;
+    var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
+    if (!range) {
+      var sel = window.getSelection();
+      if (selectionIsReading(sel)) range = sel.getRangeAt(0);
+    }
+    if (!range) return;
+    showSelectionMenu(range, lastSelectedText || range.toString());
+  }
+
+  function scheduleSelectionMenuPositionRefresh() {
+    if (selectionMenuPositionFrame) return;
+    selectionMenuPositionFrame = window.requestAnimationFrame(function () {
+      selectionMenuPositionFrame = window.requestAnimationFrame(function () {
+        selectionMenuPositionFrame = 0;
+        refreshSelectionMenuPosition();
+      });
+    });
+  }
+
+  function showSelectionMenu(range, text) {
+    if (text === undefined) {
+      var sel = window.getSelection();
+      text = sel ? sel.toString() : '';
+    }
+    if (!text.trim()) { hideSelectionMenu(); return; }
+    lastSelectedText = text;
+    var anchor = selectionMenuAnchor(range);
+    if (anchor) positionTextMenu(selectionMenu, anchor);
+  }
+
+  function clearSelectionOverlay() {
+    selectionOverlayRects = [];
+    selectionOverlayActive = false;
+    selectionOverlay.hidden = true;
+    selectionOverlay.textContent = '';
+    document.documentElement.classList.remove('has-custom-selection');
+  }
+
+  function layoutSelectionOverlay() {
+    if (!selectionOverlayActive) return;
+    var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+    var sy = Math.round(window.scrollY || window.pageYOffset || 0);
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var minX = sx - 120;
+    var maxX = sx + vw + 120;
+    var minY = sy - 120;
+    var maxY = sy + vh + 120;
+    var nextPieces = new Map();
+    var visCount = 0, visLeft = Infinity, visRight = -Infinity;
+    for (var i = 0; i < selectionOverlayRects.length; i++) {
+      var rect = selectionOverlayRects[i];
+      if (rect.left > maxX || rect.left + rect.width < minX
+          || rect.top > maxY || rect.top + rect.height < minY) continue;
+      var rectRight = rect.left + rect.width;
+      if (rect.left < visLeft) visLeft = rect.left;
+      if (rectRight > visRight) visRight = rectRight;
+      visCount++;
+      var key = rect.left + ',' + rect.top + ',' + rect.width + ',' + rect.height;
+      var piece = selectionOverlayPieces.get(key);
+      if (!piece) {
+        piece = document.createElement('div');
+        piece.className = 'text-selection-highlight';
+        piece.style.cssText = 'left:' + rect.left + 'px;top:' + rect.top + 'px;width:'
+          + rect.width + 'px;height:' + rect.height + 'px';
+      }
+      if (piece.parentNode !== selectionOverlay) selectionOverlay.appendChild(piece);
+      nextPieces.set(key, piece);
+    }
+    selectionOverlayPieces.forEach(function (piece, key) {
+      if (nextPieces.has(key)) return;
+      if (piece.parentNode === selectionOverlay) selectionOverlay.removeChild(piece);
+    });
+    selectionOverlayPieces = nextPieces;
+    selectionVisibleBounds.count = visCount;
+    selectionVisibleBounds.left = visCount ? visLeft : 0;
+    selectionVisibleBounds.right = visCount ? visRight : 0;
+  }
+
+  function scheduleOverlayLayout() {
+    if (!selectionOverlayActive || overlayFrame) return;
+    overlayFrame = window.requestAnimationFrame(function () {
+      overlayFrame = 0;
+      layoutSelectionOverlay();
+    });
+  }
+
+  var selectionBlockCache = null;
+  var selectionBlockMaxHeight = 0;
+  var selectionBlockCacheRoot = null;
+
+  function buildSelectionBlockCache() {
+    var main = document.querySelector('main.book') || document.body;
+    var all = main.querySelectorAll('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+    var sy = Math.round(window.scrollY || window.pageYOffset || 0);
+    var list = [];
+    var maxH = 0;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style')) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      var top = r.top + sy;
+      var bottom = r.bottom + sy;
+      if (bottom - top > maxH) maxH = bottom - top;
+      list.push({el: el, top: top, bottom: bottom});
+    }
+    list.sort(function (a, b) { return a.top - b.top; });
+    selectionBlockCache = list;
+    selectionBlockMaxHeight = maxH;
+    selectionBlockCacheRoot = main;
+  }
+
+  function selectionTextRects(range) {
+    var main = document.querySelector('main.book') || document.body;
+    if (!selectionBlockCache || selectionBlockCacheRoot !== main) buildSelectionBlockCache();
+    var cache = selectionBlockCache;
+    if (!cache.length) return [];
+    var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+    var sy = Math.round(window.scrollY || window.pageYOffset || 0);
+    var vv = window.visualViewport;
+    var vy = vv ? Math.round(vv.offsetTop) : 0;
+    var vh = vv ? Math.round(vv.height) : window.innerHeight;
+    var viewTop = sy + vy - 160;
+    var viewBottom = sy + vy + vh + 160;
+    var lo = 0, hi = cache.length;
+    var lowerBound = viewTop - selectionBlockMaxHeight;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (cache[mid].top < lowerBound) lo = mid + 1;
+      else hi = mid;
+    }
+    var seen = typeof Set === 'function' ? new Set() : null;
+    var rects = [];
+    for (var bi = lo; bi < cache.length; bi++) {
+      var block = cache[bi];
+      if (block.top > viewBottom) break;
+      if (block.bottom < viewTop) continue;
+      var el = block.el;
+      if (!range.intersectsNode(el)) continue;
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !node.nodeValue.trim()) continue;
+        if (seen) {
+          if (seen.has(node)) continue;
+          seen.add(node);
+        }
+        try {
+          if (!range.intersectsNode(node)) continue;
+        } catch (e) { continue; }
+        var start = node === range.startContainer ? range.startOffset : 0;
+        var end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
+        if (start >= end) continue;
+        var selected = node.nodeValue.slice(start, end);
+        if (!selected.trim()) continue;
+        start += selected.length - selected.trimStart().length;
+        end -= selected.length - selected.trimEnd().length;
+        if (start >= end) continue;
+        var part = document.createRange();
+        try {
+          part.setStart(node, start);
+          part.setEnd(node, end);
+        } catch (e) { continue; }
+        var pieces = part.getClientRects();
+        for (var i = 0; i < pieces.length; i++) {
+          var r = pieces[i];
+          if (r.width <= 0 || r.height <= 0) continue;
+          rects.push({left: Math.round(r.left + sx), top: Math.round(r.top + sy),
+                      width: Math.round(r.width), height: Math.round(r.height)});
+        }
+      }
+    }
+    rects.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
+    var merged = [];
+    for (var j = 0; j < rects.length; j++) {
+      var rect = rects[j];
+      var prev = merged[merged.length - 1];
+      if (prev && Math.abs(prev.top - rect.top) < 1 && Math.abs(prev.height - rect.height) < 1
+          && rect.left <= prev.left + prev.width + 2) {
+        var right = Math.max(prev.left + prev.width, rect.left + rect.width);
+        prev.width = right - prev.left;
+      } else {
+        merged.push({left: rect.left, top: rect.top, width: rect.width, height: rect.height});
+      }
+    }
+    return merged;
+  }
+
+  function updateSelectionOverlay(range) {
+    var list = selectionTextRects(range);
+    if (!list.length) { clearSelectionOverlay(); return; }
+    selectionOverlayRects = list;
+    selectionOverlayActive = true;
+    selectionOverlay.hidden = false;
+    if (!customSelectionRange) document.documentElement.classList.add('has-custom-selection');
+    layoutSelectionOverlay();
+  }
+
+  function clearCustomSelection() {
+    customSelectionRange = null;
+    lastSelectedText = '';
+    clearSelectionOverlay();
+    hideSelectionMenu();
+  }
+
+  function applyCustomSelection(range) {
+    if (!range || range.collapsed) return;
+    customSelectionRange = range;
+    updateSelectionOverlay(range);
+    if (COARSE && COARSE.matches) {
+      var menuText = menuOpen(selectionMenu) ? lastSelectedText : '';
+      if (!menuText || !menuText.trim()) menuText = range.toString();
+      lastSelectedText = menuText;
+      showSelectionMenu(range, menuText);
+    }
+  }
+
+  function caretRangeAtPoint(x, y) {
+    if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
+    if (document.caretPositionFromPoint) {
+      var pos = document.caretPositionFromPoint(x, y);
+      if (!pos) return null;
+      var range = document.createRange();
+      range.setStart(pos.offsetNode, pos.offset);
+      range.collapse(true);
+      return range;
+    }
+    return null;
+  }
+
+  function readingBlockFrom(target) {
+    if (!target || !target.closest) return null;
+    if (target.closest('a,button,input,textarea,select,label,summary,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link,.text-select-menu')) return null;
+    var block = target.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar')) return null;
+    return block;
+  }
+
+  function wordRangeAtPoint(x, y) {
+    var caret = caretRangeAtPoint(x, y);
+    if (!caret) return null;
+    var node = caret.startContainer;
+    var offset = caret.startOffset;
+    if (node.nodeType !== 3) {
+      var child = node.childNodes[Math.min(offset, node.childNodes.length - 1)];
+      if (!child || child.nodeType !== 3) return null;
+      node = child;
+      offset = 0;
+    }
+    var text = node.textContent || '';
+    if (!text) return null;
+    var start = offset;
+    var end = offset;
+    if (window.Intl && Intl.Segmenter) {
+      try {
+        if (!wordSegmenter) wordSegmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
+        var segmenter = wordSegmenter;
+        var segFrom = Math.max(0, offset - 64);
+        var segTo = Math.min(text.length, offset + 64);
+        var segments = segmenter.segment(text.slice(segFrom, segTo))[Symbol.iterator]();
+        var item;
+        while (!(item = segments.next()).done) {
+          var part = item.value;
+          var partStart = part.index + segFrom;
+          if (offset >= partStart && offset < partStart + part.segment.length) {
+            if (part.isWordLike) {
+              start = partStart;
+              end = partStart + part.segment.length;
+            }
+            break;
+          }
+        }
+      } catch (e) {}
+    }
+    if (start === end) {
+      var wordChar = /[\p{L}\p{N}_'-]/u;
+      while (start > 0 && wordChar.test(text.charAt(start - 1))) start--;
+      while (end < text.length && wordChar.test(text.charAt(end))) end++;
+      if (start === end && text.length) {
+        if (offset > 0) start = offset - 1;
+        end = Math.min(text.length, start + 1);
+      }
+    }
+    if (start === end) return null;
+    var word = document.createRange();
+    word.setStart(node, start);
+    word.setEnd(node, end);
+    return word;
+  }
+
+  var TEXT_INPUT_TYPES = /^(text|search|email|url|tel|password|number)$/i;
+
+  function textInputFrom(target) {
+    if (!target || !target.closest) return null;
+    var el = target.closest('input,textarea');
+    if (!el) return null;
+    if (el.tagName === 'INPUT' && !TEXT_INPUT_TYPES.test(el.type || 'text')) return null;
+    return el;
+  }
+
+  function activeTextInput() {
+    var el = document.activeElement;
+    if (!el) return null;
+    if (el.tagName === 'TEXTAREA') return el;
+    if (el.tagName === 'INPUT' && TEXT_INPUT_TYPES.test(el.type || 'text')) return el;
+    return null;
+  }
+
+  function inputHasSelection(target) {
+    return !!(target && typeof target.selectionStart === 'number'
+      && typeof target.selectionEnd === 'number'
+      && target.selectionEnd > target.selectionStart);
+  }
+
+  function updateInputMenuButtons() {
+    var target = inputMenuTarget;
+    if (!target) return;
+    var hasText = !!(target.value && target.value.length);
+    var hasSelection = inputHasSelection(target);
+    inputMenuButtons.cut.hidden = !hasSelection;
+    inputMenuButtons.copy.hidden = !hasSelection;
+    inputMenuButtons.paste.hidden = false;
+    inputMenuButtons.all.hidden = !hasText;
+  }
+
+  function showInputMenu(target) {
+    if (!COARSE || !COARSE.matches) return;
+    inputMenuTarget = target;
+    inputMenu._w = 0;
+    inputMenu._h = 0;
+    if (document.activeElement !== target) {
+      try { target.focus({preventScroll: true}); } catch (e) { target.focus(); }
+    }
+    updateInputMenuButtons();
+    positionTextMenu(inputMenu, target.getBoundingClientRect(), true);
+  }
+
+  function refreshInputMenuPosition() {
+    if (inputMenuTarget && menuOpen(inputMenu)) {
+      positionTextMenu(inputMenu, inputMenuTarget.getBoundingClientRect());
+    }
+  }
+
+  function getInputMeasureMirror() {
+    if (inputMeasureMirror && inputMeasureMirror.isConnected) return inputMeasureMirror;
+    inputMeasureMirror = document.createElement('span');
+    inputMeasureMirror.setAttribute('aria-hidden', 'true');
+    inputMeasureMirror.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;white-space:pre;';
+    document.body.appendChild(inputMeasureMirror);
+    return inputMeasureMirror;
+  }
+
+  function clearInputSelectionOverlay() {
+    inputSelectionOverlay.hidden = true;
+    inputSelectionOverlay.textContent = '';
+    document.documentElement.classList.remove('has-input-selection');
+  }
+
+  function updateInputSelectionOverlay(input) {
+    if (!input || input.tagName !== 'INPUT' || document.activeElement !== input) {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var start = input.selectionStart;
+    var end = input.selectionEnd;
+    if (typeof start !== 'number' || typeof end !== 'number' || end <= start) {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var cs = getComputedStyle(input);
+    // Inside the search form the overlay is a child of the form itself.  Its
+    // layout coordinates stay fixed while the form scales, drags, rebounds or
+    // follows the visual viewport, so the highlight travels with the text.
+    var form = input.closest ? input.closest('.book-search-form') : null;
+    var inForm = !!(form && inputSelectionOverlay.parentNode === form);
+    var originLeft, originTop, boxWidth, boxHeight;
+    if (inForm) {
+      originLeft = input.offsetLeft;
+      originTop = input.offsetTop;
+      boxWidth = input.offsetWidth;
+      boxHeight = input.offsetHeight;
+    } else {
+      var rect = input.getBoundingClientRect();
+      originLeft = rect.left;
+      originTop = rect.top;
+      boxWidth = rect.width;
+      boxHeight = rect.height;
+    }
+    if (boxWidth <= 0 || boxHeight <= 0 || cs.visibility === 'hidden') {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var mirror = getInputMeasureMirror();
+    var fontProps = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'letterSpacing', 'textTransform', 'fontKerning'];
+    for (var i = 0; i < fontProps.length; i++) mirror.style[fontProps[i]] = cs[fontProps[i]];
+    var value = input.value || '';
+    mirror.textContent = value.substring(0, end);
+    var endWidth = mirror.getBoundingClientRect().width;
+    mirror.textContent = value.substring(0, start);
+    var startWidth = mirror.getBoundingClientRect().width;
+    var borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+    var borderRight = parseFloat(cs.borderRightWidth) || 0;
+    var padLeft = parseFloat(cs.paddingLeft) || 0;
+    var contentLeft = originLeft + borderLeft + padLeft - input.scrollLeft;
+    var clipLeft = originLeft + borderLeft;
+    var clipRight = originLeft + boxWidth - borderRight;
+    var left = Math.max(clipLeft, contentLeft + startWidth);
+    var right = Math.min(clipRight, contentLeft + endWidth);
+    if (right <= left) {
+      clearInputSelectionOverlay();
+      return;
+    }
+    var fontSize = parseFloat(cs.fontSize) || 16;
+    var lineHeight = parseFloat(cs.lineHeight);
+    if (!lineHeight || isNaN(lineHeight)) lineHeight = fontSize * 1.2;
+    var highlightTop = Math.max(0, (boxHeight - lineHeight) / 2);
+    inputSelectionOverlay.style.left = originLeft + 'px';
+    inputSelectionOverlay.style.top = originTop + 'px';
+    inputSelectionOverlay.style.width = boxWidth + 'px';
+    inputSelectionOverlay.style.height = boxHeight + 'px';
+    inputSelectionOverlay.style.borderRadius = cs.borderRadius;
+    var piece = document.createElement('div');
+    piece.className = 'text-selection-highlight';
+    piece.style.left = (left - originLeft) + 'px';
+    piece.style.top = highlightTop + 'px';
+    piece.style.width = (right - left) + 'px';
+    piece.style.height = lineHeight + 'px';
+    inputSelectionOverlay.textContent = '';
+    inputSelectionOverlay.appendChild(piece);
+    inputSelectionOverlay.hidden = false;
+    document.documentElement.classList.add('has-input-selection');
+  }
+
+  function scheduleSelectionMenu() {
+    if (selectionFrame) return;
+    selectionFrame = window.requestAnimationFrame(function () {
+      selectionFrame = 0;
+      if (menuPressActive) return;
+      var activeInputNow = activeTextInput();
+      updateInputSelectionOverlay(activeInputNow);
+      if (COARSE && COARSE.matches) {
+        if (inputMenuTarget && menuOpen(inputMenu)) {
+          updateInputMenuButtons();
+          clearSelectionOverlay();
+          hideSelectionMenu();
+          return;
+        }
+        if (activeInputNow && inputHasSelection(activeInputNow)) {
+          clearSelectionOverlay();
+          hideSelectionMenu();
+          showInputMenu(activeInputNow);
+          return;
+        }
+      }
+      var sel = window.getSelection();
+      if (!selectionIsReading(sel)) {
+        if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+          hideInputMenu();
+          return;
+        }
+        clearSelectionOverlay();
+        hideSelectionMenu();
+        hideInputMenu();
+        return;
+      }
+      var range = sel.getRangeAt(0);
+      updateSelectionOverlay(range);
+      if (!COARSE || !COARSE.matches) { hideSelectionMenu(); return; }
+      hideInputMenu();
+      lastSelectedText = sel.toString();
+      if (!menuOpen(selectionMenu)) showSelectionMenu(range, lastSelectedText);
+    });
+  }
+
+  function copySelectedText(text) {
+    lastCopiedText = text;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () { legacyCopy(text); });
+      return;
+    }
+    legacyCopy(text);
+  }
+
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    area.style.pointerEvents = 'none';
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+  }
+
+  function readingBlocks() {
+    var main = document.querySelector('main.book') || document.body;
+    var blocks = Array.prototype.slice.call(
+      main.querySelectorAll('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt')
+    ).filter(function (el) {
+      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style')) return false;
+      if (!el.getClientRects().length) return false;
+      return !!(el.textContent && el.textContent.trim());
+    });
+    var boundaries = main.querySelectorAll('.toc,.book-downloads');
+    var lastBoundary = boundaries[boundaries.length - 1];
+    if (lastBoundary) {
+      var after = blocks.filter(function (el) {
+        return !!(lastBoundary.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      if (after.length) blocks = after;
+    }
+    return blocks;
+  }
+
+  function selectAllReading() {
+    var blocks = readingBlocks();
+    if (!blocks.length) return;
+    var first = blocks[0];
+    var last = blocks[blocks.length - 1];
+    var range = document.createRange();
+    range.setStart(first, 0);
+    range.setEnd(last, last.childNodes.length);
+    if (COARSE && COARSE.matches) {
+      applyCustomSelection(range);
+      scheduleSelectionMenu();
+      return;
+    }
+    var sel = window.getSelection();
+    if (!sel) return;
+    sel.removeAllRanges();
+    sel.addRange(range);
+    scheduleSelectionMenu();
+  }
+
+  function selectCurrentBlock() {
+    var range = null;
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      range = customSelectionRange;
+    } else {
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount) range = sel.getRangeAt(0);
+    }
+    if (!range) return;
+    var startEl = selectionElement(range.startContainer);
+    if (!startEl) return;
+    var block = startEl.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return;
+    var blockRange = document.createRange();
+    blockRange.selectNodeContents(block);
+    if (COARSE && COARSE.matches) {
+      applyCustomSelection(blockRange);
+      return;
+    }
+    var sel2 = window.getSelection();
+    if (!sel2) return;
+    sel2.removeAllRanges();
+    sel2.addRange(blockRange);
+    scheduleSelectionMenu();
+  }
+
+  function searchSelectedText(text) {
+    var input = document.getElementById('book-search-input');
+    if (!input) return false;
+    var query = text.replace(/\s+/g, ' ').trim();
+    if (!query) return false;
+    var sel = window.getSelection();
+    if (sel) sel.removeAllRanges();
+    clearCustomSelection();
+    input.focus();
+    input.value = query;
+    try { input.setSelectionRange(query.length, query.length); } catch (e) {}
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    return true;
+  }
+
+  function webSearchText(text) {
+    var query = text.replace(/\s+/g, ' ').trim();
+    if (!query) return;
+    window.open('https://www.bing.com/search?q=' + encodeURIComponent(query),
+      '_blank', 'noopener,noreferrer');
+    hideSelectionMenu();
+  }
+
+  function runSelectionAction(action) {
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      lastSelectedText = customSelectionRange.toString();
+    }
+    if (action === 'copy') {
+      if (!lastSelectedText) return;
+      copySelectedText(lastSelectedText);
+      hideSelectionMenu();
+    } else if (action === 'all-block') {
+      selectCurrentBlock();
+    } else if (action === 'all') {
+      selectAllReading();
+    } else if (action === 'search') {
+      searchSelectedText(lastSelectedText);
+    } else if (action === 'web-search') {
+      webSearchText(lastSelectedText);
+    }
+  }
+
+  function runInputAction(action) {
+    var target = inputMenuTarget;
+    if (!target) return;
+    var value = target.value || '';
+    var start = typeof target.selectionStart === 'number' ? target.selectionStart : 0;
+    var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
+    if (action === 'copy') {
+      if (end > start) copySelectedText(value.substring(start, end));
+      hideInputMenu();
+      target.focus();
+    } else if (action === 'cut') {
+      if (end > start) {
+        copySelectedText(value.substring(start, end));
+        target.value = value.slice(0, start) + value.slice(end);
+        try { target.setSelectionRange(start, start); } catch (e) {}
+        target.dispatchEvent(new Event('input', {bubbles: true}));
+      }
+      hideInputMenu();
+      target.focus();
+    } else if (action === 'paste') {
+      target.focus();
+      pasteIntoInput(target);
+      hideInputMenu();
+    } else if (action === 'all') {
+      target.focus();
+      target.select();
+      try { target.setSelectionRange(0, target.value.length); } catch (e) {}
+      updateInputMenuButtons();
+      showInputMenu(target);
+    }
+  }
+
+  function pasteIntoInput(target) {
+    function insert(text) {
+      if (!target || !target.isConnected) return;
+      var value = target.value || '';
+      var start = typeof target.selectionStart === 'number' ? target.selectionStart : value.length;
+      var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
+      if (typeof target.setRangeText === 'function') {
+        target.setRangeText(text, start, end, 'end');
+      } else {
+        target.value = value.slice(0, start) + text + value.slice(end);
+      }
+      try { target.setSelectionRange(start + text.length, start + text.length); } catch (e) {}
+      target.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(insert).catch(function () {
+        if (lastCopiedText) insert(lastCopiedText);
+        else { try { target.focus(); document.execCommand('paste'); } catch (e) {} }
+      });
+    } else if (lastCopiedText) {
+      insert(lastCopiedText);
+    } else {
+      try { target.focus(); document.execCommand('paste'); } catch (e) {}
+    }
+  }
+
+  function wireTextMenu(menu) {
+    menu.addEventListener('pointerdown', function (event) {
+      var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
+      if (!button) return;
+      menuPressActive = true;
+      if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
+    });
+    menu.addEventListener('click', function (event) {
+      var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
+      if (!button) return;
+      event.preventDefault();
+      if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
+      menuPressActive = false;
+      var action = button.getAttribute('data-selection-action');
+      if (menu === inputMenu) {
+        runInputAction(action);
+      } else {
+        runSelectionAction(action);
+        if (action === 'all' || action === 'all-block') scheduleSelectionMenu();
+      }
+    });
+  }
+  wireTextMenu(selectionMenu);
+  wireTextMenu(inputMenu);
+
+  function releaseMenuPress() {
+    if (!menuPressActive) return;
+    if (menuPressTimer) clearTimeout(menuPressTimer);
+    menuPressTimer = window.setTimeout(function () {
+      menuPressTimer = 0;
+      menuPressActive = false;
+      scheduleSelectionMenu();
+    }, 100);
+  }
+  document.addEventListener('pointerup', releaseMenuPress);
+  document.addEventListener('pointercancel', releaseMenuPress);
+
+  document.addEventListener('pointerdown', function (event) {
+    if (!menuOpen(inputMenu)) return;
+    if (inputMenu.contains(event.target)) return;
+    hideInputMenu();
+  }, true);
+
+  function clearInputPress() {
+    if (inputPressTimer) { clearTimeout(inputPressTimer); inputPressTimer = 0; }
+    inputPressTarget = null;
+  }
+  document.addEventListener('pointerdown', function (event) {
+    if (event.pointerType !== 'touch' || !COARSE || !COARSE.matches) return;
+    var target = textInputFrom(event.target);
+    if (!target) return;
+    clearInputPress();
+    inputPressTarget = target;
+    inputPressX = event.clientX;
+    inputPressY = event.clientY;
+    inputPressTimer = window.setTimeout(function () {
+      inputPressTimer = 0;
+      var held = inputPressTarget;
+      inputPressTarget = null;
+      if (held) showInputMenu(held);
+    }, 500);
+  });
+  document.addEventListener('pointermove', function (event) {
+    if (!inputPressTimer || !inputPressTarget) return;
+    if (Math.abs(event.clientX - inputPressX) + Math.abs(event.clientY - inputPressY) > 8) {
+      clearInputPress();
+    }
+  });
+  document.addEventListener('pointerup', clearInputPress);
+  document.addEventListener('pointercancel', clearInputPress);
+
+  // Mobile reading selection: long-press selects a word; keep the finger down
+  // to extend the range smoothly, with early edge auto-scroll.
+  var readingTouchId = null;
+  var readingGestureActive = false;
+  var readingLastX = 0, readingLastY = 0;
+  var readingAutoTime = 0, readingAutoFrame = 0, readingSelectionFrame = 0;
+  var readingLastUpdateAt = 0;
+  var readingTapId = null, readingTapX = 0, readingTapY = 0, readingTapAt = 0;
+  var wordSegmenter = null;
+
+  function readingCancelPressTimer() {
+    if (readingPressTimer) { clearTimeout(readingPressTimer); readingPressTimer = 0; }
+  }
+  function readingMatchTouch(list, id) {
+    if (id == null) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  }
+  function readingStopFrames() {
+    if (readingAutoFrame) { cancelAnimationFrame(readingAutoFrame); readingAutoFrame = 0; }
+    if (readingSelectionFrame) { cancelAnimationFrame(readingSelectionFrame); readingSelectionFrame = 0; }
+  }
+  function readingEndTouch(event) {
+    var wasActive = readingGestureActive;
+    if (wasActive && event && event.cancelable) {
+      try { event.preventDefault(); } catch (e) {}
+    }
+    if (wasActive) {
+      suppressClickUntil = Date.now() + 400;
+      suppressClickTarget = event ? event.target : null;
+    }
+    readingCancelPressTimer();
+    readingTouchId = null;
+    readingGestureActive = false;
+    readingDragging = false;
+    readingStopFrames();
+    document.documentElement.classList.remove('is-reading-selecting');
+  }
+  function readingCaretAtPoint(x, y) {
+    var vv = window.visualViewport;
+    var vx = vv ? vv.offsetLeft : 0;
+    var vy = vv ? vv.offsetTop : 0;
+    var vw = vv ? vv.width : document.documentElement.clientWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    var minX = vx + 6, maxX = vx + vw - 6;
+    var minY = vy + 6, maxY = vy + vh - 6;
+    var cx = Math.min(maxX, Math.max(minX, x));
+    var cy = Math.min(maxY, Math.max(minY, y));
+    var outsideY = y < minY || y > maxY;
+    var nearEdgeY = y <= vy + 72 || y >= vy + vh - 72;
+    var caret = caretRangeAtPoint(cx, cy);
+    var el = caret && caret.startContainer
+      ? (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement)
+      : null;
+    if (caret && el && readingBlockFrom(el)) return caret;
+    if (!outsideY && !nearEdgeY) return null;
+    // A finger beyond the top or bottom edge has no hit-testable point in the
+    // viewport. Probe inward from the clamped edge until a readable line is hit.
+    var dir = y < vy + vh / 2 ? 1 : -1;
+    var span = Math.min(vh * 0.4, 260);
+    for (var d = 18; d <= span; d += 18) {
+      var py = cy + dir * d;
+      if (py < vy + 2 || py > vy + vh - 2) break;
+      caret = caretRangeAtPoint(cx, py);
+      el = caret && caret.startContainer
+        ? (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement)
+        : null;
+      if (caret && el && readingBlockFrom(el)) return caret;
+    }
+    return null;
+  }
+  function updateReadingSelectionAt(x, y) {
+    if (!readingGestureActive || !readingAnchorRange) return;
+    var caret = readingCaretAtPoint(x, y);
+    if (!caret || !caret.startContainer) return;
+    var caretEl = caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement;
+    if (!caretEl || !readingBlockFrom(caretEl)) return;
+    var cmp = readingAnchorRange.comparePoint(caret.startContainer, caret.startOffset);
+    if (cmp === 0) return;
+    var range = document.createRange();
+    if (cmp < 0) {
+      range.setStart(caret.startContainer, caret.startOffset);
+      range.setEnd(readingAnchorRange.endContainer, readingAnchorRange.endOffset);
+    } else {
+      range.setStart(readingAnchorRange.startContainer, readingAnchorRange.startOffset);
+      range.setEnd(caret.startContainer, caret.startOffset);
+    }
+    if (range.collapsed) return;
+    applyCustomSelection(range);
+  }
+  function readingAutoScrollTick(now) {
+    if (!readingGestureActive) { readingAutoFrame = 0; return; }
+    var dt = readingAutoTime ? Math.min(32, now - readingAutoTime) : 16;
+    readingAutoTime = now;
+    var vv = window.visualViewport;
+    var vy = vv ? vv.offsetTop : 0;
+    var vh = vv ? vv.height : window.innerHeight;
+    var zone = Math.min(240, Math.max(140, vh * 0.24));
+    var bottomStart = vy + vh - zone;
+    var topEnd = vy + zone;
+    var speed = 0;
+    if (readingLastY > bottomStart) {
+      var r = Math.min(1, (readingLastY - bottomStart) / zone);
+      speed = 60 + 1040 * r * r;
+    } else if (readingLastY < topEnd) {
+      var r2 = Math.min(1, (topEnd - readingLastY) / zone);
+      speed = -(60 + 1040 * r2 * r2);
+    }
+    if (speed) {
+      var before = window.scrollY || document.documentElement.scrollTop || 0;
+      window.scrollBy({top: speed * dt / 1000, left: 0, behavior: 'instant'});
+      var after = window.scrollY || document.documentElement.scrollTop || 0;
+      var nowMs = performance.now();
+      if (after !== before && nowMs - readingLastUpdateAt >= 42) {
+        readingLastUpdateAt = nowMs;
+        updateReadingSelectionAt(readingLastX, readingLastY);
+      }
+    }
+    readingAutoFrame = requestAnimationFrame(readingAutoScrollTick);
+  }
+  function queueReadingSelectionUpdate() {
+    if (readingSelectionFrame) return;
+    readingSelectionFrame = requestAnimationFrame(function tick(now) {
+      readingSelectionFrame = 0;
+      if (!readingGestureActive) return;
+      var t = typeof now === 'number' ? now : performance.now();
+      if (t - readingLastUpdateAt < 30) {
+        readingSelectionFrame = requestAnimationFrame(tick);
+        return;
+      }
+      readingLastUpdateAt = t;
+      updateReadingSelectionAt(readingLastX, readingLastY);
+    });
+  }
+  function beginReadingSelection(x, y) {
+    var word = wordRangeAtPoint(x, y);
+    if (!word || word.collapsed) { readingEndTouch(null); return; }
+    selectionMenuPlacement = null;
+    readingAnchorRange = word.cloneRange();
+    readingGestureActive = true;
+    readingDragging = true;
+    readingLastX = x; readingLastY = y;
+    readingTapId = null;
+    readingLastUpdateAt = performance.now();
+    document.documentElement.classList.add('is-reading-selecting');
+    applyCustomSelection(word);
+    readingAutoTime = performance.now();
+    if (!readingAutoFrame) readingAutoFrame = requestAnimationFrame(readingAutoScrollTick);
+  }
+  document.addEventListener('touchstart', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (!document.documentElement.classList.contains('touch-reading-select')) return;
+    readingCancelPressTimer();
+    if (event.touches.length !== 1) {
+      if (readingGestureActive) readingEndTouch(event);
+      return;
+    }
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (customSelectionRange && !target.closest('.text-select-menu')) {
+      if (target.closest('.book-search,input,textarea,select')) {
+        clearCustomSelection();
+      } else {
+        var tap = event.touches[0];
+        readingTapId = tap.identifier;
+        readingTapX = tap.clientX;
+        readingTapY = tap.clientY;
+        readingTapAt = performance.now();
+      }
+    }
+    if (target.closest('.book-search,.text-select-menu,.page-scrollbar,#theme-toggle,#back-link,.toc,.book-downloads,input,textarea,button,a,select,label,summary,[hidden]')) return;
+    if (!readingBlockFrom(target)) return;
+    var t = event.touches[0];
+    readingPressX = t.clientX; readingPressY = t.clientY;
+    readingTouchId = t.identifier;
+    readingPressTimer = window.setTimeout(function () {
+      readingPressTimer = 0;
+      if (readingTouchId === null) return;
+      beginReadingSelection(readingPressX, readingPressY);
+    }, 380);
+  }, {passive: true});
+  document.addEventListener('touchmove', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (readingTapId !== null) {
+      var tapTouch = readingMatchTouch(event.touches, readingTapId);
+      if (tapTouch && Math.abs(tapTouch.clientX - readingTapX) + Math.abs(tapTouch.clientY - readingTapY) > 8) {
+        readingTapId = null;
+      }
+    }
+    if (readingPressTimer) {
+      var pending = readingMatchTouch(event.touches, readingTouchId);
+      if (pending && Math.abs(pending.clientX - readingPressX) + Math.abs(pending.clientY - readingPressY) > 8) {
+        readingCancelPressTimer();
+        readingTouchId = null;
+      }
+    }
+    if (!readingGestureActive) return;
+    var touch = readingMatchTouch(event.touches, readingTouchId);
+    if (!touch) return;
+    if (event.cancelable) event.preventDefault();
+    readingLastX = touch.clientX;
+    readingLastY = touch.clientY;
+    queueReadingSelectionUpdate();
+  }, {passive: false});
+  document.addEventListener('touchend', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    var ourGesture = readingTouchId !== null && readingMatchTouch(event.changedTouches, readingTouchId);
+    var tapEnded = readingTapId !== null && readingMatchTouch(event.changedTouches, readingTapId);
+    if (!ourGesture && !tapEnded) return;
+    var wasGesture = !!(ourGesture && readingGestureActive);
+    if (ourGesture && (readingPressTimer || readingGestureActive)) {
+      if (readingGestureActive) updateReadingSelectionAt(readingLastX, readingLastY);
+      readingEndTouch(event);
+      if (customSelectionRange && !customSelectionRange.collapsed) scheduleSelectionMenu();
+    } else if (ourGesture) {
+      readingCancelPressTimer();
+      readingTouchId = null;
+    }
+    if (tapEnded) {
+      readingTapId = null;
+      if (!wasGesture && !readingGestureActive && customSelectionRange
+          && performance.now() - readingTapAt < 380) {
+        clearCustomSelection();
+      }
+    }
+  });
+  document.addEventListener('touchcancel', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (readingTapId !== null && readingMatchTouch(event.changedTouches, readingTapId)) readingTapId = null;
+    if (readingTouchId !== null && !readingMatchTouch(event.changedTouches, readingTouchId)) return;
+    if (!readingPressTimer && !readingGestureActive) return;
+    readingEndTouch(event);
+  });
+
+  // Mobile search-field selection: no native handles in the search input.
+  var inputSelectTouchId = null, inputSelectTimer = 0, inputSelectActive = false;
+  var inputSelectTarget = null, inputSelectAnchorStart = 0, inputSelectAnchorEnd = 0;
+  var inputSelectLastX = 0, inputSelectLastY = 0, inputSelectFrame = 0;
+  var inputSelectStartX = 0, inputSelectStartY = 0, inputSelectMoved = false;
+
+  function inputSelectCancelTimer() {
+    if (inputSelectTimer) { clearTimeout(inputSelectTimer); inputSelectTimer = 0; }
+  }
+  function inputSelectMatchTouch(list, id) {
+    if (id == null) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  }
+  function inputMirrorWidth(input, text) {
+    var cs = getComputedStyle(input);
+    var mirror = getInputMeasureMirror();
+    var fontProps = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'letterSpacing', 'textTransform', 'fontKerning'];
+    for (var i = 0; i < fontProps.length; i++) mirror.style[fontProps[i]] = cs[fontProps[i]];
+    mirror.textContent = text;
+    return mirror.getBoundingClientRect().width;
+  }
+  function inputCaretIndexAt(input, clientX) {
+    var value = input.value || '';
+    var rect = input.getBoundingClientRect();
+    var cs = getComputedStyle(input);
+    var borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+    var padLeft = parseFloat(cs.paddingLeft) || 0;
+    var x = clientX - (rect.left + borderLeft + padLeft) + input.scrollLeft;
+    var lo = 0, hi = value.length;
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      if (inputMirrorWidth(input, value.substring(0, mid)) <= x) lo = mid;
+      else hi = mid - 1;
+    }
+    return Math.max(0, Math.min(value.length, lo));
+  }
+  function inputWordIndices(input, index) {
+    var value = input.value || '';
+    if (!value) return null;
+    var pos = Math.max(0, Math.min(value.length - 1, index));
+    if (window.Intl && Intl.Segmenter) {
+      try {
+        if (!wordSegmenter) wordSegmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
+        var seg = wordSegmenter;
+        var it = seg.segment(value)[Symbol.iterator](), item;
+        while (!(item = it.next()).done) {
+          var part = item.value;
+          if (pos >= part.index && pos < part.index + part.segment.length) {
+            if (part.isWordLike || part.segment.trim()) {
+              return [part.index, part.index + part.segment.length];
+            }
+            break;
+          }
+        }
+      } catch (e) {}
+    }
+    var wordChar = /[\p{L}\p{N}_'-]/u;
+    var s = pos, t = pos;
+    if (!wordChar.test(value.charAt(pos)) && pos > 0 && wordChar.test(value.charAt(pos - 1))) s = t = pos - 1;
+    while (s > 0 && wordChar.test(value.charAt(s - 1))) s--;
+    while (t < value.length && wordChar.test(value.charAt(t))) t++;
+    if (t === s) {
+      if (s < value.length) t = s + 1;
+      else if (s > 0) s--;
+    }
+    return [s, t];
+  }
+  function beginInputSelection(input, x, y) {
+    var value = input.value || '';
+    if (!value) { inputSelectTouchId = null; return; }
+    var idx = inputCaretIndexAt(input, x);
+    var word = inputWordIndices(input, idx);
+    if (!word) { inputSelectTouchId = null; return; }
+    inputSelectTarget = input;
+    inputSelectAnchorStart = word[0];
+    inputSelectAnchorEnd = word[1];
+    inputSelectActive = true;
+    inputSelectMoved = false;
+    inputSelectStartX = x;
+    inputSelectStartY = y;
+    inputSelectLastX = x;
+    inputSelectLastY = y;
+    try { input.focus({preventScroll: true}); } catch (e) { try { input.focus(); } catch (e2) {} }
+    updateInputSelectionOverlay(input);
+    showInputMenu(input);
+  }
+  function updateInputSelectionAt(x) {
+    var input = inputSelectTarget;
+    if (!inputSelectActive || !input || !inputSelectMoved) return;
+    var idx = inputCaretIndexAt(input, x);
+    var s, e;
+    if (idx < inputSelectAnchorStart) { s = idx; e = inputSelectAnchorEnd; }
+    else if (idx > inputSelectAnchorEnd) { s = inputSelectAnchorStart; e = idx; }
+    else { s = inputSelectAnchorStart; e = inputSelectAnchorEnd; }
+    if (e <= s) return;
+    try { input.setSelectionRange(s, e); } catch (err) {}
+    updateInputSelectionOverlay(input);
+    if (menuOpen(inputMenu)) updateInputMenuButtons();
+  }
+  function inputSelectEnd(event) {
+    inputSelectCancelTimer();
+    var wasActive = inputSelectActive;
+    if (wasActive && event && event.cancelable) {
+      try { event.preventDefault(); } catch (e) {}
+    }
+    if (wasActive) {
+      suppressClickUntil = Date.now() + 400;
+      suppressClickTarget = event ? event.target : null;
+    }
+    if (inputSelectFrame) { cancelAnimationFrame(inputSelectFrame); inputSelectFrame = 0; }
+    inputSelectTouchId = null;
+    inputSelectActive = false;
+    inputSelectTarget = null;
+  }
+  document.addEventListener('touchstart', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (!document.documentElement.classList.contains('touch-reading-select')) return;
+    if (event.touches.length !== 1) return;
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var input = target.closest('.book-search-input');
+    if (!input) return;
+    inputSelectCancelTimer();
+    var t = event.touches[0];
+    inputSelectTouchId = t.identifier;
+    inputSelectLastX = t.clientX;
+    inputSelectLastY = t.clientY;
+    inputSelectTimer = window.setTimeout(function () {
+      inputSelectTimer = 0;
+      if (inputSelectTouchId === null) return;
+      beginInputSelection(input, inputSelectLastX, inputSelectLastY);
+    }, 380);
+  }, {passive: true});
+  document.addEventListener('touchmove', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (inputSelectTouchId === null) return;
+    var touch = inputSelectMatchTouch(event.touches, inputSelectTouchId);
+    if (!touch) return;
+    if (inputSelectTimer) {
+      if (Math.abs(touch.clientX - inputSelectLastX) + Math.abs(touch.clientY - inputSelectLastY) > 8) {
+        inputSelectCancelTimer();
+        inputSelectTouchId = null;
+      }
+      return;
+    }
+    if (!inputSelectActive) return;
+    if (event.cancelable) event.preventDefault();
+    if (!inputSelectMoved) {
+      if (Math.abs(touch.clientX - inputSelectStartX) + Math.abs(touch.clientY - inputSelectStartY) <= 8) return;
+      inputSelectMoved = true;
+      var input = inputSelectTarget;
+      try { input.setSelectionRange(inputSelectAnchorStart, inputSelectAnchorEnd); } catch (e) {}
+      updateInputSelectionOverlay(input);
+      if (menuOpen(inputMenu)) {
+        inputMenu._w = 0;
+        inputMenu._h = 0;
+        updateInputMenuButtons();
+        positionTextMenu(inputMenu, input.getBoundingClientRect(), true);
+      }
+    }
+    inputSelectLastX = touch.clientX;
+    inputSelectLastY = touch.clientY;
+    if (!inputSelectFrame) {
+      inputSelectFrame = requestAnimationFrame(function () {
+        inputSelectFrame = 0;
+        if (inputSelectActive) updateInputSelectionAt(inputSelectLastX);
+      });
+    }
+  }, {passive: false});
+  document.addEventListener('touchend', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (inputSelectTouchId === null) return;
+    if (!inputSelectMatchTouch(event.changedTouches, inputSelectTouchId)) return;
+    inputSelectEnd(event);
+  });
+  document.addEventListener('touchcancel', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (inputSelectTouchId === null) return;
+    if (!inputSelectMatchTouch(event.changedTouches, inputSelectTouchId)) return;
+    inputSelectEnd(event);
+  });
+
+  document.addEventListener('selectionchange', scheduleSelectionMenu);
+
+  document.addEventListener('selectionchange', scheduleSelectionMenu);
+  document.addEventListener('selectionchange', function () {
+    updateInputSelectionOverlay(activeTextInput());
+  });
+  document.addEventListener('mouseup', function () {
+    updateInputSelectionOverlay(activeTextInput());
+  });
+  document.addEventListener('touchend', function () {
+    updateInputSelectionOverlay(activeTextInput());
+  });
+  var searchInputForOverlay = document.getElementById('book-search-input');
+  if (searchInputForOverlay) {
+    ['input', 'keyup', 'focus'].forEach(function (name) {
+      searchInputForOverlay.addEventListener(name, function () {
+        updateInputSelectionOverlay(searchInputForOverlay);
+      });
+    });
+    searchInputForOverlay.addEventListener('scroll', function () {
+      updateInputSelectionOverlay(searchInputForOverlay);
+    });
+    searchInputForOverlay.addEventListener('blur', function () {
+      updateInputSelectionOverlay(null);
+    });
+  }
+  function refreshViewportOverlay() {
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      scheduleCustomSelectionOverlayRefresh();
+    } else {
+      scheduleOverlayLayout();
+    }
+  }
+  window.addEventListener('load', function () {
+    selectionBlockCache = null;
+    var warm = function () { if (!selectionBlockCache) buildSelectionBlockCache(); };
+    if (window.requestIdleCallback) window.requestIdleCallback(warm, {timeout: 300});
+    window.setTimeout(warm, 320);
+  });
+  window.addEventListener('scroll', function () {
+    if (!readingGestureActive) {
+      refreshViewportOverlay();
+      scheduleSelectionMenuPositionRefresh();
+      refreshInputMenuPosition();
+    }
+    updateInputSelectionOverlay(activeTextInput());
+  }, {passive: true});
+  window.addEventListener('resize', function () {
+    selectionBlockCache = null;
+    selectionStartCache.node = null;
+    selectionEndCache.node = null;
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      scheduleCustomSelectionOverlayRefresh();
+      scheduleSelectionMenuPositionRefresh();
+    } else {
+      clearSelectionOverlay();
+      scheduleSelectionMenu();
+    }
+    refreshInputMenuPosition();
+    updateInputSelectionOverlay(activeTextInput());
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      refreshViewportOverlay();
+      scheduleSelectionMenuPositionRefresh();
+      refreshInputMenuPosition();
+      updateInputSelectionOverlay(activeTextInput());
+    });
+    window.visualViewport.addEventListener('scroll', function () {
+      refreshViewportOverlay();
+      scheduleSelectionMenuPositionRefresh();
+      refreshInputMenuPosition();
+      updateInputSelectionOverlay(activeTextInput());
+    });
+  }
+  // Links (notably the download cards) would otherwise start the browser's
+  // native drag-and-drop on movement, which cancels the pointer press before
+  // its drag offset can follow the pointer.
+  document.addEventListener('dragstart', function (event) {
+    if ((pressEl && pressEl.contains(event.target))
+        || (containerEl && containerEl.contains(event.target))) {
+      event.preventDefault();
+    }
+  });
 })();
 </script>
 <h1 id="book-title">Phänomenologie des Geistes</h1>
@@ -1397,1284 +3716,6 @@ html[data-theme="dark"]{
 <p>Die andere Seite aber seines Werdens, die <em>Geschichte</em>, ist das <em>wissende</em>, sich <em>vermittelnde</em> Werden – der an die Zeit entäußerte Geist; aber diese Entäußerung ist ebenso die Entäußerung ihrer selbst; das Negative ist das Negative seiner selbst. Dies Werden stellt eine trage Bewegung und Aufeinanderfolge von Geistern dar, eine Galerie von Bildern, deren jedes, mit dem vollständigen Reichtume des Geistes ausgestattet, eben darum sich so träge bewegt, weil das Selbst diesen ganzen Reichtum seiner Substanz zu durchdringen und zu verdauen hat. Indem seine Vollendung darin besteht, das, was <em>er ist</em>, seine Substanz, vollkommen zu <em>wissen</em>, so ist dies Wissen sein <em>Insichgehen</em>, in welchem er sein Dasein verläßt und seine Gestalt der Erinnerung übergibt. In seinem Insichgehen ist er in der Nacht seines Selbstbewußtseins versunken, sein verschwundenes Dasein aber ist in ihr aufbewahrt; und dies aufgehobene Dasein – das vorige, aber aus dem Wissen neugeborene – ist das neue Dasein, eine neue Welt und Geistesgestalt. In ihr hat er <span class="page">[590]</span> ebenso unbefangen von vorn bei ihrer Unmittelbarkeit anzufangen und sich von ihr auf wieder großzuziehen, als ob alles Vorhergehende für ihn verloren wäre und er aus der Erfahrung der früheren Geister nichts gelernt hätte. Aber die <em>Erinnerung</em> hat sie aufbewahrt und ist das Innere und die in der Tat höhere Form der Substanz. Wenn also dieser Geist seine Bildung, von sich nur auszugehen scheinend, wieder von vorn anfängt, so ist es zugleich auf einer höheren Stufe, daß er anfängt. Das Geisterreich, das auf diese Weise sich in dem Dasein gebildet, macht eine Aufeinanderfolge aus, worin einer den anderen ablöste und jeder das Reich der Welt von dem vorhergehenden übernahm. Ihr Ziel ist die Offenbarung der Tiefe, und diese ist <em>der absolute Begriff</em>, diese Offenbarung ist hiermit das Aufheben seiner Tiefe oder seine <em>Ausdehnung</em>, die Negativität dieses insichseienden Ich, welche seine Entäußerung oder Substanz ist, – und seine <em>Zeit</em>, daß diese Entäußerung sich an ihr selbst entäußert und so in ihrer Ausdehnung ebenso in ihrer Tiefe, dem Selbst ist. <em>Das Ziel</em>, das absolute Wissen, oder der sich als Geist wissende Geist hat zu seinem Wege die Erinnerung der Geister, wie sie an ihnen selbst sind und die Organisation ihres Reichs vollbringen. Ihre Aufbewahrung nach der Seite ihres freien, in der Form der Zufälligkeit erscheinenden Daseins ist die Geschichte, nach der Seite ihrer begriffenen Organisation aber die <em>Wissenschaft des erscheinenden Wissens</em>; beide zusammen, die begriffene Geschichte, bilden die Erinnerung und die Schädelstätte des absoluten Geistes, die Wirklichkeit, Wahrheit und Gewißheit seines Throns, ohne den er das leblose Einsame wäre; nur –</p>
 <p>aus dem Kelche dieses Geisterreiches</p>
 <p>schäumt ihm seine Unendlichkeit. <span class="page">[591]</span></p>
-<script id="site-press-script">
-(function () {
-  'use strict';
-  // Every press target uses the same .12s-per-leg transform transition; the
-  // colours keep their original transitions in CSS.
-  var PRESS_MS = 120;
-  // Press shrink is computed at pointer-down from the visible card size:
-  // clamp(4 / (visibleWidth + visibleHeight), 0.008, 0.06).  Small controls
-  // get a proportionally larger shrink (but never more than 6%), while large
-  // cards never drop below a perceptible 0.8% shrink (scale .992).
-  var MIN_PRESS_SHRINK = 0.008;
-  var MAX_PRESS_SHRINK = 0.06;
-  // Drag feedback is a soft, per-axis rubber band.  Each axis starts at 2% of
-  // pointer travel and approaches its asymptote gradually (no hard boundary),
-  // so moving horizontally after a long vertical drag still slides the card
-  // horizontally while the vertical offset stays put.
-  var DRAG_LIMIT = 16;
-  var DRAG_SOFT_DISTANCE = 800;
-  var FOLLOW_TAU = 32;
-  var SPRING_STIFFNESS = 320;
-  var SPRING_DAMPING = 15;
-  var DRAG_LOCK_DISTANCE = 4;
-  var DESKTOP_CARD_MEDIA = window.matchMedia
-    ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
-    : null;
-  var TARGETS = '.book-search-form, #back-link, #theme-toggle, .book-downloads a, .book-search-result, .text-select-menu button';
-  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var pressEl = null;
-  var held = false;
-  var atBottom = false;
-  var legMs = PRESS_MS;
-  var bottomAt = 0;
-  var fallbackTimer = null;
-  var pressLimits = null;
-  var pressDrag = newDragState();
-  var pressSuppressOutside = false;
-
-  function motionOff() {
-    return !!(reduceMotion && reduceMotion.matches);
-  }
-
-  function clearFallback() {
-    if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
-  }
-
-  // Scale around the visual centre of the part of the control actually
-  // visible on screen.  Intersect its border box with the viewport and any
-  // clipping scroll/overflow ancestors, then use that visible rectangle's
-  // centre.  Fully visible controls use their own centre; a tall card that
-  // crosses the viewport edge uses the centre of its visible portion.
-  function setVisibleCenterOrigin(el) {
-    if (!el || typeof el.getBoundingClientRect !== 'function') return;
-    var er = el.getBoundingClientRect();
-    if (!er.width || !er.height) return;
-    var left = Math.max(er.left, 0);
-    var top = Math.max(er.top, 0);
-    var right = Math.min(er.right, window.innerWidth);
-    var bottom = Math.min(er.bottom, window.innerHeight);
-    if (window.getComputedStyle(el).position !== 'fixed') {
-      var node = el.parentElement;
-      while (node && node !== document.documentElement && node !== document.body) {
-        var pcs = window.getComputedStyle(node);
-        var ox = pcs.overflowX, oy = pcs.overflowY;
-        if (ox !== 'visible' || oy !== 'visible') {
-          var pr = node.getBoundingClientRect();
-          if (ox !== 'visible') { left = Math.max(left, pr.left); right = Math.min(right, pr.right); }
-          if (oy !== 'visible') { top = Math.max(top, pr.top); bottom = Math.min(bottom, pr.bottom); }
-        }
-        if (pcs.position === 'fixed') break;
-        node = node.parentElement;
-      }
-    }
-    if (!(right > left) || !(bottom > top)) return;
-    var cs = window.getComputedStyle(el);
-    var sx = 1, sy = 1;
-    if (cs.transform && cs.transform !== 'none') {
-      var m = new DOMMatrixReadOnly(cs.transform);
-      sx = m.a || 1;
-      sy = m.d || 1;
-    }
-    if (cs.scale && cs.scale !== 'none') {
-      var parts = cs.scale.split(/\s+/);
-      var ix = parseFloat(parts[0]);
-      var iy = parts.length > 1 ? parseFloat(parts[1]) : ix;
-      if (isFinite(ix)) sx *= ix;
-      if (isFinite(iy)) sy *= iy;
-    }
-    var x = ((left + right) / 2 - er.left) / (sx || 1);
-    var y = ((top + bottom) / 2 - er.top) / (sy || 1);
-    el.style.transformOrigin = x.toFixed(2) + 'px ' + y.toFixed(2) + 'px';
-    var visibleW = (right - left) / (sx || 1);
-    var visibleH = (bottom - top) / (sy || 1);
-    var shrink = Math.min(MAX_PRESS_SHRINK, Math.max(MIN_PRESS_SHRINK, 4 / (visibleW + visibleH)));
-    var scale = 1 - shrink;
-    el.style.setProperty('--press-scale', scale.toFixed(4));
-  }
-
-  function makeDragLimits(el, event) {
-    if (motionOff()) return null;
-    // Flat-layer search rows and the flat result sheet have no press style.
-    if ((el.classList.contains('book-search-result') || el.classList.contains('book-search-results'))
-        && !(DESKTOP_CARD_MEDIA && DESKTOP_CARD_MEDIA.matches)) return null;
-    return {startX: event.clientX, startY: event.clientY};
-  }
-
-  function newDragState() {
-    return {el: null, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, held: false, dragging: false, raf: 0, last: 0};
-  }
-
-  function stopDrag(state) {
-    if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
-    if (state.dragging) {
-      if (state.el) state.el.classList.remove('is-press-dragging-target');
-      document.documentElement.classList.remove('is-press-dragging');
-      state.dragging = false;
-    }
-    if (state.el) state.el.style.removeProperty('translate');
-    state.el = null;
-    state.x = state.y = state.tx = state.ty = state.vx = state.vy = 0;
-    state.held = false;
-  }
-
-  function stepDrag(state, now) {
-    if (!state.el) { state.raf = 0; return; }
-    var dt = Math.min(32, Math.max(0, now - state.last));
-    state.last = now;
-    var dtSec = dt / 1000;
-    if (state.held) {
-      var k = 1 - Math.exp(-dt / FOLLOW_TAU);
-      var beforeX = state.x;
-      var beforeY = state.y;
-      state.x += (state.tx - state.x) * k;
-      state.y += (state.ty - state.y) * k;
-      if (dtSec > 0) {
-        state.vx = (state.x - beforeX) / dtSec;
-        state.vy = (state.y - beforeY) / dtSec;
-      }
-      if (Math.abs(state.tx - state.x) < 0.01 && Math.abs(state.ty - state.y) < 0.01) {
-        state.x = state.tx;
-        state.y = state.ty;
-        state.vx = state.vy = 0;
-        state.raf = 0;
-        state.el.style.translate = state.x.toFixed(2) + 'px ' + state.y.toFixed(2) + 'px';
-        return;
-      }
-    } else {
-      // Under-damped spring rebound: a small overshoot gives the release a
-      // soft, elastic settle while keeping the initial release velocity.
-      var steps = Math.max(1, Math.ceil(dtSec / 0.004));
-      var h = dtSec / steps;
-      for (var s = 0; s < steps; s++) {
-        state.vx += (-SPRING_STIFFNESS * state.x - SPRING_DAMPING * state.vx) * h;
-        state.vy += (-SPRING_STIFFNESS * state.y - SPRING_DAMPING * state.vy) * h;
-        state.x += state.vx * h;
-        state.y += state.vy * h;
-      }
-      if (Math.abs(state.x) < 0.01 && Math.abs(state.y) < 0.01
-          && Math.abs(state.vx) < 0.08 && Math.abs(state.vy) < 0.08) {
-        state.raf = 0;
-        state.el.style.removeProperty('translate');
-        state.el = null;
-        state.x = state.y = state.vx = state.vy = 0;
-        return;
-      }
-    }
-    state.el.style.translate = state.x.toFixed(2) + 'px ' + state.y.toFixed(2) + 'px';
-    state.raf = requestAnimationFrame(function (time) { stepDrag(state, time); });
-  }
-
-  function kickDrag(state) {
-    if (!state.el || state.raf) return;
-    state.last = performance.now();
-    state.raf = requestAnimationFrame(function (time) { stepDrag(state, time); });
-  }
-
-  function startDrag(state, el, limits) {
-    stopDrag(state);
-    if (!limits) return;
-    state.el = el;
-    state.held = true;
-    state.x = state.y = state.tx = state.ty = state.vx = state.vy = 0;
-  }
-
-  function updateDragOffset(state, limits, event) {
-    if (!state.el || !limits) return;
-    var dxPointer = event.clientX - limits.startX;
-    var dyPointer = event.clientY - limits.startY;
-    if (!state.dragging && Math.abs(dxPointer) + Math.abs(dyPointer) >= DRAG_LOCK_DISTANCE) {
-      state.dragging = true;
-      state.el.classList.add('is-press-dragging-target');
-      document.documentElement.classList.add('is-press-dragging');
-    }
-    var absX = Math.abs(dxPointer);
-    var absY = Math.abs(dyPointer);
-    state.tx = dxPointer * DRAG_LIMIT / (DRAG_SOFT_DISTANCE + absX);
-    state.ty = dyPointer * DRAG_LIMIT / (DRAG_SOFT_DISTANCE + absY);
-    kickDrag(state);
-  }
-
-  // Press-driven edge highlights follow the pointer: leaving the card cancels
-  // the highlight because a release outside will no longer activate that
-  // control.  Presses starting on the search input are exempt: the input keeps
-  // focus while held, so its border highlight persists.
-  function updatePressOutside(el, event) {
-    if (!el || !pressSuppressOutside) return;
-    var r = el.getBoundingClientRect();
-    var outside = event.clientX < r.left || event.clientX > r.right
-      || event.clientY < r.top || event.clientY > r.bottom;
-    el.classList.toggle('is-press-outside', outside);
-  }
-
-  function releaseDrag(state) {
-    if (!state.el) return;
-    if (state.dragging) {
-      state.el.classList.remove('is-press-dragging-target');
-      document.documentElement.classList.remove('is-press-dragging');
-      state.dragging = false;
-    }
-    state.held = false;
-    state.tx = 0;
-    state.ty = 0;
-    if (motionOff()) { stopDrag(state); return; }
-    kickDrag(state);
-  }
-
-  function finishPress() {
-    clearFallback();
-    if (!held && pressEl) {
-      pressEl.classList.remove('is-pressing');
-      pressEl.classList.remove('is-press-outside');
-      pressEl.classList.remove('is-field-pressing');
-      pressEl.classList.remove('is-clear-pressing');
-      if (motionOff()) {
-        pressEl.classList.remove('is-releasing');
-      } else if (!pressEl.classList.contains('is-releasing')) {
-        pressEl.classList.add('is-releasing');
-      }
-    }
-  }
-
-  function endPress() {
-    if (!held || !pressEl) return;
-    held = false;
-    releaseDrag(pressDrag);
-    pressLimits = null;
-    // If the downward transition is still running, wait for its transitionend
-    // so the rise starts immediately at the bottom without any timer pause.
-    if (atBottom || motionOff()) finishPress();
-  }
-
-  function onTransformEnd(event) {
-    if (!pressEl || event.target !== pressEl || event.propertyName !== 'transform') return;
-    if (!pressEl.classList.contains('is-pressing')) {
-      // The rebound has finished; the next (possibly keyboard) press starts
-      // from the default centre again.
-      pressEl.style.removeProperty('transform-origin');
-      pressEl.style.removeProperty('--press-scale');
-      pressEl.classList.remove('is-releasing');
-      pressLimits = null;
-      return;
-    }
-    atBottom = true;
-    if (!held) finishPress();
-  }
-
-  // Delegated so the search result buttons, which are rendered later, are
-  // covered without re-binding after every search.
-  document.addEventListener('pointerdown', function (event) {
-    if (event.button !== undefined && event.button !== 0) return;
-    if (event.pointerType !== 'touch' && event.target && event.target.closest
-        && event.target.closest('.book-search-input')) return;
-    var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
-    if (!target) return;
-    clearFallback();
-    if (pressEl) pressEl.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
-    target.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
-    var searchForm = target.classList.contains('book-search-form');
-    var fromSearchInput = !!(event.target && event.target.closest && event.target.closest('.book-search-input'));
-    var fromSearchClear = !!(event.target && event.target.closest && event.target.closest('.book-search-clear'));
-    pressSuppressOutside = !searchForm || !fromSearchInput;
-    if (searchForm) {
-      if (fromSearchClear) target.classList.add('is-clear-pressing');
-      else target.classList.add('is-field-pressing');
-    }
-    if (pressEl && pressEl !== target) {
-      pressEl.classList.remove('is-pressing');
-    }
-    pressEl = target;
-    held = true;
-    atBottom = motionOff();
-    legMs = PRESS_MS;
-    setVisibleCenterOrigin(target);
-    pressLimits = makeDragLimits(target, event);
-    startDrag(pressDrag, target, pressLimits);
-    target.classList.add('is-pressing');
-    bottomAt = Date.now() + (motionOff() ? 0 : legMs);
-    if (!atBottom) {
-      // Safety net only: normally transitionend drives the reversal.  This
-      // also covers a press that starts while the same element is mid-rise.
-      fallbackTimer = window.setTimeout(function () {
-        fallbackTimer = null;
-        if (pressEl === target && target.classList.contains('is-pressing')) {
-          atBottom = true;
-          if (!held) finishPress();
-        }
-      }, legMs + 80);
-    }
-  });
-  document.addEventListener('pointerup', endPress);
-  document.addEventListener('pointercancel', endPress);
-  window.addEventListener('blur', endPress);
-  document.addEventListener('transitionend', onTransformEnd, true);
-
-  // The back link is a navigation link.  For a plain pointer click, let the
-  // press finish its rise before leaving.  Modified clicks and keyboard
-  // activation keep their native immediate behaviour.
-  document.addEventListener('click', function (event) {
-    var link = event.target && event.target.closest ? event.target.closest('#back-link') : null;
-    if (!link) return;
-    if (event.defaultPrevented || event.button !== 0 || event.detail === 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    var href = link.getAttribute('href');
-    if (!href) return;
-    var now = Date.now();
-    var wait = Math.max(bottomAt - now, 0) + (motionOff() ? 0 : legMs) + 16;
-    event.preventDefault();
-    window.setTimeout(function () { window.location.href = href; }, wait);
-  });
-
-  // Container cards: only a press on a non-functional area of the card itself
-  // plays the press.  A press on a link, button, result entry or scrollbar
-  // inside the card belongs to that control and does not press the container.
-  // Containers only shrink; their borders do not light up.
-  var CONTAINERS = '.book-search-results, .toc, .translator-note';
-  var FUNCTIONAL = 'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="tab"], .book-search-scrollbar';
-  var containerEl = null;
-  var containerHeld = false;
-  var containerAtBottom = false;
-  var containerTimer = null;
-  var containerLimits = null;
-  var containerDrag = newDragState();
-
-  function clearContainerFallback() {
-    if (containerTimer) { clearTimeout(containerTimer); containerTimer = null; }
-  }
-  function finishContainerPress() {
-    clearContainerFallback();
-    if (!containerHeld && containerEl) {
-      containerEl.classList.remove('is-pressing');
-      if (motionOff()) {
-        containerEl.classList.remove('is-releasing');
-      } else if (!containerEl.classList.contains('is-releasing')) {
-        containerEl.classList.add('is-releasing');
-      }
-    }
-  }
-  function endContainerPress() {
-    if (!containerHeld || !containerEl) return;
-    containerHeld = false;
-    releaseDrag(containerDrag);
-    containerLimits = null;
-    if (containerAtBottom || motionOff()) finishContainerPress();
-  }
-
-  document.addEventListener('pointerdown', function (event) {
-    if (event.button !== undefined && event.button !== 0) return;
-    // Large content containers (TOC, translator notes) follow the scrolling
-    // page on touch screens and must not steal the touch gesture.  Their
-    // press/drag handling is for fine pointers only.
-    if (event.pointerType === 'touch') return;
-    var target = event.target && event.target.closest ? event.target.closest(CONTAINERS) : null;
-    if (!target) return;
-    var functional = event.target.closest ? event.target.closest(FUNCTIONAL) : null;
-    // The TOC is one pressable card: pressing its text links also plays the
-    // card's scale feedback.  Other containers still leave functional children
-    // (buttons, inputs, search entries, etc.) to their own press handling.
-    if (functional && target.contains(functional)
-        && !(target.classList.contains('toc') && functional.matches && functional.matches('a'))) return;
-    clearContainerFallback();
-    if (containerEl) containerEl.classList.remove('is-releasing');
-    target.classList.remove('is-releasing');
-    if (containerEl && containerEl !== target) {
-      containerEl.classList.remove('is-pressing');
-    }
-    containerEl = target;
-    containerHeld = true;
-    containerAtBottom = motionOff();
-    setVisibleCenterOrigin(target);
-    containerLimits = makeDragLimits(target, event);
-    startDrag(containerDrag, target, containerLimits);
-    target.classList.add('is-pressing');
-    if (!containerAtBottom) {
-      containerTimer = window.setTimeout(function () {
-        containerTimer = null;
-        if (containerEl === target && target.classList.contains('is-pressing')) {
-          containerAtBottom = true;
-          if (!containerHeld) finishContainerPress();
-        }
-      }, PRESS_MS + 80);
-    }
-  });
-  document.addEventListener('pointerup', endContainerPress);
-  document.addEventListener('pointercancel', endContainerPress);
-  window.addEventListener('blur', endContainerPress);
-  document.addEventListener('transitionend', function (event) {
-    if (!containerEl || event.target !== containerEl || event.propertyName !== 'scale') return;
-    if (!containerEl.classList.contains('is-pressing')) {
-      containerEl.style.removeProperty('transform-origin');
-      containerEl.style.removeProperty('--press-scale');
-      containerEl.classList.remove('is-releasing');
-      return;
-    }
-    containerAtBottom = true;
-    if (!containerHeld) finishContainerPress();
-  }, true);
-
-  document.addEventListener('pointermove', function (event) {
-    if (held && pressEl) {
-      updatePressOutside(pressEl, event);
-      updateDragOffset(pressDrag, pressLimits, event);
-    }
-    if (containerHeld && containerEl) updateDragOffset(containerDrag, containerLimits, event);
-  });
-  // Touch long-press menus are suppressed on touch devices; text inputs get
-  // their own custom paste/selection toolbar below.
-  var COARSE = window.matchMedia ? window.matchMedia('(hover:none) and (pointer:coarse)') : null;
-  var lastPointerType = '';
-  var lastTouchAt = 0;
-  var touchStartAt = 0;
-  var touchStartX = 0;
-  var touchStartY = 0;
-  var touchMoved = false;
-  var suppressClickUntil = 0;
-  var suppressClickTarget = null;
-  document.addEventListener('pointerdown', function (event) {
-    lastPointerType = event.pointerType || '';
-    if (event.pointerType === 'touch') {
-      lastTouchAt = Date.now();
-      touchStartAt = lastTouchAt;
-      touchStartX = event.clientX;
-      touchStartY = event.clientY;
-      touchMoved = false;
-    }
-  }, true);
-  document.addEventListener('pointermove', function (event) {
-    if (!touchStartAt || event.pointerType !== 'touch') return;
-    if (Math.abs(event.clientX - touchStartX) + Math.abs(event.clientY - touchStartY) > 8) {
-      touchMoved = true;
-    }
-  }, {capture: true, passive: true});
-  document.addEventListener('pointerup', function (event) {
-    if (!touchStartAt || event.pointerType !== 'touch') return;
-    if (!touchMoved && Date.now() - touchStartAt >= 500) {
-      suppressClickUntil = Date.now() + 800;
-      suppressClickTarget = event.target;
-    }
-    touchStartAt = 0;
-  }, true);
-  document.addEventListener('pointercancel', function () {
-    touchStartAt = 0;
-  }, true);
-  document.addEventListener('click', function (event) {
-    if (Date.now() >= suppressClickUntil || !suppressClickTarget) return;
-    if (suppressClickTarget !== event.target
-        && !(suppressClickTarget.contains && suppressClickTarget.contains(event.target))) return;
-    suppressClickUntil = 0;
-    suppressClickTarget = null;
-    event.preventDefault();
-    event.stopPropagation();
-  }, true);
-  document.addEventListener('contextmenu', function (event) {
-    var touchContext = (COARSE && COARSE.matches)
-      || event.pointerType === 'touch'
-      || lastPointerType === 'touch'
-      || Date.now() - lastTouchAt < 1500;
-    if (!touchContext) return;
-    event.preventDefault();
-  }, true);
-
-  // Custom mobile text-selection toolbar. It provides web actions while
-  // the browser still owns the native selection handles.
-  var LANG = (document.documentElement.lang || 'zh').slice(0, 2).toLowerCase();
-  var TEXT_ACTIONS = {
-    zh: {copy: '复制', 'all-block': '全选本段', all: '全选', search: '搜索正文', 'web-search': '网络搜索', label: '文字操作'},
-    en: {copy: 'Copy', 'all-block': 'Select paragraph', all: 'Select all', search: 'Search in book', 'web-search': 'Search the web', label: 'Text actions'},
-    de: {copy: 'Kopieren', 'all-block': 'Absatz auswählen', all: 'Alles auswählen', search: 'Im Buch suchen', 'web-search': 'Im Web suchen', label: 'Textaktionen'}
-  };
-  var INPUT_ACTIONS = {
-    zh: {cut: '剪切', copy: '复制', paste: '粘贴', all: '全选', label: '输入操作'},
-    en: {cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select all', label: 'Input actions'},
-    de: {cut: 'Ausschneiden', copy: 'Kopieren', paste: 'Einfügen', all: 'Alles auswählen', label: 'Eingabeaktionen'}
-  };
-  var textActions = TEXT_ACTIONS[LANG] || TEXT_ACTIONS.zh;
-  var inputActions = INPUT_ACTIONS[LANG] || INPUT_ACTIONS.zh;
-  var TEXT_ICONS = {
-    copy: '<svg class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
-    'all-block': '<svg class="lucide lucide-pilcrow" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/></svg>',
-    all: '<svg class="lucide lucide-square-check-big" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9.344"/><path d="m9 11 3 3L22 4"/></svg>',
-    search: '<svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
-    'web-search': '<svg class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
-    cut: '<svg class="lucide lucide-scissors" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>',
-    paste: '<svg class="lucide lucide-clipboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>'
-  };
-  function buildTextMenu(labels, actions) {
-    var menu = document.createElement('div');
-    menu.className = 'text-select-menu';
-    menu.hidden = true;
-    menu.setAttribute('role', 'toolbar');
-    menu.setAttribute('aria-label', labels.label);
-    actions.forEach(function (action) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('data-selection-action', action);
-      button.innerHTML = TEXT_ICONS[action];
-      button.setAttribute('aria-label', labels[action]);
-      button.title = labels[action];
-      if (action === 'search' && !document.getElementById('book-search-input')) button.hidden = true;
-      menu.appendChild(button);
-    });
-    return menu;
-  }
-  var selectionMenu = buildTextMenu(textActions, ['copy', 'all-block', 'all', 'search', 'web-search']);
-  document.body.appendChild(selectionMenu);
-  var inputMenu = buildTextMenu(inputActions, ['cut', 'copy', 'paste', 'all']);
-  document.body.appendChild(inputMenu);
-  var inputMenuButtons = {};
-  Array.prototype.forEach.call(inputMenu.querySelectorAll('button'), function (button) {
-    inputMenuButtons[button.getAttribute('data-selection-action')] = button;
-  });
-  var selectionOverlay = document.createElement('div');
-  selectionOverlay.className = 'text-selection-overlay';
-  selectionOverlay.hidden = true;
-  selectionOverlay.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(selectionOverlay);
-  var inputSelectionOverlay = document.createElement('div');
-  inputSelectionOverlay.className = 'input-selection-overlay';
-  inputSelectionOverlay.hidden = true;
-  inputSelectionOverlay.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(inputSelectionOverlay);
-  var inputMeasureMirror = null;
-  var lastSelectedText = '';
-  var lastCopiedText = '';
-  var selectionFrame = 0;
-  var menuPressActive = false;
-  var menuPressTimer = 0;
-  var selectionOverlayRects = [];
-  var selectionOverlayActive = false;
-  var overlayFrame = 0;
-  var inputMenuTarget = null;
-  var inputPressTarget = null;
-  var inputPressTimer = 0;
-  var inputPressX = 0;
-  var inputPressY = 0;
-  var customSelectionRange = null;
-  var readingPressTimer = 0;
-  var readingPressX = 0;
-  var readingPressY = 0;
-  var readingAnchorRange = null;
-  var readingDragging = false;
-
-  function hideSelectionMenu() {
-    selectionMenu.hidden = true;
-  }
-
-  function hideInputMenu() {
-    inputMenu.hidden = true;
-    inputMenuTarget = null;
-  }
-
-  function selectionElement(node) {
-    return node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
-  }
-
-  function rangeIsReading(range) {
-    if (!range || range.collapsed) return false;
-    var startEl = selectionElement(range.startContainer);
-    var endEl = selectionElement(range.endContainer);
-    if (!startEl || !endEl) return false;
-    function allowed(el) {
-      if (!el.closest) return false;
-      if (el.closest('input,textarea,select,[contenteditable="true"],.text-select-menu')) return false;
-      if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return false;
-      return !!el.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
-    }
-    return allowed(startEl) && allowed(endEl);
-  }
-
-  function selectionIsReading(sel) {
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
-    return rangeIsReading(sel.getRangeAt(0));
-  }
-
-  function positionTextMenu(menu, rect) {
-    menu.hidden = false;
-    var vv = window.visualViewport;
-    var vw = vv ? vv.width : window.innerWidth;
-    var vh = vv ? vv.height : window.innerHeight;
-    var vx = vv ? vv.offsetLeft : 0;
-    var vy = vv ? vv.offsetTop : 0;
-    var mw = menu.offsetWidth;
-    var mh = menu.offsetHeight;
-    var left = rect.left + rect.width / 2 - mw / 2;
-    var minLeft = vx + 8;
-    var maxLeft = Math.max(minLeft, vx + vw - mw - 8);
-    left = Math.min(maxLeft, Math.max(minLeft, left));
-    var top = rect.top - mh - 10;
-    if (top < vy + 8) top = rect.bottom + 10;
-    var minTop = vy + 8;
-    var maxTop = Math.max(minTop, vy + vh - mh - 8);
-    top = Math.min(maxTop, Math.max(minTop, top));
-    menu.style.left = Math.round(left) + 'px';
-    menu.style.top = Math.round(top) + 'px';
-  }
-
-  function showSelectionMenu(range, text) {
-    if (text === undefined) {
-      var sel = window.getSelection();
-      text = sel ? sel.toString() : '';
-    }
-    if (!text.trim()) { hideSelectionMenu(); return; }
-    lastSelectedText = text;
-    var rect = range.getBoundingClientRect();
-    if ((!rect || (!rect.width && !rect.height)) && range.getClientRects().length) {
-      rect = range.getClientRects()[0];
-    }
-    positionTextMenu(selectionMenu, rect);
-  }
-
-  function clearSelectionOverlay() {
-    selectionOverlayRects = [];
-    selectionOverlayActive = false;
-    selectionOverlay.hidden = true;
-    selectionOverlay.textContent = '';
-    document.documentElement.classList.remove('has-custom-selection');
-  }
-
-  function layoutSelectionOverlay() {
-    if (!selectionOverlayActive) return;
-    var sx = window.scrollX || window.pageXOffset || 0;
-    var sy = window.scrollY || window.pageYOffset || 0;
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    var minX = sx - 120;
-    var maxX = sx + vw + 120;
-    var minY = sy - 120;
-    var maxY = sy + vh + 120;
-    var fragment = document.createDocumentFragment();
-    for (var i = 0; i < selectionOverlayRects.length; i++) {
-      var rect = selectionOverlayRects[i];
-      if (rect.left > maxX || rect.left + rect.width < minX
-          || rect.top > maxY || rect.top + rect.height < minY) continue;
-      var piece = document.createElement('div');
-      piece.className = 'text-selection-highlight';
-      piece.style.left = rect.left + 'px';
-      piece.style.top = rect.top + 'px';
-      piece.style.width = rect.width + 'px';
-      piece.style.height = rect.height + 'px';
-      fragment.appendChild(piece);
-    }
-    selectionOverlay.textContent = '';
-    selectionOverlay.appendChild(fragment);
-  }
-
-  function scheduleOverlayLayout() {
-    if (!selectionOverlayActive || overlayFrame) return;
-    overlayFrame = window.requestAnimationFrame(function () {
-      overlayFrame = 0;
-      layoutSelectionOverlay();
-    });
-  }
-
-  function selectionTextRects(range) {
-    var root = range.commonAncestorContainer;
-    if (root.nodeType === 3) root = root.parentNode;
-    if (!root) return [];
-    var sx = window.scrollX || window.pageXOffset || 0;
-    var sy = window.scrollY || window.pageYOffset || 0;
-    var rects = [];
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue || !node.nodeValue.trim()) continue;
-      try {
-        if (!range.intersectsNode(node)) continue;
-      } catch (e) { continue; }
-      var start = node === range.startContainer ? range.startOffset : 0;
-      var end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
-      if (start >= end) continue;
-      var selected = node.nodeValue.slice(start, end);
-      if (!selected.trim()) continue;
-      start += selected.length - selected.trimStart().length;
-      end -= selected.length - selected.trimEnd().length;
-      if (start >= end) continue;
-      var part = document.createRange();
-      try {
-        part.setStart(node, start);
-        part.setEnd(node, end);
-      } catch (e) { continue; }
-      var pieces = part.getClientRects();
-      for (var i = 0; i < pieces.length; i++) {
-        var r = pieces[i];
-        if (r.width <= 0 || r.height <= 0) continue;
-        rects.push({left: r.left + sx, top: r.top + sy, width: r.width, height: r.height});
-      }
-    }
-    rects.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
-    var merged = [];
-    for (var j = 0; j < rects.length; j++) {
-      var rect = rects[j];
-      var prev = merged[merged.length - 1];
-      if (prev && Math.abs(prev.top - rect.top) < 1 && Math.abs(prev.height - rect.height) < 1
-          && rect.left <= prev.left + prev.width + 2) {
-        var right = Math.max(prev.left + prev.width, rect.left + rect.width);
-        prev.width = right - prev.left;
-      } else {
-        merged.push(rect);
-      }
-    }
-    return merged;
-  }
-
-  function updateSelectionOverlay(range) {
-    var list = selectionTextRects(range);
-    if (!list.length) { clearSelectionOverlay(); return; }
-    selectionOverlayRects = list;
-    selectionOverlayActive = true;
-    selectionOverlay.hidden = false;
-    document.documentElement.classList.add('has-custom-selection');
-    layoutSelectionOverlay();
-  }
-
-  function clearCustomSelection() {
-    customSelectionRange = null;
-    clearSelectionOverlay();
-    hideSelectionMenu();
-  }
-
-  function applyCustomSelection(range) {
-    if (!range || range.collapsed) return;
-    customSelectionRange = range;
-    lastSelectedText = range.toString();
-    updateSelectionOverlay(range);
-    if (COARSE && COARSE.matches) showSelectionMenu(range, lastSelectedText);
-  }
-
-  function caretRangeAtPoint(x, y) {
-    if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y);
-    if (document.caretPositionFromPoint) {
-      var pos = document.caretPositionFromPoint(x, y);
-      if (!pos) return null;
-      var range = document.createRange();
-      range.setStart(pos.offsetNode, pos.offset);
-      range.collapse(true);
-      return range;
-    }
-    return null;
-  }
-
-  function readingBlockFrom(target) {
-    if (!target || !target.closest) return null;
-    if (target.closest('a,button,input,textarea,select,label,summary,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link,.text-select-menu')) return null;
-    var block = target.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
-    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar')) return null;
-    return block;
-  }
-
-  function wordRangeAtPoint(x, y) {
-    var caret = caretRangeAtPoint(x, y);
-    if (!caret) return null;
-    var node = caret.startContainer;
-    var offset = caret.startOffset;
-    if (node.nodeType !== 3) {
-      var child = node.childNodes[Math.min(offset, node.childNodes.length - 1)];
-      if (!child || child.nodeType !== 3) return null;
-      node = child;
-      offset = 0;
-    }
-    var text = node.textContent || '';
-    if (!text) return null;
-    var start = offset;
-    var end = offset;
-    if (window.Intl && Intl.Segmenter) {
-      try {
-        var segmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
-        var segments = segmenter.segment(text)[Symbol.iterator]();
-        var item;
-        while (!(item = segments.next()).done) {
-          var part = item.value;
-          if (offset >= part.index && offset < part.index + part.segment.length) {
-            if (part.isWordLike) {
-              start = part.index;
-              end = part.index + part.segment.length;
-            }
-            break;
-          }
-        }
-      } catch (e) {}
-    }
-    if (start === end) {
-      var wordChar = /[\p{L}\p{N}_'-]/u;
-      while (start > 0 && wordChar.test(text.charAt(start - 1))) start--;
-      while (end < text.length && wordChar.test(text.charAt(end))) end++;
-      if (start === end && text.length) {
-        if (offset > 0) start = offset - 1;
-        end = Math.min(text.length, start + 1);
-      }
-    }
-    if (start === end) return null;
-    var word = document.createRange();
-    word.setStart(node, start);
-    word.setEnd(node, end);
-    return word;
-  }
-
-  var TEXT_INPUT_TYPES = /^(text|search|email|url|tel|password|number)$/i;
-
-  function textInputFrom(target) {
-    if (!target || !target.closest) return null;
-    var el = target.closest('input,textarea');
-    if (!el) return null;
-    if (el.tagName === 'INPUT' && !TEXT_INPUT_TYPES.test(el.type || 'text')) return null;
-    return el;
-  }
-
-  function activeTextInput() {
-    var el = document.activeElement;
-    if (!el) return null;
-    if (el.tagName === 'TEXTAREA') return el;
-    if (el.tagName === 'INPUT' && TEXT_INPUT_TYPES.test(el.type || 'text')) return el;
-    return null;
-  }
-
-  function inputHasSelection(target) {
-    return !!(target && typeof target.selectionStart === 'number'
-      && typeof target.selectionEnd === 'number'
-      && target.selectionEnd > target.selectionStart);
-  }
-
-  function updateInputMenuButtons() {
-    var target = inputMenuTarget;
-    if (!target) return;
-    var hasText = !!(target.value && target.value.length);
-    var hasSelection = inputHasSelection(target);
-    inputMenuButtons.cut.hidden = !hasSelection;
-    inputMenuButtons.copy.hidden = !hasSelection;
-    inputMenuButtons.paste.hidden = false;
-    inputMenuButtons.all.hidden = !hasText;
-  }
-
-  function showInputMenu(target) {
-    if (!COARSE || !COARSE.matches) return;
-    inputMenuTarget = target;
-    if (document.activeElement !== target) {
-      try { target.focus({preventScroll: true}); } catch (e) { target.focus(); }
-    }
-    updateInputMenuButtons();
-    positionTextMenu(inputMenu, target.getBoundingClientRect());
-  }
-
-  function refreshInputMenuPosition() {
-    if (inputMenuTarget && !inputMenu.hidden) {
-      positionTextMenu(inputMenu, inputMenuTarget.getBoundingClientRect());
-    }
-  }
-
-  function getInputMeasureMirror() {
-    if (inputMeasureMirror && inputMeasureMirror.isConnected) return inputMeasureMirror;
-    inputMeasureMirror = document.createElement('span');
-    inputMeasureMirror.setAttribute('aria-hidden', 'true');
-    inputMeasureMirror.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;white-space:pre;';
-    document.body.appendChild(inputMeasureMirror);
-    return inputMeasureMirror;
-  }
-
-  function clearInputSelectionOverlay() {
-    inputSelectionOverlay.hidden = true;
-    inputSelectionOverlay.textContent = '';
-    document.documentElement.classList.remove('has-input-selection');
-  }
-
-  function updateInputSelectionOverlay(input) {
-    if (!input || input.tagName !== 'INPUT' || document.activeElement !== input) {
-      clearInputSelectionOverlay();
-      return;
-    }
-    var start = input.selectionStart;
-    var end = input.selectionEnd;
-    if (typeof start !== 'number' || typeof end !== 'number' || end <= start) {
-      clearInputSelectionOverlay();
-      return;
-    }
-    var rect = input.getBoundingClientRect();
-    var cs = getComputedStyle(input);
-    if (rect.width <= 0 || rect.height <= 0 || cs.visibility === 'hidden') {
-      clearInputSelectionOverlay();
-      return;
-    }
-    var mirror = getInputMeasureMirror();
-    var fontProps = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'letterSpacing', 'textTransform', 'fontKerning'];
-    for (var i = 0; i < fontProps.length; i++) mirror.style[fontProps[i]] = cs[fontProps[i]];
-    var value = input.value || '';
-    mirror.textContent = value.substring(0, end);
-    var endWidth = mirror.getBoundingClientRect().width;
-    mirror.textContent = value.substring(0, start);
-    var startWidth = mirror.getBoundingClientRect().width;
-    var borderLeft = parseFloat(cs.borderLeftWidth) || 0;
-    var borderRight = parseFloat(cs.borderRightWidth) || 0;
-    var padLeft = parseFloat(cs.paddingLeft) || 0;
-    var padRight = parseFloat(cs.paddingRight) || 0;
-    var contentLeft = rect.left + borderLeft + padLeft - input.scrollLeft;
-    var clipLeft = rect.left + borderLeft;
-    var clipRight = rect.right - borderRight;
-    var left = Math.max(clipLeft, contentLeft + startWidth);
-    var right = Math.min(clipRight, contentLeft + endWidth);
-    if (right <= left) {
-      clearInputSelectionOverlay();
-      return;
-    }
-    var fontSize = parseFloat(cs.fontSize) || 16;
-    var lineHeight = parseFloat(cs.lineHeight);
-    if (!lineHeight || isNaN(lineHeight)) lineHeight = fontSize * 1.2;
-    var highlightTop = Math.max(0, (rect.height - lineHeight) / 2);
-    inputSelectionOverlay.style.left = rect.left + 'px';
-    inputSelectionOverlay.style.top = rect.top + 'px';
-    inputSelectionOverlay.style.width = rect.width + 'px';
-    inputSelectionOverlay.style.height = rect.height + 'px';
-    inputSelectionOverlay.style.borderRadius = cs.borderRadius;
-    var piece = document.createElement('div');
-    piece.className = 'text-selection-highlight';
-    piece.style.left = (left - rect.left) + 'px';
-    piece.style.top = highlightTop + 'px';
-    piece.style.width = (right - left) + 'px';
-    piece.style.height = lineHeight + 'px';
-    inputSelectionOverlay.textContent = '';
-    inputSelectionOverlay.appendChild(piece);
-    inputSelectionOverlay.hidden = false;
-    document.documentElement.classList.add('has-input-selection');
-  }
-
-  function scheduleSelectionMenu() {
-    if (selectionFrame) return;
-    selectionFrame = window.requestAnimationFrame(function () {
-      selectionFrame = 0;
-      if (menuPressActive) return;
-      var activeInputNow = activeTextInput();
-      updateInputSelectionOverlay(activeInputNow);
-      if (COARSE && COARSE.matches) {
-        if (inputMenuTarget && !inputMenu.hidden) {
-          updateInputMenuButtons();
-          clearSelectionOverlay();
-          hideSelectionMenu();
-          return;
-        }
-        if (activeInputNow && inputHasSelection(activeInputNow)) {
-          clearSelectionOverlay();
-          hideSelectionMenu();
-          showInputMenu(activeInputNow);
-          return;
-        }
-      }
-      var sel = window.getSelection();
-      if (!selectionIsReading(sel)) {
-        clearSelectionOverlay();
-        hideSelectionMenu();
-        hideInputMenu();
-        return;
-      }
-      var range = sel.getRangeAt(0);
-      updateSelectionOverlay(range);
-      if (!COARSE || !COARSE.matches) { hideSelectionMenu(); return; }
-      hideInputMenu();
-      showSelectionMenu(range);
-    });
-  }
-
-  function copySelectedText(text) {
-    lastCopiedText = text;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(function () { legacyCopy(text); });
-      return;
-    }
-    legacyCopy(text);
-  }
-
-  function legacyCopy(text) {
-    var area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    area.style.pointerEvents = 'none';
-    document.body.appendChild(area);
-    area.select();
-    area.setSelectionRange(0, area.value.length);
-    try { document.execCommand('copy'); } catch (e) {}
-    document.body.removeChild(area);
-  }
-
-  function readingBlocks() {
-    var main = document.querySelector('main.book') || document.body;
-    var blocks = Array.prototype.slice.call(
-      main.querySelectorAll('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt')
-    ).filter(function (el) {
-      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style')) return false;
-      if (!el.getClientRects().length) return false;
-      return !!(el.textContent && el.textContent.trim());
-    });
-    var boundaries = main.querySelectorAll('.toc,.book-downloads');
-    var lastBoundary = boundaries[boundaries.length - 1];
-    if (lastBoundary) {
-      var after = blocks.filter(function (el) {
-        return !!(lastBoundary.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
-      });
-      if (after.length) blocks = after;
-    }
-    return blocks;
-  }
-
-  function selectAllReading() {
-    var blocks = readingBlocks();
-    if (!blocks.length) return;
-    var first = blocks[0];
-    var last = blocks[blocks.length - 1];
-    var range = document.createRange();
-    range.setStart(first, 0);
-    range.setEnd(last, last.childNodes.length);
-    var sel = window.getSelection();
-    if (!sel) return;
-    sel.removeAllRanges();
-    sel.addRange(range);
-    scheduleSelectionMenu();
-  }
-
-  function selectCurrentBlock() {
-    var sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0) return;
-    var range = sel.getRangeAt(0);
-    var startEl = selectionElement(range.startContainer);
-    if (!startEl) return;
-    var block = startEl.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
-    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return;
-    var blockRange = document.createRange();
-    blockRange.selectNodeContents(block);
-    sel.removeAllRanges();
-    sel.addRange(blockRange);
-    scheduleSelectionMenu();
-  }
-
-  function searchSelectedText(text) {
-    var input = document.getElementById('book-search-input');
-    if (!input) return false;
-    var query = text.replace(/\s+/g, ' ').trim();
-    if (!query) return false;
-    var sel = window.getSelection();
-    if (sel) sel.removeAllRanges();
-    clearCustomSelection();
-    input.focus();
-    input.value = query;
-    try { input.setSelectionRange(query.length, query.length); } catch (e) {}
-    input.dispatchEvent(new Event('input', {bubbles: true}));
-    return true;
-  }
-
-  function webSearchText(text) {
-    var query = text.replace(/\s+/g, ' ').trim();
-    if (!query) return;
-    window.open('https://www.bing.com/search?q=' + encodeURIComponent(query),
-      '_blank', 'noopener,noreferrer');
-    hideSelectionMenu();
-  }
-
-  function runSelectionAction(action) {
-    if (action === 'copy') {
-      if (!lastSelectedText) return;
-      copySelectedText(lastSelectedText);
-      hideSelectionMenu();
-    } else if (action === 'all-block') {
-      selectCurrentBlock();
-    } else if (action === 'all') {
-      selectAllReading();
-    } else if (action === 'search') {
-      searchSelectedText(lastSelectedText);
-    } else if (action === 'web-search') {
-      webSearchText(lastSelectedText);
-    }
-  }
-
-  function runInputAction(action) {
-    var target = inputMenuTarget;
-    if (!target) return;
-    var value = target.value || '';
-    var start = typeof target.selectionStart === 'number' ? target.selectionStart : 0;
-    var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
-    if (action === 'copy') {
-      if (end > start) copySelectedText(value.substring(start, end));
-      hideInputMenu();
-      target.focus();
-    } else if (action === 'cut') {
-      if (end > start) {
-        copySelectedText(value.substring(start, end));
-        target.value = value.slice(0, start) + value.slice(end);
-        try { target.setSelectionRange(start, start); } catch (e) {}
-        target.dispatchEvent(new Event('input', {bubbles: true}));
-      }
-      hideInputMenu();
-      target.focus();
-    } else if (action === 'paste') {
-      target.focus();
-      pasteIntoInput(target);
-      hideInputMenu();
-    } else if (action === 'all') {
-      target.focus();
-      target.select();
-      try { target.setSelectionRange(0, target.value.length); } catch (e) {}
-      updateInputMenuButtons();
-      showInputMenu(target);
-    }
-  }
-
-  function pasteIntoInput(target) {
-    function insert(text) {
-      if (!target || !target.isConnected) return;
-      var value = target.value || '';
-      var start = typeof target.selectionStart === 'number' ? target.selectionStart : value.length;
-      var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
-      if (typeof target.setRangeText === 'function') {
-        target.setRangeText(text, start, end, 'end');
-      } else {
-        target.value = value.slice(0, start) + text + value.slice(end);
-      }
-      try { target.setSelectionRange(start + text.length, start + text.length); } catch (e) {}
-      target.dispatchEvent(new Event('input', {bubbles: true}));
-    }
-    if (navigator.clipboard && navigator.clipboard.readText) {
-      navigator.clipboard.readText().then(insert).catch(function () {
-        if (lastCopiedText) insert(lastCopiedText);
-        else { try { target.focus(); document.execCommand('paste'); } catch (e) {} }
-      });
-    } else if (lastCopiedText) {
-      insert(lastCopiedText);
-    } else {
-      try { target.focus(); document.execCommand('paste'); } catch (e) {}
-    }
-  }
-
-  function wireTextMenu(menu) {
-    menu.addEventListener('pointerdown', function (event) {
-      var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
-      if (!button) return;
-      menuPressActive = true;
-      if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
-    });
-    menu.addEventListener('click', function (event) {
-      var button = event.target.closest ? event.target.closest('button[data-selection-action]') : null;
-      if (!button) return;
-      event.preventDefault();
-      if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
-      menuPressActive = false;
-      var action = button.getAttribute('data-selection-action');
-      if (menu === inputMenu) {
-        runInputAction(action);
-      } else {
-        runSelectionAction(action);
-        if (action === 'all' || action === 'all-block') scheduleSelectionMenu();
-      }
-    });
-  }
-  wireTextMenu(selectionMenu);
-  wireTextMenu(inputMenu);
-
-  function releaseMenuPress() {
-    if (!menuPressActive) return;
-    if (menuPressTimer) clearTimeout(menuPressTimer);
-    menuPressTimer = window.setTimeout(function () {
-      menuPressTimer = 0;
-      menuPressActive = false;
-      scheduleSelectionMenu();
-    }, 100);
-  }
-  document.addEventListener('pointerup', releaseMenuPress);
-  document.addEventListener('pointercancel', releaseMenuPress);
-
-  document.addEventListener('pointerdown', function (event) {
-    if (inputMenu.hidden) return;
-    if (inputMenu.contains(event.target)) return;
-    hideInputMenu();
-  }, true);
-
-  function clearInputPress() {
-    if (inputPressTimer) { clearTimeout(inputPressTimer); inputPressTimer = 0; }
-    inputPressTarget = null;
-  }
-  document.addEventListener('pointerdown', function (event) {
-    if (event.pointerType !== 'touch' || !COARSE || !COARSE.matches) return;
-    var target = textInputFrom(event.target);
-    if (!target) return;
-    clearInputPress();
-    inputPressTarget = target;
-    inputPressX = event.clientX;
-    inputPressY = event.clientY;
-    inputPressTimer = window.setTimeout(function () {
-      inputPressTimer = 0;
-      var held = inputPressTarget;
-      inputPressTarget = null;
-      if (held) showInputMenu(held);
-    }, 500);
-  });
-  document.addEventListener('pointermove', function (event) {
-    if (!inputPressTimer || !inputPressTarget) return;
-    if (Math.abs(event.clientX - inputPressX) + Math.abs(event.clientY - inputPressY) > 8) {
-      clearInputPress();
-    }
-  });
-  document.addEventListener('pointerup', clearInputPress);
-  document.addEventListener('pointercancel', clearInputPress);
-
-  document.addEventListener('selectionchange', scheduleSelectionMenu);
-  document.addEventListener('selectionchange', function () {
-    updateInputSelectionOverlay(activeTextInput());
-  });
-  document.addEventListener('mouseup', function () {
-    updateInputSelectionOverlay(activeTextInput());
-  });
-  document.addEventListener('touchend', function () {
-    updateInputSelectionOverlay(activeTextInput());
-  });
-  var searchInputForOverlay = document.getElementById('book-search-input');
-  if (searchInputForOverlay) {
-    ['input', 'keyup', 'focus'].forEach(function (name) {
-      searchInputForOverlay.addEventListener(name, function () {
-        updateInputSelectionOverlay(searchInputForOverlay);
-      });
-    });
-    searchInputForOverlay.addEventListener('scroll', function () {
-      updateInputSelectionOverlay(searchInputForOverlay);
-    });
-    searchInputForOverlay.addEventListener('blur', function () {
-      updateInputSelectionOverlay(null);
-    });
-  }
-  window.addEventListener('scroll', function () {
-    if (!selectionMenu.hidden) hideSelectionMenu();
-    scheduleOverlayLayout();
-    refreshInputMenuPosition();
-    updateInputSelectionOverlay(activeTextInput());
-  }, {passive: true});
-  window.addEventListener('resize', function () {
-    refreshInputMenuPosition();
-    updateInputSelectionOverlay(activeTextInput());
-    clearSelectionOverlay();
-    hideSelectionMenu();
-    scheduleSelectionMenu();
-  });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', function () {
-      scheduleOverlayLayout();
-      hideSelectionMenu();
-      refreshInputMenuPosition();
-      updateInputSelectionOverlay(activeTextInput());
-    });
-    window.visualViewport.addEventListener('scroll', function () {
-      scheduleOverlayLayout();
-      hideSelectionMenu();
-      refreshInputMenuPosition();
-      updateInputSelectionOverlay(activeTextInput());
-    });
-  }
-  // Links (notably the download cards) would otherwise start the browser's
-  // native drag-and-drop on movement, which cancels the pointer press before
-  // its drag offset can follow the pointer.
-  document.addEventListener('dragstart', function (event) {
-    if ((pressEl && pressEl.contains(event.target))
-        || (containerEl && containerEl.contains(event.target))) {
-      event.preventDefault();
-    }
-  });
-})();
-</script>
 <script id="book-search-script">
 (function () {
   'use strict';
@@ -3251,156 +4292,6 @@ html[data-theme="dark"]{
   window.addEventListener('scroll', queueViewportSync, {passive: true});
   syncViewportVars();
   updateClearButton();
-})();
-</script>
-<div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
-<script id="site-scrollbar-script">
-(function () {
-  'use strict';
-  var MIN_THUMB = 28;
-
-  // Both the page scrollbar and the search-card scrollbar use this single
-  // formula: track * viewport / content, with the same minimum thumb length.
-  function thumbLength(trackLength, viewportLength, contentLength) {
-    return Math.min(trackLength, Math.max(MIN_THUMB, trackLength * viewportLength / Math.max(contentLength, 1)));
-  }
-
-  function attach(scroller, track, thumb, options) {
-    options = options || {};
-    var dragging = false, dragStartY = 0, dragStartTop = 0;
-    var pressMs = 120, pressHeld = false, pressBottom = false, pressStart = 0, pressTimer = null;
-    function clearPressTimer() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }
-    function finishPress() { clearPressTimer(); if (!pressHeld) thumb.classList.remove('is-pressing'); }
-    function startPress() {
-      clearPressTimer();
-      pressHeld = true; pressBottom = false; pressStart = Date.now();
-      thumb.classList.add('is-pressing');
-      pressTimer = window.setTimeout(function () {
-        pressTimer = null;
-        if (thumb.classList.contains('is-pressing')) { pressBottom = true; if (!pressHeld) finishPress(); }
-      }, pressMs + 80);
-    }
-    function endPress() {
-      if (!pressHeld) return;
-      pressHeld = false;
-      if (pressBottom || Date.now() - pressStart >= pressMs) finishPress();
-    }
-    thumb.addEventListener('transitionend', function (event) {
-      if (event.target !== thumb || event.propertyName !== 'scale') return;
-      if (!thumb.classList.contains('is-pressing')) return;
-      pressBottom = true;
-      if (!pressHeld) finishPress();
-    });
-    function maxScroll() { return Math.max(0, scroller.scrollHeight - scroller.clientHeight); }
-    function isActive() { return !options.isActive || options.isActive(); }
-    function setTop(value) { if (options.setTop) options.setTop(value); else scroller.scrollTop = value; }
-    function update() {
-      if (!isActive()) { track.hidden = true; return; }
-      track.hidden = false;
-      var trackHeight = track.getBoundingClientRect().height;
-      if (!trackHeight || maxScroll() <= 0) { track.hidden = true; return; }
-      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
-      var top = (trackHeight - h) * (scroller.scrollTop / maxScroll());
-      thumb.style.height = h + 'px';
-      thumb.style.translate = '0 ' + top + 'px';
-    }
-
-    (options.scrollTarget || scroller).addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    window.addEventListener('load', update);
-    if (window.ResizeObserver && options.observeResize !== false) {
-      new ResizeObserver(update).observe(options.resizeTarget || scroller);
-    }
-    window.requestAnimationFrame(update);
-    window.setTimeout(update, 0);
-
-    function pointerTop(clientY) {
-      var rect = track.getBoundingClientRect();
-      var h = thumbLength(rect.height, scroller.clientHeight, scroller.scrollHeight);
-      var y = Math.max(0, Math.min(rect.height - h, clientY - rect.top - h / 2));
-      return (y / Math.max(1, rect.height - h)) * maxScroll();
-    }
-
-    thumb.addEventListener('pointerdown', function (event) {
-      if (event.button !== 0) return;
-      dragging = true;
-      dragStartY = event.clientY;
-      dragStartTop = scroller.scrollTop;
-      thumb.classList.add('is-dragging');
-      startPress();
-      if (thumb.setPointerCapture) thumb.setPointerCapture(event.pointerId);
-      event.preventDefault();
-    });
-    thumb.addEventListener('pointermove', function (event) {
-      if (!dragging) return;
-      var trackHeight = track.getBoundingClientRect().height;
-      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
-      var maxTop = trackHeight - h;
-      if (maxTop <= 0 || maxScroll() <= 0) return;
-      setTop(dragStartTop + (event.clientY - dragStartY) * (maxScroll() / maxTop));
-      update();
-    });
-    function endDrag(event) {
-      if (!dragging) return;
-      dragging = false;
-      thumb.classList.remove('is-dragging');
-      if (event && event.pointerId != null && thumb.releasePointerCapture) {
-        try { thumb.releasePointerCapture(event.pointerId); } catch (error) {}
-      }
-    }
-    thumb.addEventListener('pointerup', endDrag);
-    thumb.addEventListener('pointercancel', endDrag);
-    window.addEventListener('pointerup', endPress);
-    window.addEventListener('pointercancel', endPress);
-    window.addEventListener('blur', endPress);
-    track.addEventListener('pointerdown', function (event) {
-      if (event.target !== track) return;
-      startPress();
-      setTop(pointerTop(event.clientY));
-      update();
-      event.preventDefault();
-    });
-    track.addEventListener('wheel', function (event) {
-      if (!event.deltaY) return;
-      setTop(scroller.scrollTop + event.deltaY);
-      update();
-      event.preventDefault();
-    }, { passive: false });
-
-    return { update: update };
-  }
-
-  var root = document.querySelector('[data-book-search]');
-  var panel = root && root.querySelector('.book-search-results');
-  var area = root && root.querySelector('.book-search-scroll');
-  var track = root && root.querySelector('.book-search-scrollbar');
-  var thumb = root && root.querySelector('.book-search-scrollbar-thumb');
-  if (panel && area && track && thumb) {
-    var cardBar = attach(area, track, thumb, {
-      isActive: function () { return !panel.hidden && !panel.classList.contains('is-closing'); },
-      observeResize: true
-    });
-    if (window.MutationObserver) {
-      new MutationObserver(cardBar.update).observe(area.querySelector('.book-search-list'), {
-        childList: true, subtree: true, characterData: true
-      });
-      new MutationObserver(cardBar.update).observe(panel, { attributes: true, attributeFilter: ['hidden', 'class'] });
-    }
-  }
-
-  var pageTrack = document.querySelector('.page-scrollbar');
-  var pageThumb = document.querySelector('.page-scrollbar-thumb');
-  if (pageTrack && pageThumb) {
-    attach(document.documentElement, pageTrack, pageThumb, {
-      scrollTarget: window,
-      observeResize: false,
-      setTop: function (value) {
-        var rootElement = document.documentElement;
-        if (rootElement.scrollTo) rootElement.scrollTo({ top: value, left: 0, behavior: 'instant' });
-        else rootElement.scrollTop = value;
-      }
-    });
-  }
 })();
 </script>
 </body></html>

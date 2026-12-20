@@ -173,12 +173,14 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
    offset and keep their normal text-selection behaviour. */
 @media (hover:hover) and (pointer:fine){
   .is-pressing{-webkit-user-select:none;user-select:none}
+  .book-search-form.is-pressing .book-search-input{-webkit-user-select:text;user-select:text}
 }
 
 /* While a desktop card is actually being dragged, every other element stops
    receiving pointer hover/press so passing over neighbouring cards produces no
    hover frame, text highlight or accidental interaction. */
 html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none!important}
+html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-input{pointer-events:auto!important}
 
 /* A press-driven edge highlight withdraws once the pointer leaves the
    clickable card, because releasing there will not activate the control. */
@@ -196,6 +198,24 @@ html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none
 
 .text-select-menu{position:fixed;z-index:90;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;max-width:calc(100vw - 16px);padding:0;color:var(--ink-soft);font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .text-select-menu[hidden]{display:none}
+.text-select-menu{transform-origin:center center;transition:left .34s cubic-bezier(.2,1.45,.35,1),top .3s cubic-bezier(.2,.9,.3,1)}
+.text-select-menu.is-repositioning{transition:none}
+.text-select-menu.is-entering{animation:text-menu-in .34s cubic-bezier(.22,.8,.3,1) backwards}
+.text-select-menu.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
+.text-select-menu.is-closing button{animation:text-menu-button-out .16s ease-in both}
+@keyframes text-menu-in{0%{opacity:0;scale:.9}58%{opacity:1;scale:1.018}80%{scale:.997}100%{opacity:1;scale:1}}
+@keyframes text-menu-out{0%{opacity:1;translate:0 0;scale:1}100%{opacity:0;translate:0 -7px;scale:.86}}
+@keyframes text-menu-button-out{0%{opacity:1;scale:1}100%{opacity:0;scale:.72}}
+@media (hover:none) and (pointer:coarse){
+  html.touch-reading-select body{-webkit-user-select:none;user-select:none}
+  html.touch-reading-select input,
+  html.touch-reading-select textarea,
+  html.touch-reading-select .book-search-input{-webkit-user-select:none;user-select:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .text-select-menu{transition:none}
+  .text-select-menu.is-entering,.text-select-menu.is-entering button,.text-select-menu.is-closing,.text-select-menu.is-closing button{animation:none}
+}
 .text-select-menu button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;font:inherit;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .text-select-menu button svg{display:block;width:1.5em;height:1.5em;pointer-events:none}
 .text-select-menu button[hidden]{display:none}
@@ -216,6 +236,7 @@ html.has-input-selection .book-search-input::-moz-selection{background:transpare
 .text-selection-overlay{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
 .text-selection-overlay[hidden]{display:none}
 .input-selection-overlay{position:fixed;z-index:30;overflow:hidden;pointer-events:none}
+.book-search-form .input-selection-overlay{position:absolute}
 .input-selection-overlay[hidden]{display:none}
 .text-selection-highlight{position:absolute;pointer-events:none;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px}
 
@@ -461,15 +482,159 @@ html[data-theme="dark"]{
   }
 })();
 </script>
-<h1>Hegel</h1>
-<h2>中文翻译</h2>
-<nav class="toc" aria-label="中文翻译">
-<ol>
-<li class="part"><a href="01%20%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86/%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86.html">01 德国观念论最早的体系纲领</a></li>
-<li class="part"><a href="05%20%E7%B2%BE%E7%A5%9E%E7%8E%B0%E8%B1%A1%E5%AD%A6/%E7%B2%BE%E7%A5%9E%E7%8E%B0%E8%B1%A1%E5%AD%A6.html">05 精神现象学</a></li>
-<li class="part"><a href="06%20%E9%80%BB%E8%BE%91%E5%AD%A6/%E9%80%BB%E8%BE%91%E5%AD%A6.html">06 逻辑学</a></li>
-</ol>
-</nav>
+<div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
+<script id="site-scrollbar-script">
+(function () {
+  'use strict';
+  var MIN_THUMB = 28;
+
+  // Both the page scrollbar and the search-card scrollbar use this single
+  // formula: track * viewport / content, with the same minimum thumb length.
+  function thumbLength(trackLength, viewportLength, contentLength) {
+    return Math.min(trackLength, Math.max(MIN_THUMB, trackLength * viewportLength / Math.max(contentLength, 1)));
+  }
+
+  function attach(scroller, track, thumb, options) {
+    options = options || {};
+    var dragging = false, dragStartY = 0, dragStartTop = 0;
+    var pressMs = 120, pressHeld = false, pressBottom = false, pressStart = 0, pressTimer = null;
+    function clearPressTimer() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }
+    function finishPress() { clearPressTimer(); if (!pressHeld) thumb.classList.remove('is-pressing'); }
+    function startPress() {
+      clearPressTimer();
+      pressHeld = true; pressBottom = false; pressStart = Date.now();
+      thumb.classList.add('is-pressing');
+      pressTimer = window.setTimeout(function () {
+        pressTimer = null;
+        if (thumb.classList.contains('is-pressing')) { pressBottom = true; if (!pressHeld) finishPress(); }
+      }, pressMs + 80);
+    }
+    function endPress() {
+      if (!pressHeld) return;
+      pressHeld = false;
+      if (pressBottom || Date.now() - pressStart >= pressMs) finishPress();
+    }
+    thumb.addEventListener('transitionend', function (event) {
+      if (event.target !== thumb || event.propertyName !== 'scale') return;
+      if (!thumb.classList.contains('is-pressing')) return;
+      pressBottom = true;
+      if (!pressHeld) finishPress();
+    });
+    function maxScroll() { return Math.max(0, scroller.scrollHeight - scroller.clientHeight); }
+    function isActive() { return !options.isActive || options.isActive(); }
+    function setTop(value) { if (options.setTop) options.setTop(value); else scroller.scrollTop = value; }
+    function update() {
+      if (!isActive()) { track.hidden = true; return; }
+      track.hidden = false;
+      var trackHeight = track.getBoundingClientRect().height;
+      if (!trackHeight || maxScroll() <= 0) { track.hidden = true; return; }
+      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
+      var top = (trackHeight - h) * (scroller.scrollTop / maxScroll());
+      thumb.style.height = h + 'px';
+      thumb.style.translate = '0 ' + top + 'px';
+    }
+
+    (options.scrollTarget || scroller).addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    document.addEventListener('DOMContentLoaded', update);
+    window.addEventListener('pageshow', update);
+    if (window.ResizeObserver && options.observeResize !== false) {
+      new ResizeObserver(update).observe(options.resizeTarget || scroller);
+    }
+    window.requestAnimationFrame(update);
+    window.setTimeout(update, 0);
+
+    function pointerTop(clientY) {
+      var rect = track.getBoundingClientRect();
+      var h = thumbLength(rect.height, scroller.clientHeight, scroller.scrollHeight);
+      var y = Math.max(0, Math.min(rect.height - h, clientY - rect.top - h / 2));
+      return (y / Math.max(1, rect.height - h)) * maxScroll();
+    }
+
+    thumb.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0) return;
+      dragging = true;
+      dragStartY = event.clientY;
+      dragStartTop = scroller.scrollTop;
+      thumb.classList.add('is-dragging');
+      startPress();
+      if (thumb.setPointerCapture) thumb.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    thumb.addEventListener('pointermove', function (event) {
+      if (!dragging) return;
+      var trackHeight = track.getBoundingClientRect().height;
+      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
+      var maxTop = trackHeight - h;
+      if (maxTop <= 0 || maxScroll() <= 0) return;
+      setTop(dragStartTop + (event.clientY - dragStartY) * (maxScroll() / maxTop));
+      update();
+    });
+    function endDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      thumb.classList.remove('is-dragging');
+      if (event && event.pointerId != null && thumb.releasePointerCapture) {
+        try { thumb.releasePointerCapture(event.pointerId); } catch (error) {}
+      }
+    }
+    thumb.addEventListener('pointerup', endDrag);
+    thumb.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', endPress);
+    window.addEventListener('pointercancel', endPress);
+    window.addEventListener('blur', endPress);
+    track.addEventListener('pointerdown', function (event) {
+      if (event.target !== track) return;
+      startPress();
+      setTop(pointerTop(event.clientY));
+      update();
+      event.preventDefault();
+    });
+    track.addEventListener('wheel', function (event) {
+      if (!event.deltaY) return;
+      setTop(scroller.scrollTop + event.deltaY);
+      update();
+      event.preventDefault();
+    }, { passive: false });
+
+    return { update: update };
+  }
+
+  var root = document.querySelector('[data-book-search]');
+  var panel = root && root.querySelector('.book-search-results');
+  var area = root && root.querySelector('.book-search-scroll');
+  var track = root && root.querySelector('.book-search-scrollbar');
+  var thumb = root && root.querySelector('.book-search-scrollbar-thumb');
+  if (panel && area && track && thumb) {
+    var cardBar = attach(area, track, thumb, {
+      isActive: function () { return !panel.hidden && !panel.classList.contains('is-closing'); },
+      observeResize: true
+    });
+    if (window.MutationObserver) {
+      new MutationObserver(cardBar.update).observe(area.querySelector('.book-search-list'), {
+        childList: true, subtree: true, characterData: true
+      });
+      new MutationObserver(cardBar.update).observe(panel, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
+  }
+
+  var pageTrack = document.querySelector('.page-scrollbar');
+  var pageThumb = document.querySelector('.page-scrollbar-thumb');
+  if (pageTrack && pageThumb) {
+    attach(document.documentElement, pageTrack, pageThumb, {
+      scrollTarget: window,
+      observeResize: true,
+      resizeTarget: document.body || document.documentElement,
+      setTop: function (value) {
+        var rootElement = document.documentElement;
+        if (rootElement.scrollTo) rootElement.scrollTo({ top: value, left: 0, behavior: 'instant' });
+        else rootElement.scrollTop = value;
+      }
+    });
+  }
+})();
+</script>
 <script id="site-press-script">
 (function () {
   'use strict';
@@ -739,8 +904,6 @@ html[data-theme="dark"]{
   // covered without re-binding after every search.
   document.addEventListener('pointerdown', function (event) {
     if (event.button !== undefined && event.button !== 0) return;
-    if (event.pointerType !== 'touch' && event.target && event.target.closest
-        && event.target.closest('.book-search-input')) return;
     var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
     if (!target) return;
     clearFallback();
@@ -896,6 +1059,10 @@ html[data-theme="dark"]{
   // Touch long-press menus are suppressed on touch devices; text inputs get
   // their own custom paste/selection toolbar below.
   var COARSE = window.matchMedia ? window.matchMedia('(hover:none) and (pointer:coarse)') : null;
+  if (COARSE && COARSE.matches && document.querySelector('[data-book-search]')
+      && (document.caretRangeFromPoint || document.caretPositionFromPoint)) {
+    document.documentElement.classList.add('touch-reading-select');
+  }
   var lastPointerType = '';
   var lastTouchAt = 0;
   var touchStartAt = 0;
@@ -1008,7 +1175,8 @@ html[data-theme="dark"]{
   inputSelectionOverlay.className = 'input-selection-overlay';
   inputSelectionOverlay.hidden = true;
   inputSelectionOverlay.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(inputSelectionOverlay);
+  var inputSelectionHost = document.querySelector('.book-search-form');
+  (inputSelectionHost || document.body).appendChild(inputSelectionOverlay);
   var inputMeasureMirror = null;
   var lastSelectedText = '';
   var lastCopiedText = '';
@@ -1031,11 +1199,12 @@ html[data-theme="dark"]{
   var readingDragging = false;
 
   function hideSelectionMenu() {
-    selectionMenu.hidden = true;
+    selectionMenuPlacement = null;
+    concealMenu(selectionMenu);
   }
 
   function hideInputMenu() {
-    inputMenu.hidden = true;
+    concealMenu(inputMenu);
     inputMenuTarget = null;
   }
 
@@ -1062,26 +1231,333 @@ html[data-theme="dark"]{
     return rangeIsReading(sel.getRangeAt(0));
   }
 
-  function positionTextMenu(menu, rect) {
-    menu.hidden = false;
+  function menuOpen(menu) {
+    return !!(menu && !menu.hidden && !menu.classList.contains('is-closing'));
+  }
+
+  function revealMenu(menu) {
+    if (menu._hideTimer) { clearTimeout(menu._hideTimer); menu._hideTimer = 0; }
+    var wasHidden = menu.hidden;
+    var wasClosing = menu.classList.contains('is-closing');
+    menu.classList.remove('is-closing');
+    menu._fresh = wasHidden || wasClosing;
+    if (wasHidden) {
+      menu.hidden = false;
+      menu._w = 0;
+      menu._h = 0;
+      menu.classList.add('is-entering');
+    }
+  }
+
+  function concealMenu(menu) {
+    if (!menu || menu.hidden) return;
+    if (menu.classList.contains('is-closing')) return;
+    if (menu._hideTimer) { clearTimeout(menu._hideTimer); menu._hideTimer = 0; }
+    menu.classList.remove('is-entering');
+    menu.classList.add('is-closing');
+    menu._hideTimer = window.setTimeout(function () {
+      menu._hideTimer = 0;
+      if (menu.classList.contains('is-closing')) {
+        menu.hidden = true;
+        menu._w = 0;
+        menu._h = 0;
+        menu.classList.remove('is-closing');
+        menu.classList.remove('is-entering');
+      }
+    }, 230);
+  }
+
+  function positionTextMenu(menu, rect, snap) {
+    revealMenu(menu);
     var vv = window.visualViewport;
     var vw = vv ? vv.width : window.innerWidth;
     var vh = vv ? vv.height : window.innerHeight;
     var vx = vv ? vv.offsetLeft : 0;
     var vy = vv ? vv.offsetTop : 0;
-    var mw = menu.offsetWidth;
-    var mh = menu.offsetHeight;
+    var mw = menu._w;
+    var mh = menu._h;
+    if (!mw || !mh) {
+      var visibleButtons = menu.querySelectorAll('button:not([hidden])').length;
+      var menuStyle = window.getComputedStyle(menu);
+      var gapText = menuStyle.columnGap || menuStyle.gap || '0px';
+      var menuGap = parseFloat(gapText);
+      if (visibleButtons && isFinite(menuGap)) {
+        mw = visibleButtons * 44 + (visibleButtons - 1) * menuGap;
+        mh = 44;
+      } else {
+        mw = menu.offsetWidth;
+        mh = menu.offsetHeight;
+      }
+      menu._w = mw;
+      menu._h = mh;
+    }
     var left = rect.left + rect.width / 2 - mw / 2;
     var minLeft = vx + 8;
     var maxLeft = Math.max(minLeft, vx + vw - mw - 8);
     left = Math.min(maxLeft, Math.max(minLeft, left));
-    var top = rect.top - mh - 10;
-    if (top < vy + 8) top = rect.bottom + 10;
+    var top;
+    if (rect.forceTop != null) {
+      top = rect.forceTop;
+    } else if (rect.forceBelow) {
+      top = rect.bottom + 10;
+    } else {
+      top = rect.top - mh - 10;
+      if (top < vy + 8) top = rect.bottom + 10;
+    }
     var minTop = vy + 8;
+    if (rect.minTop != null) minTop = Math.max(minTop, rect.minTop);
     var maxTop = Math.max(minTop, vy + vh - mh - 8);
     top = Math.min(maxTop, Math.max(minTop, top));
-    menu.style.left = Math.round(left) + 'px';
-    menu.style.top = Math.round(top) + 'px';
+    var leftValue = Math.round(left) + 'px';
+    var topValue = Math.round(top) + 'px';
+    var snapPosition = !!snap || !!menu._fresh;
+    menu._fresh = false;
+    if (snapPosition) menu.classList.add('is-repositioning');
+    if (menu.style.left !== leftValue) menu.style.left = leftValue;
+    if (menu.style.top !== topValue) menu.style.top = topValue;
+    if (snapPosition) {
+      void menu.offsetWidth;
+      window.requestAnimationFrame(function () {
+        if (!menu._fresh) menu.classList.remove('is-repositioning');
+      });
+    }
+  }
+
+  var selectionMenuPositionFrame = 0;
+  var customOverlayFrame = 0;
+  var selectionMenuPlacement = null;
+  var selectionMenuBarBottom = 0;
+  var selectionOverlayPieces = new Map();
+  var selectionVisibleBounds = {count: 0, left: 0, right: 0};
+  var selectionStartCache = {node: null, offset: -1, left: 0, top: 0, width: 0, height: 0};
+  var selectionEndCache = {node: null, offset: -1, left: 0, top: 0, width: 0, height: 0};
+
+  function selectionStartRect(range) {
+    if (!range) return null;
+    var node = range.startContainer;
+    var offset = range.startOffset;
+    var cache = selectionStartCache;
+    if (cache.node === node && cache.offset === offset) {
+      var csx = window.scrollX || window.pageXOffset || 0;
+      var csy = window.scrollY || window.pageYOffset || 0;
+      var ctop = cache.top - csy;
+      return {left: cache.left - csx, top: ctop, width: cache.width,
+              height: cache.height, bottom: ctop + cache.height};
+    }
+    var temp = document.createRange();
+    var r = null;
+    if (node && node.nodeType === 3) {
+      var len = node.nodeValue ? node.nodeValue.length : 0;
+      if (offset < len) {
+        temp.setStart(node, offset);
+        temp.setEnd(node, Math.min(len, offset + 1));
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) {
+        var parent = node.parentElement;
+        r = parent ? parent.getBoundingClientRect() : null;
+      }
+    } else if (node && node.nodeType === 1) {
+      var child = node.childNodes[Math.min(offset, node.childNodes.length - 1)];
+      if (child && child.nodeType === 3 && child.nodeValue && child.nodeValue.length) {
+        temp.setStart(child, 0);
+        temp.setEnd(child, 1);
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) {
+        var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+        var tn;
+        while ((tn = walker.nextNode())) {
+          if (!tn.nodeValue || !tn.nodeValue.trim()) continue;
+          temp.setStart(tn, 0);
+          temp.setEnd(tn, Math.min(1, tn.nodeValue.length));
+          r = temp.getBoundingClientRect();
+          if (r && (r.width || r.height)) break;
+        }
+      }
+      if (!r || (!r.width && !r.height)) r = node.getBoundingClientRect();
+    }
+    if (!r) return null;
+    var sx0 = window.scrollX || window.pageXOffset || 0;
+    var sy0 = window.scrollY || window.pageYOffset || 0;
+    cache.node = node;
+    cache.offset = offset;
+    cache.left = r.left + sx0;
+    cache.top = r.top + sy0;
+    cache.width = r.width;
+    cache.height = r.height;
+    return {left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.top + r.height};
+  }
+
+  function scheduleCustomSelectionOverlayRefresh() {
+    if (customOverlayFrame) return;
+    customOverlayFrame = window.requestAnimationFrame(function () {
+      customOverlayFrame = 0;
+      if (customSelectionRange && !customSelectionRange.collapsed) {
+        updateSelectionOverlay(customSelectionRange);
+      }
+    });
+  }
+
+  function selectionEndRect(range) {
+    if (!range) return null;
+    var node = range.endContainer;
+    var offset = range.endOffset;
+    var cache = selectionEndCache;
+    if (cache.node === node && cache.offset === offset) {
+      var csx = window.scrollX || window.pageXOffset || 0;
+      var csy = window.scrollY || window.pageYOffset || 0;
+      var ctop = cache.top - csy;
+      return {left: cache.left - csx, top: ctop, width: cache.width,
+              height: cache.height, bottom: ctop + cache.height};
+    }
+    var temp = document.createRange();
+    var r = null;
+    if (node && node.nodeType === 3) {
+      if (offset > 0) {
+        temp.setStart(node, offset - 1);
+        temp.setEnd(node, offset);
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) {
+        var prev = node.previousSibling;
+        while (prev && !(prev.nodeType === 3 && prev.nodeValue && prev.nodeValue.length)) prev = prev.previousSibling;
+        if (prev) {
+          temp.setStart(prev, Math.max(0, prev.nodeValue.length - 1));
+          temp.setEnd(prev, prev.nodeValue.length);
+          r = temp.getBoundingClientRect();
+        }
+      }
+      if (!r || (!r.width && !r.height)) {
+        var parent = node.parentElement;
+        r = parent ? parent.getBoundingClientRect() : null;
+      }
+    } else if (node && node.nodeType === 1) {
+      var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+      var last = null, tn;
+      while ((tn = walker.nextNode())) {
+        if (tn.nodeValue && tn.nodeValue.trim()) last = tn;
+      }
+      if (last) {
+        temp.setStart(last, Math.max(0, last.nodeValue.length - 1));
+        temp.setEnd(last, last.nodeValue.length);
+        r = temp.getBoundingClientRect();
+      }
+      if (!r || (!r.width && !r.height)) r = node.getBoundingClientRect();
+    }
+    if (!r) return null;
+    var sx0 = window.scrollX || window.pageXOffset || 0;
+    var sy0 = window.scrollY || window.pageYOffset || 0;
+    cache.node = node;
+    cache.offset = offset;
+    cache.left = r.left + sx0;
+    cache.top = r.top + sy0;
+    cache.width = r.width;
+    cache.height = r.height;
+    return {left: r.left, top: r.top, width: r.width, height: r.height, bottom: r.top + r.height};
+  }
+
+  function selectionMenuCenterX(range, startRect, endRect, fallbackCenter) {
+    if (endRect) {
+      var multiLine = Math.abs(endRect.top - startRect.top) >= Math.max(6, startRect.height * 0.5);
+      if (multiLine) {
+        var sc = range.startContainer, ec = range.endContainer;
+        var sEl = readingBlockFrom(sc && sc.nodeType === 1 ? sc : (sc ? sc.parentElement : null));
+        var eEl = readingBlockFrom(ec && ec.nodeType === 1 ? ec : (ec ? ec.parentElement : null));
+        var left = Infinity, right = -Infinity;
+        if (sEl) {
+          var sr = sEl.getBoundingClientRect();
+          if (sr.width) { left = Math.min(left, sr.left); right = Math.max(right, sr.right); }
+        }
+        if (eEl) {
+          var er = eEl.getBoundingClientRect();
+          if (er.width) { left = Math.min(left, er.left); right = Math.max(right, er.right); }
+        }
+        if (right > left) return (left + right) / 2;
+      } else {
+        return (startRect.left + endRect.left + endRect.width) / 2;
+        }
+    }
+    if (selectionOverlayActive && selectionVisibleBounds.count > 0) {
+      var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+      return (selectionVisibleBounds.left + selectionVisibleBounds.right) / 2 - sx;
+    }
+    if (customSelectionRange !== range) {
+      try {
+        var b = range.getBoundingClientRect();
+        if (b && (b.width || b.height)) return b.left + b.width / 2;
+      } catch (e) {}
+    }
+    return fallbackCenter;
+  }
+
+  function selectionMenuAnchor(range) {
+    var rect = selectionStartRect(range);
+    if (!rect) return null;
+    var vv = window.visualViewport;
+    var vx = vv ? vv.offsetLeft : 0;
+    var vy = vv ? vv.offsetTop : 0;
+    var vw = vv ? vv.width : window.innerWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    var mh = selectionMenu._h || selectionMenu.offsetHeight || 44;
+    var searchForm = document.querySelector('.book-search-form');
+    if (searchForm && (!selectionMenuBarBottom || !menuOpen(selectionMenu))) {
+      selectionMenuBarBottom = searchForm.getBoundingClientRect().bottom;
+    }
+    var minTop = searchForm ? selectionMenuBarBottom + 10 : vy + 8;
+    var maxTop = Math.max(minTop, vy + vh - mh - 8);
+    var endRect = selectionEndRect(range);
+    var centerX = selectionMenuCenterX(range, rect, endRect, vx + vw / 2);
+    var aboveTop = rect.top - mh - 10;
+    var belowTop = rect.bottom + 10;
+    var fresh = !menuOpen(selectionMenu) || selectionMenuPlacement === null;
+    if (fresh) {
+      if (aboveTop >= minTop && aboveTop <= maxTop) {
+        selectionMenuPlacement = 'above';
+      } else if (aboveTop < minTop && belowTop >= minTop && belowTop <= maxTop) {
+        selectionMenuPlacement = 'below';
+      } else {
+        selectionMenuPlacement = 'dock';
+      }
+    } else if (selectionMenuPlacement === 'below') {
+      if (aboveTop >= minTop + 6 && aboveTop <= maxTop) selectionMenuPlacement = 'above';
+    } else if (aboveTop >= minTop && aboveTop <= maxTop) {
+      selectionMenuPlacement = 'above';
+    } else {
+      selectionMenuPlacement = 'dock';
+    }
+    if (selectionMenuPlacement === 'below') {
+      if (belowTop >= minTop && belowTop <= maxTop) {
+        return {left: centerX, width: 0, forceTop: belowTop, minTop: minTop};
+      }
+      selectionMenuPlacement = (aboveTop >= minTop && aboveTop <= maxTop) ? 'above' : 'dock';
+    }
+    if (selectionMenuPlacement === 'above') {
+      return {left: centerX, width: 0, forceTop: aboveTop, minTop: minTop};
+    }
+    return {left: centerX, width: 0, forceTop: minTop, minTop: minTop};
+  }
+
+  function refreshSelectionMenuPosition() {
+    if (!menuOpen(selectionMenu)) return;
+    selectionMenuBarBottom = 0;
+    var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
+    if (!range) {
+      var sel = window.getSelection();
+      if (selectionIsReading(sel)) range = sel.getRangeAt(0);
+    }
+    if (!range) return;
+    showSelectionMenu(range, lastSelectedText || range.toString());
+  }
+
+  function scheduleSelectionMenuPositionRefresh() {
+    if (selectionMenuPositionFrame) return;
+    selectionMenuPositionFrame = window.requestAnimationFrame(function () {
+      selectionMenuPositionFrame = window.requestAnimationFrame(function () {
+        selectionMenuPositionFrame = 0;
+        refreshSelectionMenuPosition();
+      });
+    });
   }
 
   function showSelectionMenu(range, text) {
@@ -1091,11 +1567,8 @@ html[data-theme="dark"]{
     }
     if (!text.trim()) { hideSelectionMenu(); return; }
     lastSelectedText = text;
-    var rect = range.getBoundingClientRect();
-    if ((!rect || (!rect.width && !rect.height)) && range.getClientRects().length) {
-      rect = range.getClientRects()[0];
-    }
-    positionTextMenu(selectionMenu, rect);
+    var anchor = selectionMenuAnchor(range);
+    if (anchor) positionTextMenu(selectionMenu, anchor);
   }
 
   function clearSelectionOverlay() {
@@ -1108,29 +1581,43 @@ html[data-theme="dark"]{
 
   function layoutSelectionOverlay() {
     if (!selectionOverlayActive) return;
-    var sx = window.scrollX || window.pageXOffset || 0;
-    var sy = window.scrollY || window.pageYOffset || 0;
+    var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+    var sy = Math.round(window.scrollY || window.pageYOffset || 0);
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var minX = sx - 120;
     var maxX = sx + vw + 120;
     var minY = sy - 120;
     var maxY = sy + vh + 120;
-    var fragment = document.createDocumentFragment();
+    var nextPieces = new Map();
+    var visCount = 0, visLeft = Infinity, visRight = -Infinity;
     for (var i = 0; i < selectionOverlayRects.length; i++) {
       var rect = selectionOverlayRects[i];
       if (rect.left > maxX || rect.left + rect.width < minX
           || rect.top > maxY || rect.top + rect.height < minY) continue;
-      var piece = document.createElement('div');
-      piece.className = 'text-selection-highlight';
-      piece.style.left = rect.left + 'px';
-      piece.style.top = rect.top + 'px';
-      piece.style.width = rect.width + 'px';
-      piece.style.height = rect.height + 'px';
-      fragment.appendChild(piece);
+      var rectRight = rect.left + rect.width;
+      if (rect.left < visLeft) visLeft = rect.left;
+      if (rectRight > visRight) visRight = rectRight;
+      visCount++;
+      var key = rect.left + ',' + rect.top + ',' + rect.width + ',' + rect.height;
+      var piece = selectionOverlayPieces.get(key);
+      if (!piece) {
+        piece = document.createElement('div');
+        piece.className = 'text-selection-highlight';
+        piece.style.cssText = 'left:' + rect.left + 'px;top:' + rect.top + 'px;width:'
+          + rect.width + 'px;height:' + rect.height + 'px';
+      }
+      if (piece.parentNode !== selectionOverlay) selectionOverlay.appendChild(piece);
+      nextPieces.set(key, piece);
     }
-    selectionOverlay.textContent = '';
-    selectionOverlay.appendChild(fragment);
+    selectionOverlayPieces.forEach(function (piece, key) {
+      if (nextPieces.has(key)) return;
+      if (piece.parentNode === selectionOverlay) selectionOverlay.removeChild(piece);
+    });
+    selectionOverlayPieces = nextPieces;
+    selectionVisibleBounds.count = visCount;
+    selectionVisibleBounds.left = visCount ? visLeft : 0;
+    selectionVisibleBounds.right = visCount ? visRight : 0;
   }
 
   function scheduleOverlayLayout() {
@@ -1141,38 +1628,91 @@ html[data-theme="dark"]{
     });
   }
 
+  var selectionBlockCache = null;
+  var selectionBlockMaxHeight = 0;
+  var selectionBlockCacheRoot = null;
+
+  function buildSelectionBlockCache() {
+    var main = document.querySelector('main.book') || document.body;
+    var all = main.querySelectorAll('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+    var sy = Math.round(window.scrollY || window.pageYOffset || 0);
+    var list = [];
+    var maxH = 0;
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style')) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      var top = r.top + sy;
+      var bottom = r.bottom + sy;
+      if (bottom - top > maxH) maxH = bottom - top;
+      list.push({el: el, top: top, bottom: bottom});
+    }
+    list.sort(function (a, b) { return a.top - b.top; });
+    selectionBlockCache = list;
+    selectionBlockMaxHeight = maxH;
+    selectionBlockCacheRoot = main;
+  }
+
   function selectionTextRects(range) {
-    var root = range.commonAncestorContainer;
-    if (root.nodeType === 3) root = root.parentNode;
-    if (!root) return [];
-    var sx = window.scrollX || window.pageXOffset || 0;
-    var sy = window.scrollY || window.pageYOffset || 0;
+    var main = document.querySelector('main.book') || document.body;
+    if (!selectionBlockCache || selectionBlockCacheRoot !== main) buildSelectionBlockCache();
+    var cache = selectionBlockCache;
+    if (!cache.length) return [];
+    var sx = Math.round(window.scrollX || window.pageXOffset || 0);
+    var sy = Math.round(window.scrollY || window.pageYOffset || 0);
+    var vv = window.visualViewport;
+    var vy = vv ? Math.round(vv.offsetTop) : 0;
+    var vh = vv ? Math.round(vv.height) : window.innerHeight;
+    var viewTop = sy + vy - 160;
+    var viewBottom = sy + vy + vh + 160;
+    var lo = 0, hi = cache.length;
+    var lowerBound = viewTop - selectionBlockMaxHeight;
+    while (lo < hi) {
+      var mid = (lo + hi) >> 1;
+      if (cache[mid].top < lowerBound) lo = mid + 1;
+      else hi = mid;
+    }
+    var seen = typeof Set === 'function' ? new Set() : null;
     var rects = [];
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (!node.nodeValue || !node.nodeValue.trim()) continue;
-      try {
-        if (!range.intersectsNode(node)) continue;
-      } catch (e) { continue; }
-      var start = node === range.startContainer ? range.startOffset : 0;
-      var end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
-      if (start >= end) continue;
-      var selected = node.nodeValue.slice(start, end);
-      if (!selected.trim()) continue;
-      start += selected.length - selected.trimStart().length;
-      end -= selected.length - selected.trimEnd().length;
-      if (start >= end) continue;
-      var part = document.createRange();
-      try {
-        part.setStart(node, start);
-        part.setEnd(node, end);
-      } catch (e) { continue; }
-      var pieces = part.getClientRects();
-      for (var i = 0; i < pieces.length; i++) {
-        var r = pieces[i];
-        if (r.width <= 0 || r.height <= 0) continue;
-        rects.push({left: r.left + sx, top: r.top + sy, width: r.width, height: r.height});
+    for (var bi = lo; bi < cache.length; bi++) {
+      var block = cache[bi];
+      if (block.top > viewBottom) break;
+      if (block.bottom < viewTop) continue;
+      var el = block.el;
+      if (!range.intersectsNode(el)) continue;
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !node.nodeValue.trim()) continue;
+        if (seen) {
+          if (seen.has(node)) continue;
+          seen.add(node);
+        }
+        try {
+          if (!range.intersectsNode(node)) continue;
+        } catch (e) { continue; }
+        var start = node === range.startContainer ? range.startOffset : 0;
+        var end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
+        if (start >= end) continue;
+        var selected = node.nodeValue.slice(start, end);
+        if (!selected.trim()) continue;
+        start += selected.length - selected.trimStart().length;
+        end -= selected.length - selected.trimEnd().length;
+        if (start >= end) continue;
+        var part = document.createRange();
+        try {
+          part.setStart(node, start);
+          part.setEnd(node, end);
+        } catch (e) { continue; }
+        var pieces = part.getClientRects();
+        for (var i = 0; i < pieces.length; i++) {
+          var r = pieces[i];
+          if (r.width <= 0 || r.height <= 0) continue;
+          rects.push({left: Math.round(r.left + sx), top: Math.round(r.top + sy),
+                      width: Math.round(r.width), height: Math.round(r.height)});
+        }
       }
     }
     rects.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
@@ -1185,7 +1725,7 @@ html[data-theme="dark"]{
         var right = Math.max(prev.left + prev.width, rect.left + rect.width);
         prev.width = right - prev.left;
       } else {
-        merged.push(rect);
+        merged.push({left: rect.left, top: rect.top, width: rect.width, height: rect.height});
       }
     }
     return merged;
@@ -1197,12 +1737,13 @@ html[data-theme="dark"]{
     selectionOverlayRects = list;
     selectionOverlayActive = true;
     selectionOverlay.hidden = false;
-    document.documentElement.classList.add('has-custom-selection');
+    if (!customSelectionRange) document.documentElement.classList.add('has-custom-selection');
     layoutSelectionOverlay();
   }
 
   function clearCustomSelection() {
     customSelectionRange = null;
+    lastSelectedText = '';
     clearSelectionOverlay();
     hideSelectionMenu();
   }
@@ -1210,9 +1751,13 @@ html[data-theme="dark"]{
   function applyCustomSelection(range) {
     if (!range || range.collapsed) return;
     customSelectionRange = range;
-    lastSelectedText = range.toString();
     updateSelectionOverlay(range);
-    if (COARSE && COARSE.matches) showSelectionMenu(range, lastSelectedText);
+    if (COARSE && COARSE.matches) {
+      var menuText = menuOpen(selectionMenu) ? lastSelectedText : '';
+      if (!menuText || !menuText.trim()) menuText = range.toString();
+      lastSelectedText = menuText;
+      showSelectionMenu(range, menuText);
+    }
   }
 
   function caretRangeAtPoint(x, y) {
@@ -1253,15 +1798,19 @@ html[data-theme="dark"]{
     var end = offset;
     if (window.Intl && Intl.Segmenter) {
       try {
-        var segmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
-        var segments = segmenter.segment(text)[Symbol.iterator]();
+        if (!wordSegmenter) wordSegmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
+        var segmenter = wordSegmenter;
+        var segFrom = Math.max(0, offset - 64);
+        var segTo = Math.min(text.length, offset + 64);
+        var segments = segmenter.segment(text.slice(segFrom, segTo))[Symbol.iterator]();
         var item;
         while (!(item = segments.next()).done) {
           var part = item.value;
-          if (offset >= part.index && offset < part.index + part.segment.length) {
+          var partStart = part.index + segFrom;
+          if (offset >= partStart && offset < partStart + part.segment.length) {
             if (part.isWordLike) {
-              start = part.index;
-              end = part.index + part.segment.length;
+              start = partStart;
+              end = partStart + part.segment.length;
             }
             break;
           }
@@ -1322,15 +1871,17 @@ html[data-theme="dark"]{
   function showInputMenu(target) {
     if (!COARSE || !COARSE.matches) return;
     inputMenuTarget = target;
+    inputMenu._w = 0;
+    inputMenu._h = 0;
     if (document.activeElement !== target) {
       try { target.focus({preventScroll: true}); } catch (e) { target.focus(); }
     }
     updateInputMenuButtons();
-    positionTextMenu(inputMenu, target.getBoundingClientRect());
+    positionTextMenu(inputMenu, target.getBoundingClientRect(), true);
   }
 
   function refreshInputMenuPosition() {
-    if (inputMenuTarget && !inputMenu.hidden) {
+    if (inputMenuTarget && menuOpen(inputMenu)) {
       positionTextMenu(inputMenu, inputMenuTarget.getBoundingClientRect());
     }
   }
@@ -1361,9 +1912,26 @@ html[data-theme="dark"]{
       clearInputSelectionOverlay();
       return;
     }
-    var rect = input.getBoundingClientRect();
     var cs = getComputedStyle(input);
-    if (rect.width <= 0 || rect.height <= 0 || cs.visibility === 'hidden') {
+    // Inside the search form the overlay is a child of the form itself.  Its
+    // layout coordinates stay fixed while the form scales, drags, rebounds or
+    // follows the visual viewport, so the highlight travels with the text.
+    var form = input.closest ? input.closest('.book-search-form') : null;
+    var inForm = !!(form && inputSelectionOverlay.parentNode === form);
+    var originLeft, originTop, boxWidth, boxHeight;
+    if (inForm) {
+      originLeft = input.offsetLeft;
+      originTop = input.offsetTop;
+      boxWidth = input.offsetWidth;
+      boxHeight = input.offsetHeight;
+    } else {
+      var rect = input.getBoundingClientRect();
+      originLeft = rect.left;
+      originTop = rect.top;
+      boxWidth = rect.width;
+      boxHeight = rect.height;
+    }
+    if (boxWidth <= 0 || boxHeight <= 0 || cs.visibility === 'hidden') {
       clearInputSelectionOverlay();
       return;
     }
@@ -1378,10 +1946,9 @@ html[data-theme="dark"]{
     var borderLeft = parseFloat(cs.borderLeftWidth) || 0;
     var borderRight = parseFloat(cs.borderRightWidth) || 0;
     var padLeft = parseFloat(cs.paddingLeft) || 0;
-    var padRight = parseFloat(cs.paddingRight) || 0;
-    var contentLeft = rect.left + borderLeft + padLeft - input.scrollLeft;
-    var clipLeft = rect.left + borderLeft;
-    var clipRight = rect.right - borderRight;
+    var contentLeft = originLeft + borderLeft + padLeft - input.scrollLeft;
+    var clipLeft = originLeft + borderLeft;
+    var clipRight = originLeft + boxWidth - borderRight;
     var left = Math.max(clipLeft, contentLeft + startWidth);
     var right = Math.min(clipRight, contentLeft + endWidth);
     if (right <= left) {
@@ -1391,15 +1958,15 @@ html[data-theme="dark"]{
     var fontSize = parseFloat(cs.fontSize) || 16;
     var lineHeight = parseFloat(cs.lineHeight);
     if (!lineHeight || isNaN(lineHeight)) lineHeight = fontSize * 1.2;
-    var highlightTop = Math.max(0, (rect.height - lineHeight) / 2);
-    inputSelectionOverlay.style.left = rect.left + 'px';
-    inputSelectionOverlay.style.top = rect.top + 'px';
-    inputSelectionOverlay.style.width = rect.width + 'px';
-    inputSelectionOverlay.style.height = rect.height + 'px';
+    var highlightTop = Math.max(0, (boxHeight - lineHeight) / 2);
+    inputSelectionOverlay.style.left = originLeft + 'px';
+    inputSelectionOverlay.style.top = originTop + 'px';
+    inputSelectionOverlay.style.width = boxWidth + 'px';
+    inputSelectionOverlay.style.height = boxHeight + 'px';
     inputSelectionOverlay.style.borderRadius = cs.borderRadius;
     var piece = document.createElement('div');
     piece.className = 'text-selection-highlight';
-    piece.style.left = (left - rect.left) + 'px';
+    piece.style.left = (left - originLeft) + 'px';
     piece.style.top = highlightTop + 'px';
     piece.style.width = (right - left) + 'px';
     piece.style.height = lineHeight + 'px';
@@ -1417,7 +1984,7 @@ html[data-theme="dark"]{
       var activeInputNow = activeTextInput();
       updateInputSelectionOverlay(activeInputNow);
       if (COARSE && COARSE.matches) {
-        if (inputMenuTarget && !inputMenu.hidden) {
+        if (inputMenuTarget && menuOpen(inputMenu)) {
           updateInputMenuButtons();
           clearSelectionOverlay();
           hideSelectionMenu();
@@ -1432,6 +1999,10 @@ html[data-theme="dark"]{
       }
       var sel = window.getSelection();
       if (!selectionIsReading(sel)) {
+        if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+          hideInputMenu();
+          return;
+        }
         clearSelectionOverlay();
         hideSelectionMenu();
         hideInputMenu();
@@ -1441,7 +2012,8 @@ html[data-theme="dark"]{
       updateSelectionOverlay(range);
       if (!COARSE || !COARSE.matches) { hideSelectionMenu(); return; }
       hideInputMenu();
-      showSelectionMenu(range);
+      lastSelectedText = sel.toString();
+      if (!menuOpen(selectionMenu)) showSelectionMenu(range, lastSelectedText);
     });
   }
 
@@ -1496,6 +2068,11 @@ html[data-theme="dark"]{
     var range = document.createRange();
     range.setStart(first, 0);
     range.setEnd(last, last.childNodes.length);
+    if (COARSE && COARSE.matches) {
+      applyCustomSelection(range);
+      scheduleSelectionMenu();
+      return;
+    }
     var sel = window.getSelection();
     if (!sel) return;
     sel.removeAllRanges();
@@ -1504,17 +2081,28 @@ html[data-theme="dark"]{
   }
 
   function selectCurrentBlock() {
-    var sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0) return;
-    var range = sel.getRangeAt(0);
+    var range = null;
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      range = customSelectionRange;
+    } else {
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount) range = sel.getRangeAt(0);
+    }
+    if (!range) return;
     var startEl = selectionElement(range.startContainer);
     if (!startEl) return;
     var block = startEl.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
     if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return;
     var blockRange = document.createRange();
     blockRange.selectNodeContents(block);
-    sel.removeAllRanges();
-    sel.addRange(blockRange);
+    if (COARSE && COARSE.matches) {
+      applyCustomSelection(blockRange);
+      return;
+    }
+    var sel2 = window.getSelection();
+    if (!sel2) return;
+    sel2.removeAllRanges();
+    sel2.addRange(blockRange);
     scheduleSelectionMenu();
   }
 
@@ -1542,6 +2130,9 @@ html[data-theme="dark"]{
   }
 
   function runSelectionAction(action) {
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      lastSelectedText = customSelectionRange.toString();
+    }
     if (action === 'copy') {
       if (!lastSelectedText) return;
       copySelectedText(lastSelectedText);
@@ -1653,7 +2244,7 @@ html[data-theme="dark"]{
   document.addEventListener('pointercancel', releaseMenuPress);
 
   document.addEventListener('pointerdown', function (event) {
-    if (inputMenu.hidden) return;
+    if (!menuOpen(inputMenu)) return;
     if (inputMenu.contains(event.target)) return;
     hideInputMenu();
   }, true);
@@ -1686,6 +2277,425 @@ html[data-theme="dark"]{
   document.addEventListener('pointerup', clearInputPress);
   document.addEventListener('pointercancel', clearInputPress);
 
+  // Mobile reading selection: long-press selects a word; keep the finger down
+  // to extend the range smoothly, with early edge auto-scroll.
+  var readingTouchId = null;
+  var readingGestureActive = false;
+  var readingLastX = 0, readingLastY = 0;
+  var readingAutoTime = 0, readingAutoFrame = 0, readingSelectionFrame = 0;
+  var readingLastUpdateAt = 0;
+  var readingTapId = null, readingTapX = 0, readingTapY = 0, readingTapAt = 0;
+  var wordSegmenter = null;
+
+  function readingCancelPressTimer() {
+    if (readingPressTimer) { clearTimeout(readingPressTimer); readingPressTimer = 0; }
+  }
+  function readingMatchTouch(list, id) {
+    if (id == null) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  }
+  function readingStopFrames() {
+    if (readingAutoFrame) { cancelAnimationFrame(readingAutoFrame); readingAutoFrame = 0; }
+    if (readingSelectionFrame) { cancelAnimationFrame(readingSelectionFrame); readingSelectionFrame = 0; }
+  }
+  function readingEndTouch(event) {
+    var wasActive = readingGestureActive;
+    if (wasActive && event && event.cancelable) {
+      try { event.preventDefault(); } catch (e) {}
+    }
+    if (wasActive) {
+      suppressClickUntil = Date.now() + 400;
+      suppressClickTarget = event ? event.target : null;
+    }
+    readingCancelPressTimer();
+    readingTouchId = null;
+    readingGestureActive = false;
+    readingDragging = false;
+    readingStopFrames();
+    document.documentElement.classList.remove('is-reading-selecting');
+  }
+  function readingCaretAtPoint(x, y) {
+    var vv = window.visualViewport;
+    var vx = vv ? vv.offsetLeft : 0;
+    var vy = vv ? vv.offsetTop : 0;
+    var vw = vv ? vv.width : document.documentElement.clientWidth;
+    var vh = vv ? vv.height : window.innerHeight;
+    var minX = vx + 6, maxX = vx + vw - 6;
+    var minY = vy + 6, maxY = vy + vh - 6;
+    var cx = Math.min(maxX, Math.max(minX, x));
+    var cy = Math.min(maxY, Math.max(minY, y));
+    var outsideY = y < minY || y > maxY;
+    var nearEdgeY = y <= vy + 72 || y >= vy + vh - 72;
+    var caret = caretRangeAtPoint(cx, cy);
+    var el = caret && caret.startContainer
+      ? (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement)
+      : null;
+    if (caret && el && readingBlockFrom(el)) return caret;
+    if (!outsideY && !nearEdgeY) return null;
+    // A finger beyond the top or bottom edge has no hit-testable point in the
+    // viewport. Probe inward from the clamped edge until a readable line is hit.
+    var dir = y < vy + vh / 2 ? 1 : -1;
+    var span = Math.min(vh * 0.4, 260);
+    for (var d = 18; d <= span; d += 18) {
+      var py = cy + dir * d;
+      if (py < vy + 2 || py > vy + vh - 2) break;
+      caret = caretRangeAtPoint(cx, py);
+      el = caret && caret.startContainer
+        ? (caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement)
+        : null;
+      if (caret && el && readingBlockFrom(el)) return caret;
+    }
+    return null;
+  }
+  function updateReadingSelectionAt(x, y) {
+    if (!readingGestureActive || !readingAnchorRange) return;
+    var caret = readingCaretAtPoint(x, y);
+    if (!caret || !caret.startContainer) return;
+    var caretEl = caret.startContainer.nodeType === 1 ? caret.startContainer : caret.startContainer.parentElement;
+    if (!caretEl || !readingBlockFrom(caretEl)) return;
+    var cmp = readingAnchorRange.comparePoint(caret.startContainer, caret.startOffset);
+    if (cmp === 0) return;
+    var range = document.createRange();
+    if (cmp < 0) {
+      range.setStart(caret.startContainer, caret.startOffset);
+      range.setEnd(readingAnchorRange.endContainer, readingAnchorRange.endOffset);
+    } else {
+      range.setStart(readingAnchorRange.startContainer, readingAnchorRange.startOffset);
+      range.setEnd(caret.startContainer, caret.startOffset);
+    }
+    if (range.collapsed) return;
+    applyCustomSelection(range);
+  }
+  function readingAutoScrollTick(now) {
+    if (!readingGestureActive) { readingAutoFrame = 0; return; }
+    var dt = readingAutoTime ? Math.min(32, now - readingAutoTime) : 16;
+    readingAutoTime = now;
+    var vv = window.visualViewport;
+    var vy = vv ? vv.offsetTop : 0;
+    var vh = vv ? vv.height : window.innerHeight;
+    var zone = Math.min(240, Math.max(140, vh * 0.24));
+    var bottomStart = vy + vh - zone;
+    var topEnd = vy + zone;
+    var speed = 0;
+    if (readingLastY > bottomStart) {
+      var r = Math.min(1, (readingLastY - bottomStart) / zone);
+      speed = 60 + 1040 * r * r;
+    } else if (readingLastY < topEnd) {
+      var r2 = Math.min(1, (topEnd - readingLastY) / zone);
+      speed = -(60 + 1040 * r2 * r2);
+    }
+    if (speed) {
+      var before = window.scrollY || document.documentElement.scrollTop || 0;
+      window.scrollBy({top: speed * dt / 1000, left: 0, behavior: 'instant'});
+      var after = window.scrollY || document.documentElement.scrollTop || 0;
+      var nowMs = performance.now();
+      if (after !== before && nowMs - readingLastUpdateAt >= 42) {
+        readingLastUpdateAt = nowMs;
+        updateReadingSelectionAt(readingLastX, readingLastY);
+      }
+    }
+    readingAutoFrame = requestAnimationFrame(readingAutoScrollTick);
+  }
+  function queueReadingSelectionUpdate() {
+    if (readingSelectionFrame) return;
+    readingSelectionFrame = requestAnimationFrame(function tick(now) {
+      readingSelectionFrame = 0;
+      if (!readingGestureActive) return;
+      var t = typeof now === 'number' ? now : performance.now();
+      if (t - readingLastUpdateAt < 30) {
+        readingSelectionFrame = requestAnimationFrame(tick);
+        return;
+      }
+      readingLastUpdateAt = t;
+      updateReadingSelectionAt(readingLastX, readingLastY);
+    });
+  }
+  function beginReadingSelection(x, y) {
+    var word = wordRangeAtPoint(x, y);
+    if (!word || word.collapsed) { readingEndTouch(null); return; }
+    selectionMenuPlacement = null;
+    readingAnchorRange = word.cloneRange();
+    readingGestureActive = true;
+    readingDragging = true;
+    readingLastX = x; readingLastY = y;
+    readingTapId = null;
+    readingLastUpdateAt = performance.now();
+    document.documentElement.classList.add('is-reading-selecting');
+    applyCustomSelection(word);
+    readingAutoTime = performance.now();
+    if (!readingAutoFrame) readingAutoFrame = requestAnimationFrame(readingAutoScrollTick);
+  }
+  document.addEventListener('touchstart', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (!document.documentElement.classList.contains('touch-reading-select')) return;
+    readingCancelPressTimer();
+    if (event.touches.length !== 1) {
+      if (readingGestureActive) readingEndTouch(event);
+      return;
+    }
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (customSelectionRange && !target.closest('.text-select-menu')) {
+      if (target.closest('.book-search,input,textarea,select')) {
+        clearCustomSelection();
+      } else {
+        var tap = event.touches[0];
+        readingTapId = tap.identifier;
+        readingTapX = tap.clientX;
+        readingTapY = tap.clientY;
+        readingTapAt = performance.now();
+      }
+    }
+    if (target.closest('.book-search,.text-select-menu,.page-scrollbar,#theme-toggle,#back-link,.toc,.book-downloads,input,textarea,button,a,select,label,summary,[hidden]')) return;
+    if (!readingBlockFrom(target)) return;
+    var t = event.touches[0];
+    readingPressX = t.clientX; readingPressY = t.clientY;
+    readingTouchId = t.identifier;
+    readingPressTimer = window.setTimeout(function () {
+      readingPressTimer = 0;
+      if (readingTouchId === null) return;
+      beginReadingSelection(readingPressX, readingPressY);
+    }, 380);
+  }, {passive: true});
+  document.addEventListener('touchmove', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (readingTapId !== null) {
+      var tapTouch = readingMatchTouch(event.touches, readingTapId);
+      if (tapTouch && Math.abs(tapTouch.clientX - readingTapX) + Math.abs(tapTouch.clientY - readingTapY) > 8) {
+        readingTapId = null;
+      }
+    }
+    if (readingPressTimer) {
+      var pending = readingMatchTouch(event.touches, readingTouchId);
+      if (pending && Math.abs(pending.clientX - readingPressX) + Math.abs(pending.clientY - readingPressY) > 8) {
+        readingCancelPressTimer();
+        readingTouchId = null;
+      }
+    }
+    if (!readingGestureActive) return;
+    var touch = readingMatchTouch(event.touches, readingTouchId);
+    if (!touch) return;
+    if (event.cancelable) event.preventDefault();
+    readingLastX = touch.clientX;
+    readingLastY = touch.clientY;
+    queueReadingSelectionUpdate();
+  }, {passive: false});
+  document.addEventListener('touchend', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    var ourGesture = readingTouchId !== null && readingMatchTouch(event.changedTouches, readingTouchId);
+    var tapEnded = readingTapId !== null && readingMatchTouch(event.changedTouches, readingTapId);
+    if (!ourGesture && !tapEnded) return;
+    var wasGesture = !!(ourGesture && readingGestureActive);
+    if (ourGesture && (readingPressTimer || readingGestureActive)) {
+      if (readingGestureActive) updateReadingSelectionAt(readingLastX, readingLastY);
+      readingEndTouch(event);
+      if (customSelectionRange && !customSelectionRange.collapsed) scheduleSelectionMenu();
+    } else if (ourGesture) {
+      readingCancelPressTimer();
+      readingTouchId = null;
+    }
+    if (tapEnded) {
+      readingTapId = null;
+      if (!wasGesture && !readingGestureActive && customSelectionRange
+          && performance.now() - readingTapAt < 380) {
+        clearCustomSelection();
+      }
+    }
+  });
+  document.addEventListener('touchcancel', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (readingTapId !== null && readingMatchTouch(event.changedTouches, readingTapId)) readingTapId = null;
+    if (readingTouchId !== null && !readingMatchTouch(event.changedTouches, readingTouchId)) return;
+    if (!readingPressTimer && !readingGestureActive) return;
+    readingEndTouch(event);
+  });
+
+  // Mobile search-field selection: no native handles in the search input.
+  var inputSelectTouchId = null, inputSelectTimer = 0, inputSelectActive = false;
+  var inputSelectTarget = null, inputSelectAnchorStart = 0, inputSelectAnchorEnd = 0;
+  var inputSelectLastX = 0, inputSelectLastY = 0, inputSelectFrame = 0;
+  var inputSelectStartX = 0, inputSelectStartY = 0, inputSelectMoved = false;
+
+  function inputSelectCancelTimer() {
+    if (inputSelectTimer) { clearTimeout(inputSelectTimer); inputSelectTimer = 0; }
+  }
+  function inputSelectMatchTouch(list, id) {
+    if (id == null) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  }
+  function inputMirrorWidth(input, text) {
+    var cs = getComputedStyle(input);
+    var mirror = getInputMeasureMirror();
+    var fontProps = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'letterSpacing', 'textTransform', 'fontKerning'];
+    for (var i = 0; i < fontProps.length; i++) mirror.style[fontProps[i]] = cs[fontProps[i]];
+    mirror.textContent = text;
+    return mirror.getBoundingClientRect().width;
+  }
+  function inputCaretIndexAt(input, clientX) {
+    var value = input.value || '';
+    var rect = input.getBoundingClientRect();
+    var cs = getComputedStyle(input);
+    var borderLeft = parseFloat(cs.borderLeftWidth) || 0;
+    var padLeft = parseFloat(cs.paddingLeft) || 0;
+    var x = clientX - (rect.left + borderLeft + padLeft) + input.scrollLeft;
+    var lo = 0, hi = value.length;
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      if (inputMirrorWidth(input, value.substring(0, mid)) <= x) lo = mid;
+      else hi = mid - 1;
+    }
+    return Math.max(0, Math.min(value.length, lo));
+  }
+  function inputWordIndices(input, index) {
+    var value = input.value || '';
+    if (!value) return null;
+    var pos = Math.max(0, Math.min(value.length - 1, index));
+    if (window.Intl && Intl.Segmenter) {
+      try {
+        if (!wordSegmenter) wordSegmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
+        var seg = wordSegmenter;
+        var it = seg.segment(value)[Symbol.iterator](), item;
+        while (!(item = it.next()).done) {
+          var part = item.value;
+          if (pos >= part.index && pos < part.index + part.segment.length) {
+            if (part.isWordLike || part.segment.trim()) {
+              return [part.index, part.index + part.segment.length];
+            }
+            break;
+          }
+        }
+      } catch (e) {}
+    }
+    var wordChar = /[\p{L}\p{N}_'-]/u;
+    var s = pos, t = pos;
+    if (!wordChar.test(value.charAt(pos)) && pos > 0 && wordChar.test(value.charAt(pos - 1))) s = t = pos - 1;
+    while (s > 0 && wordChar.test(value.charAt(s - 1))) s--;
+    while (t < value.length && wordChar.test(value.charAt(t))) t++;
+    if (t === s) {
+      if (s < value.length) t = s + 1;
+      else if (s > 0) s--;
+    }
+    return [s, t];
+  }
+  function beginInputSelection(input, x, y) {
+    var value = input.value || '';
+    if (!value) { inputSelectTouchId = null; return; }
+    var idx = inputCaretIndexAt(input, x);
+    var word = inputWordIndices(input, idx);
+    if (!word) { inputSelectTouchId = null; return; }
+    inputSelectTarget = input;
+    inputSelectAnchorStart = word[0];
+    inputSelectAnchorEnd = word[1];
+    inputSelectActive = true;
+    inputSelectMoved = false;
+    inputSelectStartX = x;
+    inputSelectStartY = y;
+    inputSelectLastX = x;
+    inputSelectLastY = y;
+    try { input.focus({preventScroll: true}); } catch (e) { try { input.focus(); } catch (e2) {} }
+    updateInputSelectionOverlay(input);
+    showInputMenu(input);
+  }
+  function updateInputSelectionAt(x) {
+    var input = inputSelectTarget;
+    if (!inputSelectActive || !input || !inputSelectMoved) return;
+    var idx = inputCaretIndexAt(input, x);
+    var s, e;
+    if (idx < inputSelectAnchorStart) { s = idx; e = inputSelectAnchorEnd; }
+    else if (idx > inputSelectAnchorEnd) { s = inputSelectAnchorStart; e = idx; }
+    else { s = inputSelectAnchorStart; e = inputSelectAnchorEnd; }
+    if (e <= s) return;
+    try { input.setSelectionRange(s, e); } catch (err) {}
+    updateInputSelectionOverlay(input);
+    if (menuOpen(inputMenu)) updateInputMenuButtons();
+  }
+  function inputSelectEnd(event) {
+    inputSelectCancelTimer();
+    var wasActive = inputSelectActive;
+    if (wasActive && event && event.cancelable) {
+      try { event.preventDefault(); } catch (e) {}
+    }
+    if (wasActive) {
+      suppressClickUntil = Date.now() + 400;
+      suppressClickTarget = event ? event.target : null;
+    }
+    if (inputSelectFrame) { cancelAnimationFrame(inputSelectFrame); inputSelectFrame = 0; }
+    inputSelectTouchId = null;
+    inputSelectActive = false;
+    inputSelectTarget = null;
+  }
+  document.addEventListener('touchstart', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (!document.documentElement.classList.contains('touch-reading-select')) return;
+    if (event.touches.length !== 1) return;
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var input = target.closest('.book-search-input');
+    if (!input) return;
+    inputSelectCancelTimer();
+    var t = event.touches[0];
+    inputSelectTouchId = t.identifier;
+    inputSelectLastX = t.clientX;
+    inputSelectLastY = t.clientY;
+    inputSelectTimer = window.setTimeout(function () {
+      inputSelectTimer = 0;
+      if (inputSelectTouchId === null) return;
+      beginInputSelection(input, inputSelectLastX, inputSelectLastY);
+    }, 380);
+  }, {passive: true});
+  document.addEventListener('touchmove', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (inputSelectTouchId === null) return;
+    var touch = inputSelectMatchTouch(event.touches, inputSelectTouchId);
+    if (!touch) return;
+    if (inputSelectTimer) {
+      if (Math.abs(touch.clientX - inputSelectLastX) + Math.abs(touch.clientY - inputSelectLastY) > 8) {
+        inputSelectCancelTimer();
+        inputSelectTouchId = null;
+      }
+      return;
+    }
+    if (!inputSelectActive) return;
+    if (event.cancelable) event.preventDefault();
+    if (!inputSelectMoved) {
+      if (Math.abs(touch.clientX - inputSelectStartX) + Math.abs(touch.clientY - inputSelectStartY) <= 8) return;
+      inputSelectMoved = true;
+      var input = inputSelectTarget;
+      try { input.setSelectionRange(inputSelectAnchorStart, inputSelectAnchorEnd); } catch (e) {}
+      updateInputSelectionOverlay(input);
+      if (menuOpen(inputMenu)) {
+        inputMenu._w = 0;
+        inputMenu._h = 0;
+        updateInputMenuButtons();
+        positionTextMenu(inputMenu, input.getBoundingClientRect(), true);
+      }
+    }
+    inputSelectLastX = touch.clientX;
+    inputSelectLastY = touch.clientY;
+    if (!inputSelectFrame) {
+      inputSelectFrame = requestAnimationFrame(function () {
+        inputSelectFrame = 0;
+        if (inputSelectActive) updateInputSelectionAt(inputSelectLastX);
+      });
+    }
+  }, {passive: false});
+  document.addEventListener('touchend', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (inputSelectTouchId === null) return;
+    if (!inputSelectMatchTouch(event.changedTouches, inputSelectTouchId)) return;
+    inputSelectEnd(event);
+  });
+  document.addEventListener('touchcancel', function (event) {
+    if (!COARSE || !COARSE.matches) return;
+    if (inputSelectTouchId === null) return;
+    if (!inputSelectMatchTouch(event.changedTouches, inputSelectTouchId)) return;
+    inputSelectEnd(event);
+  });
+
+  document.addEventListener('selectionchange', scheduleSelectionMenu);
+
   document.addEventListener('selectionchange', scheduleSelectionMenu);
   document.addEventListener('selectionchange', function () {
     updateInputSelectionOverlay(activeTextInput());
@@ -1710,29 +2720,51 @@ html[data-theme="dark"]{
       updateInputSelectionOverlay(null);
     });
   }
+  function refreshViewportOverlay() {
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      scheduleCustomSelectionOverlayRefresh();
+    } else {
+      scheduleOverlayLayout();
+    }
+  }
+  window.addEventListener('load', function () {
+    selectionBlockCache = null;
+    var warm = function () { if (!selectionBlockCache) buildSelectionBlockCache(); };
+    if (window.requestIdleCallback) window.requestIdleCallback(warm, {timeout: 300});
+    window.setTimeout(warm, 320);
+  });
   window.addEventListener('scroll', function () {
-    if (!selectionMenu.hidden) hideSelectionMenu();
-    scheduleOverlayLayout();
-    refreshInputMenuPosition();
+    if (!readingGestureActive) {
+      refreshViewportOverlay();
+      scheduleSelectionMenuPositionRefresh();
+      refreshInputMenuPosition();
+    }
     updateInputSelectionOverlay(activeTextInput());
   }, {passive: true});
   window.addEventListener('resize', function () {
+    selectionBlockCache = null;
+    selectionStartCache.node = null;
+    selectionEndCache.node = null;
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      scheduleCustomSelectionOverlayRefresh();
+      scheduleSelectionMenuPositionRefresh();
+    } else {
+      clearSelectionOverlay();
+      scheduleSelectionMenu();
+    }
     refreshInputMenuPosition();
     updateInputSelectionOverlay(activeTextInput());
-    clearSelectionOverlay();
-    hideSelectionMenu();
-    scheduleSelectionMenu();
   });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', function () {
-      scheduleOverlayLayout();
-      hideSelectionMenu();
+      refreshViewportOverlay();
+      scheduleSelectionMenuPositionRefresh();
       refreshInputMenuPosition();
       updateInputSelectionOverlay(activeTextInput());
     });
     window.visualViewport.addEventListener('scroll', function () {
-      scheduleOverlayLayout();
-      hideSelectionMenu();
+      refreshViewportOverlay();
+      scheduleSelectionMenuPositionRefresh();
       refreshInputMenuPosition();
       updateInputSelectionOverlay(activeTextInput());
     });
@@ -1748,155 +2780,14 @@ html[data-theme="dark"]{
   });
 })();
 </script>
-<div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
-<script id="site-scrollbar-script">
-(function () {
-  'use strict';
-  var MIN_THUMB = 28;
-
-  // Both the page scrollbar and the search-card scrollbar use this single
-  // formula: track * viewport / content, with the same minimum thumb length.
-  function thumbLength(trackLength, viewportLength, contentLength) {
-    return Math.min(trackLength, Math.max(MIN_THUMB, trackLength * viewportLength / Math.max(contentLength, 1)));
-  }
-
-  function attach(scroller, track, thumb, options) {
-    options = options || {};
-    var dragging = false, dragStartY = 0, dragStartTop = 0;
-    var pressMs = 120, pressHeld = false, pressBottom = false, pressStart = 0, pressTimer = null;
-    function clearPressTimer() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }
-    function finishPress() { clearPressTimer(); if (!pressHeld) thumb.classList.remove('is-pressing'); }
-    function startPress() {
-      clearPressTimer();
-      pressHeld = true; pressBottom = false; pressStart = Date.now();
-      thumb.classList.add('is-pressing');
-      pressTimer = window.setTimeout(function () {
-        pressTimer = null;
-        if (thumb.classList.contains('is-pressing')) { pressBottom = true; if (!pressHeld) finishPress(); }
-      }, pressMs + 80);
-    }
-    function endPress() {
-      if (!pressHeld) return;
-      pressHeld = false;
-      if (pressBottom || Date.now() - pressStart >= pressMs) finishPress();
-    }
-    thumb.addEventListener('transitionend', function (event) {
-      if (event.target !== thumb || event.propertyName !== 'scale') return;
-      if (!thumb.classList.contains('is-pressing')) return;
-      pressBottom = true;
-      if (!pressHeld) finishPress();
-    });
-    function maxScroll() { return Math.max(0, scroller.scrollHeight - scroller.clientHeight); }
-    function isActive() { return !options.isActive || options.isActive(); }
-    function setTop(value) { if (options.setTop) options.setTop(value); else scroller.scrollTop = value; }
-    function update() {
-      if (!isActive()) { track.hidden = true; return; }
-      track.hidden = false;
-      var trackHeight = track.getBoundingClientRect().height;
-      if (!trackHeight || maxScroll() <= 0) { track.hidden = true; return; }
-      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
-      var top = (trackHeight - h) * (scroller.scrollTop / maxScroll());
-      thumb.style.height = h + 'px';
-      thumb.style.translate = '0 ' + top + 'px';
-    }
-
-    (options.scrollTarget || scroller).addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    window.addEventListener('load', update);
-    if (window.ResizeObserver && options.observeResize !== false) {
-      new ResizeObserver(update).observe(options.resizeTarget || scroller);
-    }
-    window.requestAnimationFrame(update);
-    window.setTimeout(update, 0);
-
-    function pointerTop(clientY) {
-      var rect = track.getBoundingClientRect();
-      var h = thumbLength(rect.height, scroller.clientHeight, scroller.scrollHeight);
-      var y = Math.max(0, Math.min(rect.height - h, clientY - rect.top - h / 2));
-      return (y / Math.max(1, rect.height - h)) * maxScroll();
-    }
-
-    thumb.addEventListener('pointerdown', function (event) {
-      if (event.button !== 0) return;
-      dragging = true;
-      dragStartY = event.clientY;
-      dragStartTop = scroller.scrollTop;
-      thumb.classList.add('is-dragging');
-      startPress();
-      if (thumb.setPointerCapture) thumb.setPointerCapture(event.pointerId);
-      event.preventDefault();
-    });
-    thumb.addEventListener('pointermove', function (event) {
-      if (!dragging) return;
-      var trackHeight = track.getBoundingClientRect().height;
-      var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
-      var maxTop = trackHeight - h;
-      if (maxTop <= 0 || maxScroll() <= 0) return;
-      setTop(dragStartTop + (event.clientY - dragStartY) * (maxScroll() / maxTop));
-      update();
-    });
-    function endDrag(event) {
-      if (!dragging) return;
-      dragging = false;
-      thumb.classList.remove('is-dragging');
-      if (event && event.pointerId != null && thumb.releasePointerCapture) {
-        try { thumb.releasePointerCapture(event.pointerId); } catch (error) {}
-      }
-    }
-    thumb.addEventListener('pointerup', endDrag);
-    thumb.addEventListener('pointercancel', endDrag);
-    window.addEventListener('pointerup', endPress);
-    window.addEventListener('pointercancel', endPress);
-    window.addEventListener('blur', endPress);
-    track.addEventListener('pointerdown', function (event) {
-      if (event.target !== track) return;
-      startPress();
-      setTop(pointerTop(event.clientY));
-      update();
-      event.preventDefault();
-    });
-    track.addEventListener('wheel', function (event) {
-      if (!event.deltaY) return;
-      setTop(scroller.scrollTop + event.deltaY);
-      update();
-      event.preventDefault();
-    }, { passive: false });
-
-    return { update: update };
-  }
-
-  var root = document.querySelector('[data-book-search]');
-  var panel = root && root.querySelector('.book-search-results');
-  var area = root && root.querySelector('.book-search-scroll');
-  var track = root && root.querySelector('.book-search-scrollbar');
-  var thumb = root && root.querySelector('.book-search-scrollbar-thumb');
-  if (panel && area && track && thumb) {
-    var cardBar = attach(area, track, thumb, {
-      isActive: function () { return !panel.hidden && !panel.classList.contains('is-closing'); },
-      observeResize: true
-    });
-    if (window.MutationObserver) {
-      new MutationObserver(cardBar.update).observe(area.querySelector('.book-search-list'), {
-        childList: true, subtree: true, characterData: true
-      });
-      new MutationObserver(cardBar.update).observe(panel, { attributes: true, attributeFilter: ['hidden', 'class'] });
-    }
-  }
-
-  var pageTrack = document.querySelector('.page-scrollbar');
-  var pageThumb = document.querySelector('.page-scrollbar-thumb');
-  if (pageTrack && pageThumb) {
-    attach(document.documentElement, pageTrack, pageThumb, {
-      scrollTarget: window,
-      observeResize: false,
-      setTop: function (value) {
-        var rootElement = document.documentElement;
-        if (rootElement.scrollTo) rootElement.scrollTo({ top: value, left: 0, behavior: 'instant' });
-        else rootElement.scrollTop = value;
-      }
-    });
-  }
-})();
-</script>
+<h1>Hegel</h1>
+<h2>中文翻译</h2>
+<nav class="toc" aria-label="中文翻译">
+<ol>
+<li class="part"><a href="01%20%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86/%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86.html">01 德国观念论最早的体系纲领</a></li>
+<li class="part"><a href="05%20%E7%B2%BE%E7%A5%9E%E7%8E%B0%E8%B1%A1%E5%AD%A6/%E7%B2%BE%E7%A5%9E%E7%8E%B0%E8%B1%A1%E5%AD%A6.html">05 精神现象学</a></li>
+<li class="part"><a href="06%20%E9%80%BB%E8%BE%91%E5%AD%A6/%E9%80%BB%E8%BE%91%E5%AD%A6.html">06 逻辑学</a></li>
+</ol>
+</nav>
 </body>
 </html>
