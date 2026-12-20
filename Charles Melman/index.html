@@ -199,6 +199,8 @@ html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-i
 .text-select-menu{position:fixed;z-index:90;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;max-width:calc(100vw - 16px);padding:0;color:var(--ink-soft);font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .text-select-menu[hidden]{display:none}
 .text-select-menu{transform-origin:center center;transition:left .34s cubic-bezier(.2,1.45,.35,1),top .3s cubic-bezier(.2,.9,.3,1)}
+.text-select-menu.is-resizing{transition:left .24s cubic-bezier(.22,.8,.3,1),top .3s cubic-bezier(.2,.9,.3,1)}
+@media (prefers-reduced-motion:reduce){.text-select-menu.is-resizing{transition:none}}
 .text-select-menu.is-repositioning{transition:none}
 .text-select-menu.is-entering{animation:text-menu-in .34s cubic-bezier(.22,.8,.3,1) backwards}
 .text-select-menu.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
@@ -210,15 +212,17 @@ html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-i
   html.touch-reading-select body{-webkit-user-select:none;user-select:none}
   html.touch-reading-select input,
   html.touch-reading-select textarea,
-  html.touch-reading-select .book-search-input{-webkit-user-select:none;user-select:none}
+  html.touch-reading-select .book-search-input{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
 @media (prefers-reduced-motion:reduce){
   .text-select-menu{transition:none}
   .text-select-menu.is-entering,.text-select-menu.is-entering button,.text-select-menu.is-closing,.text-select-menu.is-closing button{animation:none}
 }
-.text-select-menu button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;font:inherit;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.text-select-menu button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;font:inherit;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear 0s}
 .text-select-menu button svg{display:block;width:1.5em;height:1.5em;pointer-events:none}
 .text-select-menu button[hidden]{display:none}
+.text-select-menu button.is-collapsed{width:0;min-width:0;margin-right:-.5rem;padding:0;border-width:0;opacity:0;scale:.55;visibility:hidden;pointer-events:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear .24s}
+@media (prefers-reduced-motion:reduce){.text-select-menu button.is-collapsed{transition:none}}
 .text-select-menu button:active{color:var(--accent);border-color:var(--accent)}
 .text-select-menu button.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
 .text-select-menu button.is-pressing.is-press-outside{border-color:var(--line)}
@@ -318,9 +322,9 @@ html:has(main.book){transition:none}
 .book-search-snippet mark{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);border-radius:2px;padding:0}
 .book-search-hit{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:34em),(hover:none) and (pointer:coarse){
-  .book-search::before{content:"";position:fixed;top:var(--vv-top,0px);right:0;left:0;z-index:9;height:calc(.615rem + 44px + .55rem);background:transparent;pointer-events:none;transition:background-color .18s ease-out}
-  .book-search.is-open::before{background:var(--paper)}
-  .book-search.is-open.is-closing::before{background:transparent;transition-timing-function:ease-in}
+  .book-search::before{content:"";position:fixed;top:var(--vv-top,0px);right:0;left:0;z-index:9;height:calc(.615rem + 44px + .55rem);background:var(--paper);opacity:0;pointer-events:none;transition:opacity .18s ease-out}
+  .book-search.is-open::before{opacity:1}
+  .book-search.is-open.is-closing::before{opacity:0;transition-timing-function:ease-in}
   .book-search-form,.book-search-input,.book-search-clear{touch-action:none}
   .book-search-form{left:50%;top:calc(.615rem + var(--vv-top,0px));width:min(calc(100vw - 88px - 2.13rem),26rem);height:44px;padding-right:.12rem;font-size:1rem;transform:translateX(-50%)}
   .book-search-form.is-pressing{transform:translateX(-50%) scale(var(--press-scale,.985))}
@@ -330,7 +334,8 @@ html:has(main.book){transition:none}
   .book-search-clear svg{width:.95rem;height:.95rem}
   .book-search-results{top:calc(.615rem + 44px + .55rem + var(--vv-top,0px));right:0;bottom:auto;left:0;width:auto;height:calc(var(--vv-height,100vh) - .615rem - 44px - .55rem);max-height:none;padding:0;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
   .book-search-results.is-closing{animation:book-search-panel-out .18s ease-in both;pointer-events:none}
-  .book-search-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;box-sizing:border-box;margin:0 -.5rem .35rem;padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:var(--card-shadow)}
+  .book-search-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;box-sizing:border-box;margin:0 -.5rem .35rem;padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:inset 0 12px 16px -10px rgba(70,58,36,.34),inset 0 3px 6px -2px rgba(70,58,36,.18)}
+  html[data-theme="dark"] .book-search-head{box-shadow:inset 0 12px 16px -10px rgba(0,0,0,.62),inset 0 3px 6px -2px rgba(0,0,0,.4)}
   .book-search-summary{flex:1;margin:0;padding:0;font-size:.86rem}
   .book-search-close,.book-search-close:hover{position:static;display:flex;width:44px;height:44px;color:var(--ink-soft);background:transparent;border-color:transparent;box-shadow:none}
   .book-search-close svg{width:1.5em;height:1.5em}
@@ -912,7 +917,9 @@ html[data-theme="dark"]{
     var searchForm = target.classList.contains('book-search-form');
     var fromSearchInput = !!(event.target && event.target.closest && event.target.closest('.book-search-input'));
     var fromSearchClear = !!(event.target && event.target.closest && event.target.closest('.book-search-clear'));
-    pressSuppressOutside = !searchForm || !fromSearchInput;
+    // On touch devices the pressed edge highlight stays on for the whole drag,
+    // even when the finger leaves the card; releasing the touch ends it.
+    pressSuppressOutside = event.pointerType !== 'touch' && (!searchForm || !fromSearchInput);
     if (searchForm) {
       if (fromSearchClear) target.classList.add('is-clear-pressing');
       else target.classList.add('is-field-pressing');
@@ -1277,7 +1284,7 @@ html[data-theme="dark"]{
     var mw = menu._w;
     var mh = menu._h;
     if (!mw || !mh) {
-      var visibleButtons = menu.querySelectorAll('button:not([hidden])').length;
+      var visibleButtons = menu.querySelectorAll('button:not([hidden]):not(.is-collapsed)').length;
       var menuStyle = window.getComputedStyle(menu);
       var gapText = menuStyle.columnGap || menuStyle.gap || '0px';
       var menuGap = parseFloat(gapText);
@@ -1851,10 +1858,35 @@ html[data-theme="dark"]{
     return null;
   }
 
+  var inputVirtualTarget = null;
+  var inputVirtualStart = 0;
+  var inputVirtualEnd = 0;
+
+  function inputContentRange(target) {
+    if (!target) return {start: 0, end: 0, virtual: false};
+    if (inputVirtualTarget === target && inputVirtualEnd > inputVirtualStart) {
+      return {start: inputVirtualStart, end: inputVirtualEnd, virtual: true};
+    }
+    var s = typeof target.selectionStart === 'number' ? target.selectionStart : 0;
+    var e = typeof target.selectionEnd === 'number' ? target.selectionEnd : s;
+    return {start: s, end: e, virtual: false};
+  }
+
+  function clearInputVirtualSelection() {
+    inputVirtualTarget = null;
+    inputVirtualStart = 0;
+    inputVirtualEnd = 0;
+  }
+
+  function setInputVirtualSelection(target, start, end) {
+    inputVirtualTarget = target;
+    inputVirtualStart = start;
+    inputVirtualEnd = end;
+  }
+
   function inputHasSelection(target) {
-    return !!(target && typeof target.selectionStart === 'number'
-      && typeof target.selectionEnd === 'number'
-      && target.selectionEnd > target.selectionStart);
+    var range = inputContentRange(target);
+    return range.end > range.start;
   }
 
   function updateInputMenuButtons() {
@@ -1862,14 +1894,41 @@ html[data-theme="dark"]{
     if (!target) return;
     var hasText = !!(target.value && target.value.length);
     var hasSelection = inputHasSelection(target);
-    inputMenuButtons.cut.hidden = !hasSelection;
-    inputMenuButtons.copy.hidden = !hasSelection;
-    inputMenuButtons.paste.hidden = false;
-    inputMenuButtons.all.hidden = !hasText;
+    var changed = false;
+    var collapsed = [
+      [inputMenuButtons.cut, !hasSelection],
+      [inputMenuButtons.copy, !hasSelection],
+      [inputMenuButtons.paste, false],
+      [inputMenuButtons.all, !hasText]
+    ];
+    for (var i = 0; i < collapsed.length; i++) {
+      var button = collapsed[i][0];
+      var hide = collapsed[i][1];
+      if (button.classList.contains('is-collapsed') !== hide) changed = true;
+      button.classList.toggle('is-collapsed', hide);
+    }
+    inputMenuButtons.cut.setAttribute('aria-hidden', hasSelection ? 'false' : 'true');
+    inputMenuButtons.copy.setAttribute('aria-hidden', hasSelection ? 'false' : 'true');
+    inputMenuButtons.paste.setAttribute('aria-hidden', 'false');
+    inputMenuButtons.all.setAttribute('aria-hidden', hasText ? 'false' : 'true');
+    inputMenu._w = 0;
+    inputMenu._h = 0;
+    if (menuOpen(inputMenu)) {
+      if (changed) {
+        inputMenu.classList.add('is-resizing');
+        if (inputMenu._resizeTimer) clearTimeout(inputMenu._resizeTimer);
+        inputMenu._resizeTimer = window.setTimeout(function () {
+          inputMenu._resizeTimer = 0;
+          inputMenu.classList.remove('is-resizing');
+        }, 300);
+      }
+      positionTextMenu(inputMenu, target.getBoundingClientRect());
+    }
   }
 
   function showInputMenu(target) {
     if (!COARSE || !COARSE.matches) return;
+    var wasOpen = menuOpen(inputMenu);
     inputMenuTarget = target;
     inputMenu._w = 0;
     inputMenu._h = 0;
@@ -1877,7 +1936,7 @@ html[data-theme="dark"]{
       try { target.focus({preventScroll: true}); } catch (e) { target.focus(); }
     }
     updateInputMenuButtons();
-    positionTextMenu(inputMenu, target.getBoundingClientRect(), true);
+    positionTextMenu(inputMenu, target.getBoundingClientRect(), !wasOpen);
   }
 
   function refreshInputMenuPosition() {
@@ -1902,13 +1961,15 @@ html[data-theme="dark"]{
   }
 
   function updateInputSelectionOverlay(input) {
-    if (!input || input.tagName !== 'INPUT' || document.activeElement !== input) {
+    var keepVirtual = !!(input && inputVirtualTarget === input && inputMenu.contains(document.activeElement));
+    if (!input || input.tagName !== 'INPUT' || (document.activeElement !== input && !keepVirtual)) {
       clearInputSelectionOverlay();
       return;
     }
-    var start = input.selectionStart;
-    var end = input.selectionEnd;
-    if (typeof start !== 'number' || typeof end !== 'number' || end <= start) {
+    var inputRange = inputContentRange(input);
+    var start = inputRange.start;
+    var end = inputRange.end;
+    if (end <= start) {
       clearInputSelectionOverlay();
       return;
     }
@@ -2152,8 +2213,9 @@ html[data-theme="dark"]{
     var target = inputMenuTarget;
     if (!target) return;
     var value = target.value || '';
-    var start = typeof target.selectionStart === 'number' ? target.selectionStart : 0;
-    var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
+    var range = inputContentRange(target);
+    var start = range.start;
+    var end = range.end;
     if (action === 'copy') {
       if (end > start) copySelectedText(value.substring(start, end));
       hideInputMenu();
@@ -2162,6 +2224,7 @@ html[data-theme="dark"]{
       if (end > start) {
         copySelectedText(value.substring(start, end));
         target.value = value.slice(0, start) + value.slice(end);
+        clearInputVirtualSelection();
         try { target.setSelectionRange(start, start); } catch (e) {}
         target.dispatchEvent(new Event('input', {bubbles: true}));
       }
@@ -2173,8 +2236,9 @@ html[data-theme="dark"]{
       hideInputMenu();
     } else if (action === 'all') {
       target.focus();
-      target.select();
-      try { target.setSelectionRange(0, target.value.length); } catch (e) {}
+      setInputVirtualSelection(target, 0, target.value.length);
+      try { target.setSelectionRange(target.value.length, target.value.length); } catch (e) {}
+      updateInputSelectionOverlay(target);
       updateInputMenuButtons();
       showInputMenu(target);
     }
@@ -2184,15 +2248,20 @@ html[data-theme="dark"]{
     function insert(text) {
       if (!target || !target.isConnected) return;
       var value = target.value || '';
-      var start = typeof target.selectionStart === 'number' ? target.selectionStart : value.length;
-      var end = typeof target.selectionEnd === 'number' ? target.selectionEnd : start;
+      var range = inputContentRange(target);
+      var start = range.start;
+      var end = range.end;
       if (typeof target.setRangeText === 'function') {
         target.setRangeText(text, start, end, 'end');
       } else {
         target.value = value.slice(0, start) + text + value.slice(end);
       }
+      clearInputVirtualSelection();
       try { target.setSelectionRange(start + text.length, start + text.length); } catch (e) {}
       target.dispatchEvent(new Event('input', {bubbles: true}));
+      updateInputSelectionOverlay(target);
+      inputMenu._w = 0;
+      inputMenu._h = 0;
     }
     if (navigator.clipboard && navigator.clipboard.readText) {
       navigator.clipboard.readText().then(insert).catch(function () {
@@ -2265,7 +2334,17 @@ html[data-theme="dark"]{
       inputPressTimer = 0;
       var held = inputPressTarget;
       inputPressTarget = null;
-      if (held) showInputMenu(held);
+      if (held) {
+        if (held.value && !inputHasSelection(held)) {
+          var pressIndex = inputCaretIndexAt(held, inputPressX);
+          var pressWord = inputWordIndices(held, pressIndex);
+          if (pressWord) {
+            setInputVirtualSelection(held, pressWord[0], pressWord[1]);
+            updateInputSelectionOverlay(held);
+          }
+        }
+        showInputMenu(held);
+      }
     }, 500);
   });
   document.addEventListener('pointermove', function (event) {
@@ -2595,6 +2674,17 @@ html[data-theme="dark"]{
     inputSelectLastX = x;
     inputSelectLastY = y;
     try { input.focus({preventScroll: true}); } catch (e) { try { input.focus(); } catch (e2) {} }
+    if (inputVirtualTarget !== input && typeof input.selectionStart === 'number'
+        && typeof input.selectionEnd === 'number' && input.selectionEnd > input.selectionStart) {
+      var nativeStart = input.selectionStart;
+      var nativeEnd = input.selectionEnd;
+      try { input.setSelectionRange(nativeEnd, nativeEnd); } catch (e) {}
+      setInputVirtualSelection(input, nativeStart, nativeEnd);
+    }
+    if (inputVirtualTarget !== input) {
+      setInputVirtualSelection(input, inputSelectAnchorStart, inputSelectAnchorEnd);
+      try { input.setSelectionRange(inputSelectAnchorEnd, inputSelectAnchorEnd); } catch (e) {}
+    }
     updateInputSelectionOverlay(input);
     showInputMenu(input);
   }
@@ -2607,19 +2697,25 @@ html[data-theme="dark"]{
     else if (idx > inputSelectAnchorEnd) { s = inputSelectAnchorStart; e = idx; }
     else { s = inputSelectAnchorStart; e = inputSelectAnchorEnd; }
     if (e <= s) return;
-    try { input.setSelectionRange(s, e); } catch (err) {}
+    setInputVirtualSelection(input, s, e);
+    try { input.setSelectionRange(e, e); } catch (err) {}
     updateInputSelectionOverlay(input);
     if (menuOpen(inputMenu)) updateInputMenuButtons();
   }
   function inputSelectEnd(event) {
     inputSelectCancelTimer();
     var wasActive = inputSelectActive;
+    var input = inputSelectTarget;
     if (wasActive && event && event.cancelable) {
       try { event.preventDefault(); } catch (e) {}
     }
     if (wasActive) {
       suppressClickUntil = Date.now() + 400;
       suppressClickTarget = event ? event.target : null;
+    } else if (input && inputVirtualTarget === input) {
+      clearInputVirtualSelection();
+      updateInputSelectionOverlay(input);
+      if (menuOpen(inputMenu)) updateInputMenuButtons();
     }
     if (inputSelectFrame) { cancelAnimationFrame(inputSelectFrame); inputSelectFrame = 0; }
     inputSelectTouchId = null;
@@ -2634,8 +2730,38 @@ html[data-theme="dark"]{
     if (!target || !target.closest) return;
     var input = target.closest('.book-search-input');
     if (!input) return;
+    if (document.activeElement !== input) {
+      // Let the browser's own tap focus the input and summon the keyboard,
+      // but arm the custom word selection for a press that is held down.
+      inputSelectCancelTimer();
+      inputSelectTarget = input;
+      var firstTouch = event.touches[0];
+      inputSelectTouchId = firstTouch.identifier;
+      inputSelectLastX = firstTouch.clientX;
+      inputSelectLastY = firstTouch.clientY;
+      inputSelectTimer = window.setTimeout(function () {
+        inputSelectTimer = 0;
+        if (inputSelectTouchId === null) return;
+        beginInputSelection(input, inputSelectLastX, inputSelectLastY);
+      }, 380);
+      return;
+    }
+    // Once focused, own the whole gesture so native long-press selection or
+    // caret dragging cannot interrupt our virtual selection while sliding.
+    if (event.cancelable) event.preventDefault();
     inputSelectCancelTimer();
+    inputSelectTarget = input;
     var t = event.touches[0];
+    var tapIndex = inputCaretIndexAt(input, t.clientX);
+    clearInputVirtualSelection();
+    // When DOM focus is present but the keyboard is hidden, a real blur/focus
+    // transition is needed to summon it again. Avoid blurring a visible keyboard.
+    var keyboardShown = !!(window.visualViewport
+      && window.visualViewport.height < document.documentElement.clientHeight - 80);
+    if (!keyboardShown) { try { input.blur(); } catch (e) {} }
+    try { input.focus({preventScroll: true}); } catch (e) { try { input.focus(); } catch (e2) {} }
+    try { input.setSelectionRange(tapIndex, tapIndex); } catch (e) {}
+    updateInputSelectionOverlay(input);
     inputSelectTouchId = t.identifier;
     inputSelectLastX = t.clientX;
     inputSelectLastY = t.clientY;
@@ -2644,7 +2770,7 @@ html[data-theme="dark"]{
       if (inputSelectTouchId === null) return;
       beginInputSelection(input, inputSelectLastX, inputSelectLastY);
     }, 380);
-  }, {passive: true});
+  }, {passive: false});
   document.addEventListener('touchmove', function (event) {
     if (!COARSE || !COARSE.matches) return;
     if (inputSelectTouchId === null) return;
@@ -2654,6 +2780,7 @@ html[data-theme="dark"]{
       if (Math.abs(touch.clientX - inputSelectLastX) + Math.abs(touch.clientY - inputSelectLastY) > 8) {
         inputSelectCancelTimer();
         inputSelectTouchId = null;
+        inputSelectTarget = null;
       }
       return;
     }
@@ -2663,14 +2790,13 @@ html[data-theme="dark"]{
       if (Math.abs(touch.clientX - inputSelectStartX) + Math.abs(touch.clientY - inputSelectStartY) <= 8) return;
       inputSelectMoved = true;
       var input = inputSelectTarget;
-      try { input.setSelectionRange(inputSelectAnchorStart, inputSelectAnchorEnd); } catch (e) {}
-      updateInputSelectionOverlay(input);
-      if (menuOpen(inputMenu)) {
-        inputMenu._w = 0;
-        inputMenu._h = 0;
-        updateInputMenuButtons();
-        positionTextMenu(inputMenu, input.getBoundingClientRect(), true);
+      if (typeof input.selectionStart === 'number' && input.selectionEnd > input.selectionStart) {
+        try { input.setSelectionRange(input.selectionEnd, input.selectionEnd); } catch (e) {}
       }
+      setInputVirtualSelection(input, inputSelectAnchorStart, inputSelectAnchorEnd);
+      try { input.setSelectionRange(inputSelectAnchorEnd, inputSelectAnchorEnd); } catch (e) {}
+      updateInputSelectionOverlay(input);
+      if (menuOpen(inputMenu)) updateInputMenuButtons();
     }
     inputSelectLastX = touch.clientX;
     inputSelectLastY = touch.clientY;
@@ -2694,9 +2820,91 @@ html[data-theme="dark"]{
     inputSelectEnd(event);
   });
 
-  document.addEventListener('selectionchange', scheduleSelectionMenu);
+  document.addEventListener('beforeinput', function (event) {
+    var input = event.target;
+    if (!input || input.tagName !== 'INPUT' || inputVirtualTarget !== input) return;
+    if (inputVirtualEnd <= inputVirtualStart) return;
+    var type = event.inputType || '';
+    if (type === 'insertCompositionText') return;
+    var data = null;
+    if (type === 'insertText' || type === 'insertReplacementText' || type.indexOf('insertFrom') === 0) {
+      data = event.data;
+      if (data == null && event.dataTransfer) data = event.dataTransfer.getData('text/plain');
+      if (data == null) data = '';
+    } else if (type.indexOf('delete') === 0) {
+      data = '';
+    } else {
+      return;
+    }
+    if (!event.cancelable) return;
+    event.preventDefault();
+    var start = inputVirtualStart;
+    var end = inputVirtualEnd;
+    var value = input.value || '';
+    var text = data || '';
+    try {
+      input.setRangeText(text, start, end, 'end');
+    } catch (e) {
+      input.value = value.slice(0, start) + text + value.slice(end);
+    }
+    clearInputVirtualSelection();
+    try { input.setSelectionRange(start + text.length, start + text.length); } catch (e) {}
+    updateInputSelectionOverlay(input);
+    if (menuOpen(inputMenu)) updateInputMenuButtons();
+    try {
+      input.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: type, data: data}));
+    } catch (e) {
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+  }, true);
+
+  document.addEventListener('compositionstart', function (event) {
+    var input = event.target;
+    if (!input || inputVirtualTarget !== input || inputVirtualEnd <= inputVirtualStart) return;
+    var start = inputVirtualStart;
+    var end = inputVirtualEnd;
+    try { input.setSelectionRange(start, end); } catch (e) {}
+    clearInputVirtualSelection();
+    updateInputSelectionOverlay(input);
+    if (inputMenuTarget === input) hideInputMenu();
+  });
+
+  document.addEventListener('focusout', function (event) {
+    var target = event.target;
+    if (!target || target !== inputVirtualTarget) return;
+    var next = event.relatedTarget;
+    if (next && inputMenu.contains(next)) return;
+    clearInputVirtualSelection();
+    clearInputSelectionOverlay();
+    inputMenu._w = 0;
+    inputMenu._h = 0;
+  });
+
+  document.addEventListener('input', function (event) {
+    var input = event.target;
+    if (input && input.tagName === 'INPUT' && inputMenuTarget === input && menuOpen(inputMenu)) {
+      updateInputMenuButtons();
+    }
+  });
 
   document.addEventListener('selectionchange', scheduleSelectionMenu);
+
+  document.addEventListener('selectionchange', function () {
+    if (!inputVirtualTarget) return;
+    var input = inputVirtualTarget;
+    if (typeof input.selectionStart === 'number' && typeof input.selectionEnd === 'number'
+        && input.selectionEnd > input.selectionStart) {
+      try { input.setSelectionRange(inputVirtualEnd, inputVirtualEnd); } catch (e) {}
+      updateInputSelectionOverlay(input);
+      if (menuOpen(inputMenu)) updateInputMenuButtons();
+    }
+  });
+
+  document.addEventListener('selectstart', function (event) {
+    if (!document.documentElement.classList.contains('touch-reading-select')) return;
+    var target = event.target;
+    if (target && target.closest && target.closest('.book-search-input')) event.preventDefault();
+  });
   document.addEventListener('selectionchange', function () {
     updateInputSelectionOverlay(activeTextInput());
   });
