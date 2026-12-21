@@ -335,7 +335,7 @@ html.has-custom-selection ::selection{background:transparent!important;color:inh
 html.has-custom-selection ::-moz-selection{background:transparent!important;color:inherit!important}
 html.has-input-selection .book-search-input::selection{background:transparent!important;color:inherit!important}
 html.has-input-selection .book-search-input::-moz-selection{background:transparent!important;color:inherit!important}
-::highlight(reading-highlight){background-color:var(--reading-highlight);color:inherit}
+.reading-highlight{color:inherit;background-color:var(--reading-highlight);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .text-selection-overlay{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
 .text-selection-overlay[hidden]{display:none}
 .input-selection-overlay{position:fixed;z-index:30;overflow:hidden;pointer-events:none}
@@ -1373,7 +1373,7 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 @font-face{font-family:"Foliaroom EmDash Old";src:url("../../../fonts/foliaroom-dash-old.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
 html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
 html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
-html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai",KaiTi,STKaiti,serif}
+html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
 html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
 html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
 
@@ -1396,6 +1396,8 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
 .reading-fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:.45rem}
 .reading-font{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:.2em .15em;font:inherit;font-size:.86em;line-height:1.2;white-space:nowrap;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .reading-font[aria-checked="true"]{color:var(--ink);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
+@media (prefers-reduced-motion:no-preference){.reading-font.is-loading{animation:reading-font-wait .8s ease-in-out infinite alternate}}
+@keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
 .reading-sizes{display:flex;align-items:center;box-sizing:border-box;width:100%;gap:.5rem;margin-top:.5rem;padding:0 .85rem 0 .95rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
 .reading-size-range{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:auto;height:100%;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:pan-y}
 .reading-size-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%)}
@@ -1582,6 +1584,7 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   var previewSize = null;
   var scrubbing = false;
   var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var mobileFonts = !!(window.matchMedia && window.matchMedia('(hover:none) and (pointer:coarse)').matches);
   var closeTimer = null;
   var burstTimer = null;
   var thumbReleaseTimer = null;
@@ -1619,7 +1622,11 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   function updateUI() {
     fontButtons.forEach(function (option) {
       var on = option.getAttribute('data-reading-font-option') === currentFont;
+      var loading = on && pendingFont === currentFont;
       option.setAttribute('aria-checked', on ? 'true' : 'false');
+      if (loading) option.setAttribute('aria-busy', 'true');
+      else option.removeAttribute('aria-busy');
+      option.classList.toggle('is-loading', loading);
       option.tabIndex = on ? 0 : -1;
     });
     if (!range || !value) return;
@@ -1641,20 +1648,151 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     value.textContent = displayPx + ' px';
   }
 
+  var READING_FONT_JOBS = {
+    hei: [['Foliaroom Hei', '汉A'], ['Foliaroom EmDash Hei', '—']],
+    kai: [['Foliaroom Kai', '汉A'], ['Foliaroom EmDash Kai', '—']],
+    song: [['Foliaroom Song', '汉A'], ['Foliaroom EmDash Song', '—']],
+    old: [['Foliaroom Old Han', '汉'], ['Foliaroom Old', '，。'], ['Foliaroom EmDash Old', '—']]
+  };
+  var READING_FONT_FILES = {
+    hei: 'foliaroom-hei.woff2',
+    kai: 'foliaroom-kai.woff2',
+    song: 'foliaroom-song.woff2',
+    old: 'foliaroom-old-han.woff2'
+  };
+  var readingFontPreloads = {};
+  var readingFontPreloadWaiters = {};
+  var fontApplyToken = 0;
+  var pendingFont = null;
+
+  function fontFaceSummary(font) {
+    var jobs = READING_FONT_JOBS[font] || [];
+    var result = {loaded: true, loading: false};
+    if (!document.fonts) return result;
+    jobs.forEach(function (job) {
+      var family = job[0];
+      var found = false;
+      var ready = true;
+      document.fonts.forEach(function (face) {
+        var name = (face.family || '').replace(/^["']|["']$/g, '');
+        if (name !== family) return;
+        found = true;
+        if (face.status === 'loaded') return;
+        ready = false;
+        if (face.status === 'loading') result.loading = true;
+      });
+      if (!found || !ready) result.loaded = false;
+    });
+    return result;
+  }
+
   function applyFont(font, persist) {
-    currentFont = FONTS.indexOf(font) >= 0 ? font : 'song';
-    root.setAttribute('data-reading-font', currentFont);
+    var next = FONTS.indexOf(font) >= 0 ? font : 'song';
+    var token = ++fontApplyToken;
+    currentFont = next;
     if (persist) {
       try { localStorage.setItem(FONT_KEY, currentFont); } catch (e) {}
     }
+    if (persist && mobileFonts && !fontFaceSummary(next).loaded) {
+      // Keep the old face on screen until the newly selected one is ready;
+      // this avoids presenting a fallback Song face as if it were Kai.
+      pendingFont = next;
+      updateUI();
+      ensureReadingFontReady(next).then(function () {
+        if (token !== fontApplyToken) return;
+        pendingFont = null;
+        root.setAttribute('data-reading-font', next);
+        updateUI();
+        if (progressReady) scheduleProgressSave();
+      });
+      return;
+    }
+    pendingFont = null;
+    if (persist) loadReadingFont(currentFont);
+    root.setAttribute('data-reading-font', currentFont);
     updateUI();
     if (progressReady) scheduleProgressSave();
+  }
+
+  function prioritizeReadingFont(font) {
+    if (!mobileFonts || !document.head) return null;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return null;
+    if (readingFontPreloads[font]) return readingFontPreloads[font];
+    var file = READING_FONT_FILES[font];
+    var style = document.getElementById('reading-style');
+    if (!file || !style) return null;
+    var state = fontFaceSummary(font);
+    if (state.loaded || state.loading) return null;
+    var match = style.textContent.match(new RegExp('url\\("([^"]*' + file.replace('.', '\\.') + ')"\\)'));
+    if (!match) return null;
+    var link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'font';
+    link.type = 'font/woff2';
+    link.setAttribute('crossorigin', 'anonymous');
+    link.setAttribute('data-reading-font-preload', font);
+    link.href = match[1];
+    link._readingPreloadState = 'loading';
+    readingFontPreloads[font] = link;
+    readingFontPreloadWaiters[font] = [];
+    function finish(state) {
+      link._readingPreloadState = state;
+      var waiters = readingFontPreloadWaiters[font] || [];
+      readingFontPreloadWaiters[font] = [];
+      waiters.forEach(function (callback) { callback(state); });
+    }
+    link.addEventListener('load', function () { finish('loaded'); });
+    link.addEventListener('error', function () { finish('error'); });
+    document.head.appendChild(link);
+    return link;
+  }
+
+  function afterReadingFontPreload(font, callback) {
+    var link = readingFontPreloads[font];
+    if (!link || link._readingPreloadState !== 'loading') {
+      callback(link ? link._readingPreloadState : 'none');
+      return;
+    }
+    readingFontPreloadWaiters[font].push(callback);
+  }
+
+  function loadReadingFont(font) {
+    var jobs = READING_FONT_JOBS[font];
+    if (!jobs || !document.fonts || typeof document.fonts.load !== 'function') return Promise.resolve();
+    var pending = [];
+    jobs.forEach(function (job) {
+      try {
+        pending.push(document.fonts.load('16px "' + job[0] + '"', job[1]));
+      } catch (e) {}
+    });
+    return pending.length ? Promise.all(pending).then(function () {}, function () {}) : Promise.resolve();
+  }
+
+  function ensureReadingFontReady(font) {
+    return new Promise(function (resolve) {
+      afterReadingFontPreload(font, function () {
+        loadReadingFont(font).then(resolve, resolve);
+      });
+    });
   }
 
   function preloadReadingFonts() {
     if (fontsPreloaded) return;
     fontsPreloaded = true;
     if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    if (mobileFonts) {
+      // Mobile networks are bandwidth-limited: wait for the high-priority Kai
+      // preload, then fetch the remaining faces one at a time.  Kai is left as
+      // preloaded bytes so selecting it only has to decode from cache.
+      afterReadingFontPreload('kai', function (state) {
+        var order = state === 'error' ? ['kai', 'hei', 'song', 'old'] : ['hei', 'song', 'old'];
+        (function next(index) {
+          if (index >= order.length) return;
+          loadReadingFont(order[index]).then(function () { next(index + 1); });
+        })(0);
+      });
+      return;
+    }
     var jobs = [
       ['Foliaroom Hei', '汉A'],
       ['Foliaroom Kai', '汉A'],
@@ -1675,10 +1813,18 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   }
 
   function scheduleFontPreload() {
-    // Warm the faces while the browser is idle.  Never start font work from
-    // the click path or from the panel's entrance/exit animations.
-    if (window.requestIdleCallback) window.requestIdleCallback(preloadReadingFonts);
-    else window.setTimeout(preloadReadingFonts, 600);
+    // Start only after the page's current face is usable.  On a phone, give
+    // Kai a high-priority preload before any background warming starts.
+    function warm() {
+      if (mobileFonts) prioritizeReadingFont('kai');
+      if (window.requestIdleCallback) window.requestIdleCallback(preloadReadingFonts);
+      else window.setTimeout(preloadReadingFonts, 600);
+    }
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(warm, warm);
+    } else {
+      window.setTimeout(warm, 0);
+    }
   }
 
   function applySize(size, persist) {
@@ -2906,6 +3052,7 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   var readingHighlightStorageKey = 'library-reading-highlights:' + location.pathname;
   var readingHighlights = [];
   var readingHighlightRenderFrame = 0;
+  var readingHighlightObserver = null;
   var lastReadingMenuRange = null;
   var selectionFrame = 0;
   var menuPressActive = false;
@@ -3916,8 +4063,9 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   }
 
   // Persistent reading highlights are stored as block-relative text offsets.
-  // Painting uses the CSS Custom Highlight API, so marking never mutates the
-  // book DOM, selections, search hits, or the mobile custom selection ranges.
+  // They are painted as rounded inline <mark> wrappers so each highlight has
+  // the same 2px corners as selection and search highlights; the DOM is rebuilt
+  // from offsets after toggles or search-marker changes.
   function readingHighlightBlockList() {
     var main = document.querySelector('main.book') || document.body;
     if (!main) return [];
@@ -4031,6 +4179,35 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     return true;
   }
 
+  function restoreReadingHighlightSelection(segments) {
+    if (!segments.length) return;
+    var blocks = readingHighlightBlockList();
+    var first = segments[0];
+    var last = segments[segments.length - 1];
+    var startBlock = blocks[first.block];
+    var endBlock = blocks[last.block];
+    if (!startBlock || !endBlock) return;
+    var startPoint = readingHighlightPoint(startBlock, first.start);
+    var endPoint = readingHighlightPoint(endBlock, last.end);
+    var range = document.createRange();
+    try {
+      range.setStart(startPoint.node, startPoint.offset);
+      range.setEnd(endPoint.node, endPoint.offset);
+    } catch (e) { return; }
+    try { lastReadingMenuRange = range.cloneRange(); } catch (e) {}
+    if (COARSE && COARSE.matches) {
+      applyCustomSelection(range);
+      updateHighlightButtonState(range);
+    } else {
+      var sel = window.getSelection();
+      if (sel) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      scheduleSelectionMenu();
+    }
+  }
+
   function subtractReadingHighlight(segment) {
     var result = [];
     for (var i = 0; i < readingHighlights.length; i++) {
@@ -4045,26 +4222,76 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     readingHighlights = mergeReadingHighlights(result);
   }
 
+  function wrapReadingHighlight(node, start, end) {
+    var raw = node.nodeValue || '';
+    if (start < 0 || end > raw.length || start >= end) return;
+    var mid = node.splitText(start);
+    if (end - start < mid.nodeValue.length) mid.splitText(end - start);
+    var mark = document.createElement('mark');
+    mark.className = 'reading-highlight';
+    mid.parentNode.insertBefore(mark, mid);
+    mark.appendChild(mid);
+  }
+
   function renderReadingHighlights() {
     if (readingHighlightRenderFrame) {
       window.cancelAnimationFrame(readingHighlightRenderFrame);
       readingHighlightRenderFrame = 0;
     }
-    if (!window.CSS || !CSS.highlights || typeof window.Highlight !== 'function') return;
-    var highlight = new Highlight();
-    var count = 0;
-    var blocks = readingHighlightBlockList();
-    for (var i = 0; i < readingHighlights.length; i++) {
-      var item = readingHighlights[i];
-      var block = blocks[item.block];
-      if (!block) continue;
-      try {
-        highlight.add(readingHighlightRange(block, item.start, item.end));
-        count++;
-      } catch (e) {}
+    if (readingHighlightObserver) readingHighlightObserver.disconnect();
+    var main = document.querySelector('main.book') || document.body;
+    if (main) {
+      var old = main.querySelectorAll('mark.reading-highlight');
+      for (var oi = old.length - 1; oi >= 0; oi--) {
+        var mark = old[oi];
+        var parent = mark.parentNode;
+        if (!parent) continue;
+        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+        parent.removeChild(mark);
+        try { parent.normalize(); } catch (e) {}
+      }
     }
-    if (count) CSS.highlights.set(READING_HIGHLIGHT_NAME, highlight);
-    else CSS.highlights.delete(READING_HIGHLIGHT_NAME);
+    if (main && readingHighlights.length) {
+      var blocks = readingHighlightBlockList();
+      var groups = [];
+      var groupByNode = new Map();
+      for (var i = 0; i < readingHighlights.length; i++) {
+        var item = readingHighlights[i];
+        var block = blocks[item.block];
+        if (!block) continue;
+        var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+        var pos = 0;
+        var node;
+        var parts = [];
+        while ((node = walker.nextNode())) {
+          var len = node.nodeValue ? node.nodeValue.length : 0;
+          var localStart = Math.max(item.start, pos) - pos;
+          var localEnd = Math.min(item.end, pos + len) - pos;
+          if (localEnd > localStart) parts.push({node: node, start: localStart, end: localEnd});
+          pos += len;
+        }
+        for (var pi = 0; pi < parts.length; pi++) {
+          var part = parts[pi];
+          var gi = groupByNode.get(part.node);
+          if (gi === undefined) {
+            gi = groups.length;
+            groupByNode.set(part.node, gi);
+            groups.push({node: part.node, parts: []});
+          }
+          groups[gi].parts.push({start: part.start, end: part.end});
+        }
+      }
+      for (var g = 0; g < groups.length; g++) {
+        var group = groups[g];
+        group.parts.sort(function (a, b) { return b.start - a.start; });
+        for (var p = 0; p < group.parts.length; p++) {
+          try { wrapReadingHighlight(group.node, group.parts[p].start, group.parts[p].end); } catch (e) {}
+        }
+      }
+    }
+    if (readingHighlightObserver && main) {
+      try { readingHighlightObserver.observe(main, {childList: true, subtree: true, characterData: true}); } catch (e) {}
+    }
   }
 
   function scheduleReadingHighlightRender() {
@@ -4137,16 +4364,17 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     }
     saveReadingHighlights();
     renderReadingHighlights();
-    updateHighlightButtonState(range);
+    restoreReadingHighlightSelection(segments);
+    updateHighlightButtonState(readingSelectionRange() || range);
   }
 
   function observeReadingHighlightChanges() {
     var main = document.querySelector('main.book') || document.body;
     if (!main || !window.MutationObserver) return;
-    var observer = new MutationObserver(function () {
+    readingHighlightObserver = new MutationObserver(function () {
       if (readingHighlights.length) scheduleReadingHighlightRender();
     });
-    observer.observe(main, {childList: true, subtree: true, characterData: true});
+    readingHighlightObserver.observe(main, {childList: true, subtree: true, characterData: true});
   }
 
   function searchSelectedText(text) {
