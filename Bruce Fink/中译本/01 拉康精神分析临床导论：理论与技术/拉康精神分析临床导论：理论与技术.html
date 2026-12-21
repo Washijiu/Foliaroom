@@ -1590,6 +1590,7 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   var burstTimer = null;
   var thumbReleaseTimer = null;
   var pendingCommitTimer = null;
+  var fontsPreloaded = false;
   var anchorSettleTimer = null;
   var searchSettleTimer = null;
   var searchSettleTimers = [];
@@ -1777,11 +1778,51 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     });
   }
 
+  function preloadReadingFonts() {
+    if (fontsPreloaded) return;
+    fontsPreloaded = true;
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    if (mobileFonts) {
+      // Mobile networks are bandwidth-limited: wait for the high-priority Kai
+      // preload, then fetch the remaining faces one at a time.  Kai is left as
+      // preloaded bytes so selecting it only has to decode from cache.
+      afterReadingFontPreload('kai', function (state) {
+        var order = state === 'error' ? ['kai', 'hei', 'song', 'old'] : ['hei', 'song', 'old'];
+        (function next(index) {
+          if (index >= order.length) return;
+          loadReadingFont(order[index]).then(function () { next(index + 1); });
+        })(0);
+      });
+      return;
+    }
+    var jobs = [
+      ['Foliaroom Hei', '汉A'],
+      ['Foliaroom Kai', '汉A'],
+      ['Foliaroom Song', '汉A'],
+      ['Foliaroom Old', '，。'],
+      ['Foliaroom Old Han', '汉'],
+      ['Foliaroom Georgia', 'Aa'],
+      ['Foliaroom EmDash Hei', '—'],
+      ['Foliaroom EmDash Kai', '—'],
+      ['Foliaroom EmDash Song', '—'],
+      ['Foliaroom EmDash Old', '—']
+    ];
+    jobs.forEach(function (job) {
+      try {
+        var pending = document.fonts.load('16px "' + job[0] + '"', job[1]);
+        if (pending && typeof pending.catch === 'function') pending.catch(function () {});
+      } catch (e) {}
+    });
+  }
+
   function scheduleFontPreload() {
-    // Mobile only: preload the most-used alternate face (Kai) after the
-    // current page face is ready.  Other faces load on first selection.
-    if (!mobileFonts) return;
-    function warm() { prioritizeReadingFont('kai'); }
+    // Start only after the page's current face is usable.  On a phone, give
+    // Kai a high-priority preload before any background warming starts.
+    function warm() {
+      if (mobileFonts) prioritizeReadingFont('kai');
+      if (window.requestIdleCallback) window.requestIdleCallback(preloadReadingFonts);
+      else window.setTimeout(preloadReadingFonts, 600);
+    }
     if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
       document.fonts.ready.then(warm, warm);
     } else {
