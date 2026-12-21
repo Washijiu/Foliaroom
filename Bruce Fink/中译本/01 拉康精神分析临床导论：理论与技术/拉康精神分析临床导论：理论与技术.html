@@ -73,13 +73,14 @@ a.noteref:link,a.noteref:visited{text-decoration:none}
 body>.toc{margin-top:.1em;margin-bottom:1em}
 body>.toc li{padding-top:.34em;padding-bottom:.34em}
 body>.toc a{font-size:1em}
-#theme-toggle,#reading-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font-family:inherit;font-size:.82rem;line-height:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+#theme-toggle,#reading-toggle,#size-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font-family:inherit;font-size:.82rem;line-height:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 #theme-toggle{right:.75em}
 #reading-toggle{right:calc(.75em + 2.2em + .5em)}
+#size-toggle{right:6.15em}
 #back-link{left:.75em}
-#theme-toggle:hover,#reading-toggle:hover,#back-link:hover,#theme-toggle:focus-visible,#reading-toggle:focus-visible,#back-link:focus-visible{color:var(--accent)}
-#theme-toggle:active,#reading-toggle:active,#back-link:active,#theme-toggle.is-pressing,#reading-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
-#theme-toggle svg,#reading-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .12s cubic-bezier(.4,0,.2,1),transform .12s cubic-bezier(.4,0,.2,1)}
+#theme-toggle:hover,#reading-toggle:hover,#size-toggle:hover,#back-link:hover,#theme-toggle:focus-visible,#reading-toggle:focus-visible,#size-toggle:focus-visible,#back-link:focus-visible{color:var(--accent)}
+#theme-toggle:active,#reading-toggle:active,#size-toggle:active,#back-link:active,#theme-toggle.is-pressing,#reading-toggle.is-pressing,#size-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
+#theme-toggle svg,#reading-toggle svg,#size-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .12s cubic-bezier(.4,0,.2,1),transform .12s cubic-bezier(.4,0,.2,1)}
 #back-link svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
 .theme-icon-sun{opacity:1;transform:rotate(0deg) scale(1)}
 .theme-icon-moon{opacity:0;transform:rotate(-70deg) scale(.55)}
@@ -87,7 +88,7 @@ html[data-theme="dark"] .theme-icon-sun{opacity:0;transform:rotate(70deg) scale(
 html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(1)}
 @media (max-width:34em){.toc{padding:.95em 1.05em 1.05em;border-radius:15px}}
 @media (max-width:56em){body{padding-top:2.8em}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html,a,.toc,.translator-note,.book-downloads a,#theme-toggle svg,#reading-toggle,#theme-toggle,#back-link,.page-scrollbar-thumb{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html,a,.toc,.translator-note,.book-downloads a,#theme-toggle svg,#reading-toggle,#size-toggle,#theme-toggle,#back-link,.page-scrollbar-thumb{transition:none}}
 /* Desktop scrollbars: the page and the search card share the same overlay
    scrollbar look; their thumb length is calculated by the same script. */
 .page-scrollbar{display:none;position:fixed;top:2px;right:0;bottom:2px;z-index:8;width:10px;touch-action:none}
@@ -100,7 +101,7 @@ html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(
   html::-webkit-scrollbar{display:none;width:0;height:0}
   .page-scrollbar{display:block}
 }
-@media print{body::before,#theme-toggle,#reading-toggle,#reading-settings,#back-link,.book-downloads,.page-scrollbar{display:none!important}}
+@media print{body::before,#theme-toggle,#reading-toggle,#size-toggle,#reading-settings,#back-link,.book-downloads,.page-scrollbar{display:none!important}}
 
 /* Device adaptation.  Headings wrap greedily to the right edge like body
    text; no language-specific or balanced line breaking is applied.  Wide
@@ -124,7 +125,7 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   .toc li.section.toc-depth-7{padding-left:5.1em}
 }
 @media (max-width:34em), (hover:none) and (pointer:coarse){
-  #theme-toggle,#reading-toggle,#back-link{top:calc(.75em + var(--vv-top,0px))}
+  #theme-toggle,#reading-toggle,#size-toggle,#back-link{top:calc(.75em + var(--vv-top,0px))}
 }
 /* Touch screens: a soft shadow along the very top edge, using the same
    layered shadow as cards.  It follows the visual viewport while the on-screen
@@ -144,14 +145,14 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
    text, border and decoration colours to their resting values there while
    keeping :focus-visible styles for keyboard users. */
 @media (hover:none){
-  #theme-toggle,#reading-toggle,#back-link,.book-downloads a{touch-action:none}
-  a,button,#theme-toggle,#reading-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar,.reading-settings{-webkit-touch-callout:none}
-  button,#theme-toggle,#reading-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar,.reading-settings{-webkit-user-select:none;user-select:none}
+  #theme-toggle,#reading-toggle,#size-toggle,#back-link,.book-downloads a{touch-action:none}
+  a,button,#theme-toggle,#reading-toggle,#size-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar,.reading-settings{-webkit-touch-callout:none}
+  button,#theme-toggle,#reading-toggle,#size-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar,.reading-settings{-webkit-user-select:none;user-select:none}
   a:hover{color:var(--ink-soft);text-decoration-color:var(--ink-marker)}
   .book-downloads a:hover{color:var(--ink);border-color:var(--line);text-decoration-color:currentColor}
   .toc a:hover{color:var(--ink);text-decoration-color:currentColor}
   .toc li.section a:hover{color:var(--ink);text-decoration-color:currentColor}
-  #theme-toggle:hover,#reading-toggle:hover,#back-link:hover{color:var(--ink-soft);border-color:var(--line)}
+  #theme-toggle:hover,#reading-toggle:hover,#size-toggle:hover,#back-link:hover{color:var(--ink-soft);border-color:var(--line)}
   .book a.noteref:hover{color:var(--ink-marker)}
   .book a.notenumber:hover{color:inherit}
 }
@@ -213,9 +214,27 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   94%{scale:1.0019}
   100%{opacity:1;scale:1;transform-origin:calc(4.633rem - 50vw) 1.517rem}
 }
+@keyframes toolbar-size-in{
+  0%{opacity:0;scale:.9;transform-origin:calc(6.847rem - 50vw) 1.517rem}
+  8%{opacity:.294;scale:.9252}
+  16%{opacity:.538;scale:.953}
+  24%{opacity:.73;scale:.9783}
+  32%{opacity:.87;scale:.998}
+  40%{opacity:.96;scale:1.0111}
+  48%{opacity:.998;scale:1.0179}
+  54%{opacity:1;scale:1.0196}
+  60%{scale:1.019}
+  67%{scale:1.0164}
+  74%{scale:1.0126}
+  81%{scale:1.0085}
+  88%{scale:1.0046}
+  94%{scale:1.0019}
+  100%{opacity:1;scale:1;transform-origin:calc(6.847rem - 50vw) 1.517rem}
+}
 @media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
   html.mobile-toolbar-pending #theme-toggle,
   html.mobile-toolbar-pending #reading-toggle,
+  html.mobile-toolbar-pending #size-toggle,
   html.mobile-toolbar-pending #back-link{
     opacity: 0;
     visibility: hidden;
@@ -230,6 +249,9 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   html:not(.mobile-toolbar-pending) #reading-toggle{
     animation:toolbar-reading-in .44s linear backwards;
   }
+  html:not(.mobile-toolbar-pending) #size-toggle{
+    animation:toolbar-size-in .44s linear backwards;
+  }
 }
 
 .toc.is-pressing{scale:var(--press-scale,.992)}
@@ -237,11 +259,11 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
 .translator-note.is-pressing{scale:var(--press-scale,.992)}
 
 @media (hover:none){
-  #theme-toggle.is-pressing,#reading-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent)}
+  #theme-toggle.is-pressing,#reading-toggle.is-pressing,#size-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent)}
   .book-downloads a.is-pressing{color:var(--accent);border-color:var(--accent)}
 }
 
-#theme-toggle,#reading-toggle,#back-link,.book-downloads a,.book-search-form,.book-search-result,.book-search-results,.toc,.translator-note{transform-origin:center center}
+#theme-toggle,#reading-toggle,#size-toggle,#back-link,.book-downloads a,.book-search-form,.book-search-result,.book-search-results,.toc,.translator-note{transform-origin:center center}
 
 /* Desktop mouse drag feedback moves the card itself, so suppress native text
    selection while that card is pressed.  Touch layouts never set up the drag
@@ -256,17 +278,17 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
    hover frame, text highlight or accidental interaction. */
 html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none!important}
 html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-input{pointer-events:auto!important}
-html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-range{pointer-events:auto!important}
+html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-thumb{pointer-events:auto!important}
 
 /* A press-driven edge highlight withdraws once the pointer leaves the
    clickable card, because releasing there will not activate the control. */
-#theme-toggle.is-pressing.is-press-outside,#reading-toggle.is-pressing.is-press-outside,#back-link.is-pressing.is-press-outside{border-color:var(--line)}
+#theme-toggle.is-pressing.is-press-outside,#reading-toggle.is-pressing.is-press-outside,#size-toggle.is-pressing.is-press-outside,#back-link.is-pressing.is-press-outside{border-color:var(--line)}
 .book-downloads a.is-pressing.is-press-outside{border-color:var(--line)}
 
 /* Springy release: scale grows back with a small overshoot while the
    translation rebounces via its own spring in press.js. */
 @media (prefers-reduced-motion:no-preference){
-  #theme-toggle.is-releasing,#reading-toggle.is-releasing,#back-link.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+  #theme-toggle.is-releasing,#reading-toggle.is-releasing,#size-toggle.is-releasing,#back-link.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .book-downloads a.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .toc.is-releasing{transition:scale .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .translator-note.is-releasing{transition:scale .4s cubic-bezier(.2,1.8,.35,1)}
@@ -438,7 +460,7 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
   .book-search.is-open::before{opacity:1}
   .book-search.is-open.is-closing::before{opacity:0;transition-timing-function:ease-in}
   .book-search-form,.book-search-input,.book-search-clear{touch-action:none}
-  .book-search-form{left:calc(.615rem + 1.804rem + .55rem + max(0px, (100vw - 8.152rem - 26rem) / 2));top:calc(.615rem + var(--vv-top,0px));width:min(26rem,calc(100vw - 8.152rem));height:1.804rem;padding-right:.12rem;font-size:.82rem;transform:none}
+  .book-search-form{left:calc(.615rem + 1.804rem + .55rem + max(0px, (100vw - 8.152rem - 26rem) / 2));top:calc(.615rem + var(--vv-top,0px));width:min(26rem,calc(100vw - 10.366rem));height:1.804rem;padding-right:.12rem;font-size:.82rem;transform:none}
   .book-search-results{top:calc(.615rem + 1.804rem + .615rem + var(--vv-top,0px));right:0;bottom:auto;left:0;width:auto;height:calc(var(--vv-height,100vh) - .615rem - 1.804rem - .615rem);max-height:none;padding:0;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
   .book-search-results.is-closing{animation:book-search-panel-out .18s ease-in both;pointer-events:none}
   .book-search-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;box-sizing:border-box;margin:0 -.5rem .35rem;padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:inset 0 12px 16px -10px rgba(70,58,36,.34),inset 0 3px 6px -2px rgba(70,58,36,.18)}
@@ -1352,6 +1374,7 @@ a.notenumber:hover, a.notenumber:focus-visible { color: var(--accent); }
 p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 </style>
 <style id="reading-style">
+@property --reading-track-active{syntax:"<color>";inherits:true;initial-value:#785127}
 /* Reading typography: locally hosted web fonts.  The chosen family applies to
    every piece of page text; the size slider scales the reading text while
    toolbar geometry stays fixed. */
@@ -1393,15 +1416,38 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 @media (hover:hover) and (pointer:fine){main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 @media print{main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 
-/* Touch/narrow: four circular real-font samples above the size row, right
-   aligned to the reading button; the size row spans the same four-card width. */
-.reading-settings{--reading-row-h:1.804rem;position:fixed;top:calc(.615rem + 1.804rem + .615rem + var(--vv-top,0px));left:auto;right:2.829rem;z-index:21;box-sizing:border-box;width:8.566rem;max-width:calc(100vw - 1.23rem);max-height:none;margin:0;padding:0;overflow:visible;overscroll-behavior:contain;font-family:var(--reading-font);font-size:.9rem;line-height:1.5;color:var(--ink);background:transparent;border:0;border-radius:0;box-shadow:none;visibility:hidden;opacity:0;transform:none;transform-origin:center center;pointer-events:none;transition:none;will-change:transform,translate,scale,opacity;backface-visibility:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.reading-settings.is-open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:none}
-.reading-settings.is-entering{animation:text-menu-in .44s linear backwards}
-.reading-settings.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
-.reading-settings.is-closing .reading-font,.reading-settings.is-closing .reading-sizes{animation:text-menu-button-out .16s ease-in both}
+/* Font samples and the size slider are separate popovers under their own
+   toolbar buttons. Both share one dialog element and swap by data-mode. */
+.reading-settings{--reading-row-h:1.804rem;position:fixed;top:calc(.615rem + 1.804rem + .45rem + var(--vv-top,0px));left:auto;right:2.829rem;z-index:21;display:block;box-sizing:border-box;width:1.804rem;max-width:calc(100vw - 1.23rem);max-height:none;margin:0;padding:0;overflow:visible;overscroll-behavior:contain;font-family:var(--reading-font);font-size:.9rem;line-height:1.5;color:var(--ink);background:transparent;border:0;border-radius:0;box-shadow:none;visibility:hidden;opacity:0;transform:none;transform-origin:center center;pointer-events:none;transition:none;will-change:transform,translate,scale,opacity;backface-visibility:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.reading-size-panel{right:5.043rem}
+#size-settings{top:calc(.615rem + var(--vv-top,0px))}
+body:has(#size-settings.is-open) #size-toggle{opacity:0;pointer-events:none}
+body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-color:var(--accent)}
+.reading-settings.is-open{visibility:visible;opacity:1;transform:none;pointer-events:none;transition:none}
+.reading-settings.is-open .reading-font,.reading-settings.is-open .reading-sizes{pointer-events:auto}
+#size-settings.is-open .reading-sizes{border-color:var(--accent)}
+#reading-settings.is-entering{animation:none}
+#reading-settings.is-entering .reading-font{animation:font-card-stagger-in .46s linear both;will-change:opacity,scale,translate}
+#reading-settings.is-entering .reading-font:nth-child(1){animation-delay:0ms}
+#reading-settings.is-entering .reading-font:nth-child(2){animation-delay:48ms}
+#reading-settings.is-entering .reading-font:nth-child(3){animation-delay:96ms}
+#reading-settings.is-entering .reading-font:nth-child(4){animation-delay:144ms}
+@keyframes font-card-stagger-in{
+  0%{opacity:0;scale:.56;translate:0 .34em}
+  10%{opacity:.32;scale:.67;translate:0 .296em}
+  22%{opacity:.74;scale:.82;translate:0 .185em}
+  34%{opacity:.96;scale:.96;translate:0 .068em}
+  46%{opacity:1;scale:1.04;translate:0 -.018em}
+  58%{opacity:1;scale:1.058;translate:0 -.032em}
+  70%{opacity:1;scale:1.034;translate:0 -.018em}
+  80%{opacity:1;scale:1.015;translate:0 -.008em}
+  90%{opacity:1;scale:1.004;translate:0 0}
+  100%{opacity:1;scale:1;translate:0 0}
+}
+#reading-settings.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
+#reading-settings.is-closing .reading-font{animation:text-menu-button-out .16s ease-in both}
 .reading-row{height:var(--reading-row-h)}
-.reading-fonts{display:flex;align-items:center;justify-content:flex-start;gap:.45rem;width:max-content;height:auto}
+.reading-fonts{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.45rem;width:1.804rem;height:auto}
 .reading-font{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:2.2em;height:2.2em;min-width:0;min-height:0;margin:0;padding:0;font:inherit;font-size:.82rem;line-height:1;white-space:nowrap;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:50%;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .reading-font-sample{display:block;font-size:1.25em;font-weight:400;font-style:normal;line-height:1;pointer-events:none;transform:translateY(var(--sample-dy,0em))}
 .reading-font[data-reading-font-option="hei"] .reading-font-sample{--sample-dy:.079em}
@@ -1415,21 +1461,26 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 .reading-font[aria-checked="true"]{color:var(--ink);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
 @media (prefers-reduced-motion:no-preference){.reading-font.is-loading{animation:reading-font-wait .8s ease-in-out infinite alternate}}
 @keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
-.reading-sizes{display:flex;align-items:center;box-sizing:border-box;width:100%;gap:.5rem;margin-top:.5rem;padding:0 .85rem 0 .95rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
-.reading-size-range{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:auto;height:100%;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:none}
-.reading-size-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%)}
-.reading-size-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-7px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);cursor:pointer;transition:transform .12s cubic-bezier(.4,0,.2,1)}
-.reading-size-range::-moz-range-track{height:4px;border-radius:999px;background:var(--line)}
-.reading-size-range::-moz-range-progress{height:4px;border-radius:999px;background:var(--accent)}
-.reading-size-range::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);cursor:pointer;transition:transform .12s cubic-bezier(.4,0,.2,1)}
-.reading-size-range.is-thumb-pressing::-webkit-slider-thumb,.reading-size-range:active::-webkit-slider-thumb{transform:scale(.94)}
-.reading-size-range.is-thumb-pressing::-moz-range-thumb,.reading-size-range:active::-moz-range-thumb{transform:scale(.94)}
+.reading-sizes{--reading-track-active:var(--accent);position:relative;display:block;box-sizing:border-box;width:1.804rem;height:10.82rem;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
+.reading-sizes::before{content:"";position:absolute;z-index:0;left:50%;top:9px;bottom:9px;width:4px;transform:translateX(-50%);border-radius:999px;background:linear-gradient(to bottom,var(--reading-track-active) 0,var(--reading-track-active) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%);pointer-events:none}
+.reading-sizes::after{content:"";position:absolute;z-index:2;left:50%;top:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));box-sizing:border-box;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);transform:translate(-50%,-50%);pointer-events:none}
+.reading-size-range{position:absolute;left:50%;top:50%;z-index:3;box-sizing:border-box;width:8.566rem;height:1.804rem;margin:0;padding:0;border:0;background:transparent;-webkit-appearance:none;appearance:none;opacity:0;pointer-events:none;touch-action:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+.reading-size-thumb{position:absolute;z-index:4;left:50%;top:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:transparent;transform:translate(-50%,-50%);cursor:pointer;touch-action:none;pointer-events:auto}
+.reading-size-thumb:active{cursor:pointer}
+.reading-size-range.is-thumb-pressing,.reading-size-range:active{outline:none}
+.reading-sizes:has(.reading-size-range.is-thumb-pressing)::after{scale:.94;border-color:var(--accent);transition:scale .12s cubic-bezier(.4,0,.2,1)}
+.reading-sizes:has(.reading-size-range:focus-visible)::after{border-color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
-  .reading-size-range.is-thumb-releasing::-webkit-slider-thumb{transition:transform .4s cubic-bezier(.2,1.8,.35,1)}
-  .reading-size-range.is-thumb-releasing::-moz-range-thumb{transition:transform .4s cubic-bezier(.2,1.8,.35,1)}
+  .reading-sizes:has(.reading-size-range.is-thumb-releasing)::after{scale:1;transition:scale .4s cubic-bezier(.2,1.8,.35,1),top .12s cubic-bezier(.2,1.6,.35,1)}
 }
-.reading-size-range:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
-.reading-size-value{flex:none;box-sizing:border-box;width:3.2em;min-width:0;margin:0;padding:0;font-size:.8rem;line-height:var(--reading-row-h);color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .22s ease}
+.reading-sizes:has(.reading-size-range:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.reading-size-value{position:absolute;left:0;top:calc(10.82rem + .45rem);z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.804rem;height:1.804rem;margin:0;padding:0;overflow:hidden;font-size:.8rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--accent);border-radius:50%;box-shadow:var(--card-shadow);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;visibility:hidden;scale:.55;pointer-events:none;transition:opacity .16s ease,scale .24s cubic-bezier(.2,1.8,.35,1),visibility 0s linear .24s}
+.reading-settings.is-adjusting-size .reading-size-value{opacity:1;visibility:visible;scale:1;transition:opacity .16s ease,scale .24s cubic-bezier(.2,1.8,.35,1),visibility 0s}
+.reading-size-digit{display:inline-block;line-height:1;transform-origin:50% 50%;backface-visibility:hidden}
+.reading-size-digit.is-slot-up{animation:size-slot-up .3s cubic-bezier(.2,.85,.25,1) both;animation-delay:var(--slot-delay,0ms)}
+.reading-size-digit.is-slot-down{animation:size-slot-down .3s cubic-bezier(.2,.85,.25,1) both;animation-delay:var(--slot-delay,0ms)}
+@keyframes size-slot-up{0%{transform:translateY(.72em) rotateX(-55deg) scale(.86);opacity:.25;filter:blur(.8px)}60%{opacity:1;filter:blur(0)}100%{transform:translateY(0) rotateX(0) scale(1);opacity:1;filter:blur(0)}}
+@keyframes size-slot-down{0%{transform:translateY(-.72em) rotateX(55deg) scale(.86);opacity:.25;filter:blur(.8px)}60%{opacity:1;filter:blur(0)}100%{transform:translateY(0) rotateX(0) scale(1);opacity:1;filter:blur(0)}}
 @media (hover:hover) and (pointer:fine){
   .reading-font:hover{color:var(--accent)}
 }
@@ -1437,34 +1488,99 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 .reading-font:active,.reading-font.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
 .reading-font.is-pressing.is-press-outside{border-color:var(--line)}
 .reading-font[aria-checked="true"].is-pressing,.reading-font[aria-checked="true"].is-pressing.is-press-outside{border-color:var(--accent)}
-.reading-sizes.is-pressing .reading-size-value{color:var(--accent)}
-.reading-sizes:has(.reading-size-range.is-thumb-pressing) .reading-size-value{color:var(--ink)}
 .reading-sizes.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.985))}
 .reading-sizes.is-pressing.is-press-outside{border-color:var(--line)}
+.reading-settings.is-adjusting-size .reading-sizes{border-color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
   .reading-font.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .reading-sizes.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 }
 @media (hover:none){
-  .reading-font:hover{color:var(--ink);border-color:var(--line)}
-  .reading-font[aria-checked="true"]:hover{color:var(--ink);border-color:var(--accent)}
+  .reading-font:hover{color:var(--ink-soft);border-color:var(--line)}
+  .reading-font[aria-checked="true"]:hover{color:var(--ink-soft);border-color:var(--accent)}
   .reading-font:active,.reading-font.is-pressing{color:var(--accent);border-color:var(--accent)}
   .reading-font[aria-checked="true"].is-pressing{border-color:var(--accent)}
 }
 @media (prefers-reduced-motion:reduce){
   .reading-settings,.reading-settings.is-open,.reading-font{transition:none}
-  .reading-settings.is-entering,.reading-settings.is-closing,.reading-settings.is-closing .reading-font,.reading-settings.is-closing .reading-sizes{animation:none}
+  .reading-settings.is-entering,#reading-settings.is-closing,#reading-settings.is-closing .reading-font,#reading-settings.is-entering .reading-font{animation:none}
+  #size-settings.is-entering .reading-sizes,#size-settings.is-closing .reading-sizes{animation:none}
+  .reading-sizes::after{transition:none!important}
+  .reading-size-digit{animation:none!important}
 }
 
-/* Desktop: the same floating two-row group sits to the left of the round
-   reading button, top-aligned with it. */
-@media (hover:hover) and (pointer:fine) and (min-width:40em){
-  .reading-settings{--reading-row-h:1.804rem;top:.615rem;left:auto;right:.615rem;margin:0;width:13.084rem}
-  .reading-sizes:hover .reading-size-value{color:var(--accent)}
+/* The existing toolbar size button becomes the tall adjustment card. */
+#size-settings .size-morph-icon{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;width:auto;height:auto;font-size:.82rem;line-height:1;color:var(--ink-soft);pointer-events:none;opacity:0;visibility:hidden}
+#size-settings .size-morph-icon svg{display:block;width:1.25em;height:1.25em}
+@media (prefers-reduced-motion:no-preference){
+  #size-settings.is-entering .reading-sizes{animation:size-morph-in .4s cubic-bezier(.22,.8,.3,1) both}
+  #size-settings.is-closing{animation:none}
+  #size-settings.is-closing .reading-sizes{animation:size-morph-out .26s linear both,size-press-recoil .66s linear both,size-edge-release .22s ease both;transform-origin:center center!important}
+  #size-settings.is-entering .size-morph-icon{visibility:visible;color:var(--accent);animation:size-morph-icon-out .4s linear both}
+  #size-settings.is-closing .size-morph-icon{visibility:visible;color:var(--ink-soft);animation:size-morph-icon-in .66s linear both}
+  #size-settings.is-entering .reading-sizes::before{animation:size-morph-track-in .4s linear both}
+  #size-settings.is-entering .reading-sizes::after{animation:size-morph-thumb-in .4s linear both}
+  #size-settings.is-closing .reading-sizes::before{animation:size-morph-track-out .26s linear both}
+  #size-settings.is-closing .reading-sizes::after{animation:size-morph-thumb-out .26s linear both}
 }
-@media (prefers-reduced-motion:reduce){
-  .reading-settings,.reading-settings.is-open{transition:none}
-  .reading-settings.is-entering,.reading-settings.is-closing,.reading-settings.is-closing .reading-font,.reading-settings.is-closing .reading-sizes{animation:none}
+@keyframes size-morph-in{
+  0%{height:1.804rem}
+  100%{height:10.82rem}
+}
+@keyframes size-morph-out{
+  0%{height:10.82rem;scale:1 1;translate:0 0}
+  18.18%{height:9.2336rem;scale:1.008 1;translate:0 0}
+  36.36%{height:6.5105rem;scale:1.018 1;translate:0 0}
+  54.55%{height:4.2242rem;scale:1.018 1;translate:0 0}
+  72.73%{height:2.7591rem;scale:1.008 1;translate:0 0}
+  90.91%{height:1.997rem;scale:.995 1;translate:0 0}
+  100%{height:1.804rem;scale:1 1;translate:0 0}
+}
+@keyframes size-press-recoil{
+  0%{transform:scale(var(--size-close-from,1));animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  18.182%{transform:scale(.94)}
+  39.394%{transform:scale(.94);animation-timing-function:cubic-bezier(.2,1.8,.35,1)}
+  100%{transform:scale(1)}
+}
+@keyframes size-edge-release{
+  0%{border-color:var(--accent)}
+  100%{border-color:var(--line)}
+}
+@keyframes size-morph-icon-out{
+  0%{opacity:1;scale:1}
+  10%{opacity:.86;scale:.95}
+  24%{opacity:0;scale:.82}
+  100%{opacity:0;scale:.72}
+}
+@keyframes size-morph-icon-in{
+  0%{opacity:0;scale:.72}
+  38%{opacity:1;scale:1}
+  100%{opacity:1;scale:1}
+}
+@keyframes size-morph-track-in{
+  0%{opacity:0}
+  22%{opacity:0}
+  36%{opacity:.55}
+  58%{opacity:1}
+  100%{opacity:1}
+}
+@keyframes size-morph-thumb-in{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
+  24%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
+  64%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@keyframes size-morph-track-out{
+  0%{opacity:1}
+  35%{opacity:.72}
+  70%{opacity:.25}
+  100%{opacity:0}
+}
+@keyframes size-morph-thumb-out{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  35%{opacity:.75;transform:translate(-50%,-50%) scale(.86)}
+  70%{opacity:.25;transform:translate(-50%,-50%) scale(.55)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
 }
 </style>
 </head>
@@ -1491,18 +1607,22 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 <!-- book-search:end -->
 <a id="back-link" href="../index.html" aria-label="返回目录" title="返回目录"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
 <!-- reading-ui:start -->
-<button id="reading-toggle" type="button" aria-label="调整文字" title="调整文字" aria-haspopup="dialog" aria-controls="reading-settings" aria-expanded="false"><svg class="lucide lucide-type" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg></button>
-<div id="reading-settings" class="reading-settings" role="dialog" aria-modal="false" aria-label="调整文字" aria-hidden="true">
+<button id="size-toggle" type="button" aria-label="调整字号" title="调整字号" aria-haspopup="dialog" aria-controls="reading-settings" aria-expanded="false"><svg class="lucide lucide-a-arrow-up-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8 5l5 14"/><path d="M4.8 14h6.4"/><path d="M18 6v12"/><path d="M15.4 8.6L18 6l2.6 2.6"/><path d="M15.4 15.4L18 18l2.6-2.6"/></svg></button>
+<button id="reading-toggle" type="button" aria-label="调整字体" title="调整字体" aria-haspopup="dialog" aria-controls="reading-settings" aria-expanded="false"><svg class="lucide lucide-type" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg></button>
+<div id="reading-settings" class="reading-settings" role="dialog" aria-modal="false" aria-label="调整字体" aria-hidden="true">
 <div class="reading-row reading-fonts" role="radiogroup" aria-label="字体">
 <button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="hei" title="黑体" aria-label="黑体"><span class="reading-font-sample" aria-hidden="true">黑</span></button>
 <button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="kai" title="楷体" aria-label="楷体"><span class="reading-font-sample" aria-hidden="true">楷</span></button>
 <button type="button" class="reading-font" role="radio" aria-checked="true" tabindex="0" data-reading-font-option="song" title="宋体" aria-label="宋体"><span class="reading-font-sample" aria-hidden="true">宋</span></button>
 <button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="old" title="明体" aria-label="明体"><span class="reading-font-sample" aria-hidden="true">明</span></button>
 </div>
+</div>
+<div id="size-settings" class="reading-settings reading-size-panel" role="dialog" aria-modal="false" aria-label="调整字号" aria-hidden="true">
 <div class="reading-row reading-sizes" role="group" aria-label="字号">
 <input id="reading-size-range" class="reading-size-range" type="range" min="14" max="32" step="any" value="18" aria-label="字号" aria-valuetext="18 px">
-<output id="reading-size-value" class="reading-size-value" for="reading-size-range" aria-live="polite">18 px</output>
+<span class="reading-size-thumb" aria-hidden="true"></span>
 </div>
+<output id="reading-size-value" class="reading-size-value" for="reading-size-range" aria-live="polite">18</output>
 </div>
 <!-- reading-ui:end -->
 <button id="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式" data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -1578,8 +1698,11 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   'use strict';
   var root = document.documentElement;
   var btn = document.getElementById('reading-toggle');
+  var sizeBtn = document.getElementById('size-toggle');
   var panel = document.getElementById('reading-settings');
-  if (!btn || !panel) return;
+  var sizePanel = document.getElementById('size-settings');
+  var sizesCard = sizePanel ? sizePanel.querySelector('.reading-sizes') : null;
+  if (!btn || !sizeBtn || !panel || !sizePanel || !sizesCard) return;
 
   var FONT_KEY = 'library-reading-font';
   var SIZE_KEY = 'library-reading-size';
@@ -1588,15 +1711,22 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   var FONTS = ['hei', 'kai', 'song', 'old'];
   var fontButtons = Array.prototype.slice.call(panel.querySelectorAll('[data-reading-font-option]'));
   var range = document.getElementById('reading-size-range');
+  var thumb = document.querySelector('.reading-size-thumb');
   var value = document.getElementById('reading-size-value');
   var currentFont = 'song';
   var currentSize = null;
   var previewSize = null;
   var scrubbing = false;
+  var thumbDrag = null;
+  var sizeHost = sizePanel;
+  var sizePopTimer = 0;
+  var lastSlotValue = null;
   var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var mobileFonts = !!(window.matchMedia && window.matchMedia('(hover:none) and (pointer:coarse)').matches);
   var closeTimer = null;
+  var sizeCloseTimer = null;
   var burstTimer = null;
+  var fontEntryTimer = null;
   var thumbReleaseTimer = null;
   var pendingCommitTimer = null;
   var fontsPreloaded = false;
@@ -1650,12 +1780,70 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     }
   }
 
+  function flashSizePop() {
+    sizeHost.classList.add('is-adjusting-size');
+    if (sizePopTimer) window.clearTimeout(sizePopTimer);
+    sizePopTimer = window.setTimeout(function () {
+      sizePopTimer = 0;
+      if (!scrubbing) sizeHost.classList.remove('is-adjusting-size');
+    }, 650);
+  }
+
+  function renderSizeDigits(displayPx) {
+    var next = String(displayPx);
+    var existing = value.querySelectorAll('.reading-size-digit');
+    if (existing.length && value.textContent === next) return;
+    if (!existing.length) {
+      var initial = parseInt(value.textContent, 10);
+      if (isFinite(initial)) lastSlotValue = initial;
+    }
+    var direction = '';
+    if (lastSlotValue !== null && lastSlotValue !== displayPx) {
+      direction = displayPx > lastSlotValue ? 'up' : 'down';
+    }
+    if (existing.length !== next.length) {
+      value.textContent = '';
+      for (var j = 0; j < next.length; j += 1) {
+        var fresh = document.createElement('span');
+        fresh.className = 'reading-size-digit';
+        fresh.textContent = next.charAt(j);
+        value.appendChild(fresh);
+      }
+    } else {
+      for (var i = 0; i < next.length; i += 1) {
+        var digit = existing[i];
+        if (digit.textContent === next.charAt(i)) continue;
+        digit.textContent = next.charAt(i);
+        digit.classList.remove('is-slot-up', 'is-slot-down');
+        void digit.offsetWidth;
+        if (direction) {
+          digit.classList.add(direction === 'up' ? 'is-slot-up' : 'is-slot-down');
+          digit.style.setProperty('--slot-delay', (i * 26) + 'ms');
+        }
+      }
+    }
+    lastSlotValue = displayPx;
+  }
+
   function updateRangeVisual(continuous, displayPx) {
     var fraction = (continuous - MIN_SIZE) / (MAX_SIZE - MIN_SIZE);
     fraction = Math.max(0, Math.min(1, isFinite(fraction) ? fraction : 0));
     range.style.setProperty('--fill', (fraction * 100).toFixed(2) + '%');
+    var sizes = range.closest ? range.closest('.reading-sizes') : null;
+    if (sizes) {
+      sizes.style.setProperty('--fill', (fraction * 100).toFixed(2) + '%');
+      sizes.style.setProperty('--thumb-from-top', fraction.toFixed(5));
+    }
     range.setAttribute('aria-valuetext', displayPx + ' px');
-    value.textContent = displayPx + ' px';
+    renderSizeDigits(displayPx);
+  }
+
+  if (value) {
+    value.addEventListener('animationend', function (event) {
+      if (event.target && event.target.classList && event.target.classList.contains('reading-size-digit')) {
+        event.target.classList.remove('is-slot-up', 'is-slot-down');
+      }
+    });
   }
 
   var READING_FONT_JOBS = {
@@ -1862,16 +2050,16 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     if (progressReady) scheduleProgressSave();
   }
 
-  function isOpen() {
-    return panel.classList.contains('is-open');
+  function isOpen(el) {
+    return (el || panel).classList.contains('is-open');
   }
 
-  function isClosing() {
-    return panel.classList.contains('is-closing');
+  function isClosing(el) {
+    return (el || panel).classList.contains('is-closing');
   }
 
-  function isEntering() {
-    return panel.classList.contains('is-entering');
+  function isEntering(el) {
+    return (el || panel).classList.contains('is-entering');
   }
 
   // A rapid-click burst settles state immediately and skips replaying the
@@ -1887,12 +2075,25 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     if (checked) checked.focus();
   }
 
+  function clearFontEntryTimer() {
+    if (fontEntryTimer) {
+      window.clearTimeout(fontEntryTimer);
+      fontEntryTimer = null;
+    }
+  }
+
+  function finishFontEntry() {
+    clearFontEntryTimer();
+    panel.classList.remove('is-entering');
+  }
+
   function finishClose() {
     if (closeTimer) {
       window.clearTimeout(closeTimer);
       closeTimer = null;
     }
-    panel.classList.remove('is-open', 'is-closing', 'is-entering');
+    finishFontEntry();
+    panel.classList.remove('is-open', 'is-closing');
     panel.setAttribute('aria-hidden', 'true');
   }
 
@@ -1902,7 +2103,8 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       closeTimer = null;
     }
     var animated = !(reducedMotion && reducedMotion.matches);
-    var rapid = isClosing() || isEntering() || !!burstTimer;
+    var rapid = isClosing(panel) || isEntering(panel) || !!burstTimer;
+    clearFontEntryTimer();
     panel.classList.remove('is-closing', 'is-entering');
     panel.classList.add('is-open');
     panel.setAttribute('aria-hidden', 'false');
@@ -1911,21 +2113,20 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       markBurst();
     } else if (animated) {
       panel.classList.add('is-entering');
+      fontEntryTimer = window.setTimeout(finishFontEntry, 760);
     }
     if (fromKeyboard && document.activeElement === btn) focusChecked();
   }
 
   function closePanel(returnFocus) {
-    if (!isOpen() || isClosing()) return;
+    if (!isOpen(panel) || isClosing(panel)) return;
     btn.setAttribute('aria-expanded', 'false');
     panel.setAttribute('aria-hidden', 'true');
     var animated = !(reducedMotion && reducedMotion.matches);
     if (!animated) {
       finishClose();
-    } else if (isEntering() || burstTimer) {
-      // Interrupting the entrance or a rapid-click burst: settle at once
-      // instead of restarting or stacking the menu animations.
-      if (isEntering() || burstTimer) markBurst();
+    } else if (isEntering(panel) || burstTimer) {
+      if (isEntering(panel) || burstTimer) markBurst();
       finishClose();
     } else {
       panel.classList.add('is-closing');
@@ -1934,26 +2135,92 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     if (returnFocus) btn.focus();
   }
 
-  panel.addEventListener('animationend', function (event) {
+  function finishSizeClose() {
+    if (sizeCloseTimer) {
+      window.clearTimeout(sizeCloseTimer);
+      sizeCloseTimer = null;
+    }
+    sizePanel.classList.remove('is-open', 'is-closing', 'is-entering');
+    sizePanel.setAttribute('aria-hidden', 'true');
+  }
+
+  function openSizePanel(fromKeyboard) {
+    if (sizeCloseTimer) {
+      window.clearTimeout(sizeCloseTimer);
+      sizeCloseTimer = null;
+    }
+    var animated = !(reducedMotion && reducedMotion.matches);
+    var rapid = isClosing(sizePanel) || isEntering(sizePanel) || !!burstTimer;
+    sizePanel.classList.remove('is-closing', 'is-entering');
+    sizePanel.classList.add('is-open');
+    sizePanel.setAttribute('aria-hidden', 'false');
+    sizeBtn.setAttribute('aria-expanded', 'true');
+    if (rapid) {
+      markBurst();
+    } else if (animated) {
+      sizePanel.classList.add('is-entering');
+    }
+    if (fromKeyboard && document.activeElement === sizeBtn) {
+      try { range.focus({preventScroll: true}); } catch (e) { try { range.focus(); } catch (e2) {} }
+    }
+  }
+
+  function closeSizePanel(returnFocus) {
+    if (!isOpen(sizePanel) || isClosing(sizePanel)) return;
+    sizeBtn.setAttribute('aria-expanded', 'false');
+    sizePanel.setAttribute('aria-hidden', 'true');
+    var animated = !(reducedMotion && reducedMotion.matches);
+    if (!animated) {
+      finishSizeClose();
+    } else if (isEntering(sizePanel) || burstTimer) {
+      if (isEntering(sizePanel) || burstTimer) markBurst();
+      finishSizeClose();
+    } else {
+      sizePanel.classList.add('is-closing');
+      sizeCloseTimer = window.setTimeout(finishSizeClose, 680);
+    }
+    if (returnFocus) sizeBtn.focus();
+  }
+
+  function handlePanelAnimationEnd(event) {
     if (event.target === panel && event.animationName === 'text-menu-in') {
       panel.classList.remove('is-entering');
+    } else if (event.target === sizePanel && event.animationName === 'text-menu-in') {
+      sizePanel.classList.remove('is-entering');
+    } else if (event.animationName === 'font-card-stagger-in' && event.target === fontButtons[fontButtons.length - 1]) {
+      finishFontEntry();
+    } else if (event.target === sizesCard && event.animationName === 'size-morph-in') {
+      sizePanel.classList.remove('is-entering');
     }
-  });
+  }
+
+  panel.addEventListener('animationend', handlePanelAnimationEnd);
+  sizePanel.addEventListener('animationend', handlePanelAnimationEnd);
 
   btn.addEventListener('click', function (event) {
-    if (isOpen() && !isClosing()) closePanel(false);
+    if (isOpen(panel) && !isClosing(panel)) closePanel(false);
     else openPanel(event.detail === 0);
   });
 
+  sizeBtn.addEventListener('click', function (event) {
+    if (isOpen(sizePanel) && !isClosing(sizePanel)) closeSizePanel(false);
+    else openSizePanel(event.detail === 0);
+  });
+
   document.addEventListener('pointerdown', function (event) {
-    if (!isOpen() || isClosing()) return;
+    var fontOpen = isOpen(panel) && !isClosing(panel);
+    var sizeOpen = isOpen(sizePanel) && !isClosing(sizePanel);
+    if (!fontOpen && !sizeOpen) return;
     var target = event.target;
-    if (panel.contains(target) || btn.contains(target)) return;
-    closePanel(false);
+    if (panel.contains(target) || sizePanel.contains(target) || btn.contains(target) || sizeBtn.contains(target)) return;
+    if (fontOpen) closePanel(false);
+    if (sizeOpen) closeSizePanel(false);
   }, true);
 
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && isOpen() && !isClosing()) closePanel(true);
+    if (event.key !== 'Escape') return;
+    if (isOpen(panel) && !isClosing(panel)) closePanel(true);
+    if (isOpen(sizePanel) && !isClosing(sizePanel)) closeSizePanel(true);
   });
 
   fontButtons.forEach(function (option, index) {
@@ -1988,19 +2255,22 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     range.addEventListener('keydown', function (event) {
       var px = previewSize !== null ? previewSize : effectiveSize();
       var next = null;
-      if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = px + 1;
-      else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next = px - 1;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = px + 1;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = px - 1;
       else if (event.key === 'PageUp') next = px + 2;
       else if (event.key === 'PageDown') next = px - 2;
       else if (event.key === 'Home') next = MIN_SIZE;
       else if (event.key === 'End') next = MAX_SIZE;
       else return;
       event.preventDefault();
+      flashSizePop();
       applySize(next, true);
     });
     var endThumbPress = function () {
       if (!scrubbing && !range.classList.contains('is-thumb-pressing')) return;
       scrubbing = false;
+      thumbDrag = null;
+      sizeHost.classList.remove('is-adjusting-size');
       var releaseMs = 0;
       if (range.classList.contains('is-thumb-pressing')) {
         range.classList.remove('is-thumb-pressing');
@@ -2030,9 +2300,15 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
         }, releaseMs + 20);
       }
     };
-    range.addEventListener('pointerdown', function (event) {
+    var beginThumbPress = function (event) {
       if (event.button !== undefined && event.button !== 0) return;
+      event.preventDefault();
       scrubbing = true;
+      if (sizePopTimer) {
+        window.clearTimeout(sizePopTimer);
+        sizePopTimer = 0;
+      }
+      sizeHost.classList.add('is-adjusting-size');
       if (pendingCommitTimer) {
         window.clearTimeout(pendingCommitTimer);
         pendingCommitTimer = null;
@@ -2043,7 +2319,41 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       }
       range.classList.remove('is-thumb-releasing');
       range.classList.add('is-thumb-pressing');
-    });
+      var sizes = range.closest ? range.closest('.reading-sizes') : null;
+      var rect = sizes ? sizes.getBoundingClientRect() : null;
+      var travel = 1;
+      if (sizes && rect) {
+        var baseHeight = parseFloat(window.getComputedStyle(sizes).height) || rect.height;
+        travel = Math.max(1, baseHeight - 18) * (rect.height / baseHeight);
+      }
+      thumbDrag = {
+        pointerId: event.pointerId,
+        startY: event.clientY,
+        startValue: previewSize !== null ? previewSize : effectiveSize(),
+        travel: travel
+      };
+      try { thumb.setPointerCapture(event.pointerId); } catch (e) {}
+      try { range.focus({preventScroll: true}); } catch (e) { try { range.focus(); } catch (e2) {} }
+    };
+    if (thumb) {
+      thumb.addEventListener('pointerdown', beginThumbPress);
+      thumb.addEventListener('pointermove', function (event) {
+        if (!scrubbing || !thumbDrag || event.pointerId !== thumbDrag.pointerId) return;
+        var raw = thumbDrag.startValue + ((event.clientY - thumbDrag.startY) / thumbDrag.travel) * (MAX_SIZE - MIN_SIZE);
+        raw = Math.min(MAX_SIZE, Math.max(MIN_SIZE, raw));
+        range.value = String(raw);
+        previewSize = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(raw)));
+        updateRangeVisual(raw, previewSize);
+      });
+      var finishThumbDrag = function (event) {
+        if (!thumbDrag || event.pointerId !== thumbDrag.pointerId) return;
+        thumbDrag = null;
+        try { thumb.releasePointerCapture(event.pointerId); } catch (e) {}
+      };
+      thumb.addEventListener('pointerup', finishThumbDrag);
+      thumb.addEventListener('pointercancel', finishThumbDrag);
+      thumb.addEventListener('lostpointercapture', function () { thumbDrag = null; });
+    }
     document.addEventListener('pointerup', endThumbPress);
     document.addEventListener('pointercancel', endThumbPress);
     window.addEventListener('blur', endThumbPress);
@@ -2345,6 +2655,60 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   if (document.readyState === 'complete') scheduleFontPreload();
   else window.addEventListener('load', scheduleFontPreload);
 })();
+
+/* The topbar size button morphs into the size card. A copy of its glyph
+   occupies the same content box while the native button is hidden; clicking
+   the card closes it, while a thumb drag adjusts the size without closing. */
+(function () {
+  'use strict';
+  var sizePanel = document.getElementById('size-settings');
+  var sizeToggle = document.getElementById('size-toggle');
+  if (!sizePanel || !sizeToggle) return;
+  var card = sizePanel.querySelector('.reading-sizes');
+  if (!card) return;
+  var range = sizePanel.querySelector('.reading-size-range');
+  var glyph = sizeToggle.querySelector('svg');
+  var icon = document.createElement('span');
+  icon.className = 'size-morph-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  if (glyph) icon.appendChild(glyph.cloneNode(true));
+  card.appendChild(icon);
+  var press = null;
+  var dragged = false;
+  card.addEventListener('pointerdown', function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    press = {id: event.pointerId, x: event.clientX, y: event.clientY, value: range ? range.value : null};
+    dragged = false;
+    if (sizePanel.classList.contains('is-closing')) event.stopPropagation();
+  }, true);
+  document.addEventListener('pointermove', function (event) {
+    if (!press || event.pointerId !== press.id) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 4
+        || (range && range.value !== press.value)) dragged = true;
+  }, true);
+  card.addEventListener('click', function (event) {
+    if (!press) return;
+    var moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    press = null;
+    if (dragged || moved > 4) {
+      dragged = false;
+      return;
+    }
+    if (!sizePanel.classList.contains('is-open')) return;
+    if (sizePanel.classList.contains('is-closing')) {
+      card.style.removeProperty('--size-close-from');
+      sizeToggle.click();
+    } else {
+      var transform = getComputedStyle(card).transform;
+      var pressedScale = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).a : 1;
+      card.style.setProperty('--size-close-from', String(pressedScale));
+      sizeToggle.click();
+      window.setTimeout(function clearSizeCloseFrom() {
+        card.style.removeProperty('--size-close-from');
+      }, 700);
+    }
+  });
+})();
 </script>
 <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 <script id="site-scrollbar-script">
@@ -2548,7 +2912,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   var DESKTOP_CARD_MEDIA = window.matchMedia
     ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
     : null;
-  var TARGETS = '.book-search-form, #back-link, #theme-toggle, #reading-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button';
+  var TARGETS = '.book-search-form, #back-link, #theme-toggle, #reading-toggle, #size-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button';
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var pressEl = null;
   var held = false;
@@ -2794,11 +3158,6 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     if (event.button !== undefined && event.button !== 0) return;
     var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
     if (!target) return;
-    // The size slider's circular thumb has its own press feedback.  Pressing
-    // the range (track or thumb) must not press, drag or highlight the card;
-    // pressing the value or capsule padding does on both desktop and touch.
-    if (target.classList.contains('reading-sizes')
-        && event.target && event.target.closest && event.target.closest('.reading-size-range')) return;
     clearFallback();
     if (pressEl) pressEl.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
     target.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
@@ -3264,7 +3623,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     }
   }
 
-  function selectionMenuSafeTop() {
+  function selectionMenuSafeBottom() {
     var ref = document.getElementById('theme-toggle')
       || document.getElementById('reading-toggle')
       || document.getElementById('back-link');
@@ -3274,6 +3633,17 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     }
     var rootSize = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 18;
     return rootSize * 0.75;
+  }
+
+  function selectionMenuSafeTop() {
+    if (COARSE && COARSE.matches) {
+      var bar = document.querySelector('.book-search-form');
+      if (bar) {
+        var barRect = bar.getBoundingClientRect();
+        if (barRect.width || barRect.height) return barRect.bottom + 8;
+      }
+    }
+    return selectionMenuSafeBottom();
   }
 
   function resizeSelectionMenuForLocate(oldRect, oldWidth) {
@@ -3292,7 +3662,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   }
 
   function updateSelectionMenuPin() {
-    if ((COARSE && COARSE.matches) || !menuOpen(selectionMenu) || !isFinite(selectionMenu._normalDocTop)) {
+    if (!menuOpen(selectionMenu) || !isFinite(selectionMenu._normalDocTop)) {
       setSelectionMenuPinned(null);
       return;
     }
@@ -3300,10 +3670,11 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     var vh = window.innerHeight;
     var mh = selectionMenu._h || selectionMenu.offsetHeight || 44;
     var inset = selectionMenuSafeTop();
+    var bottomInset = selectionMenuSafeBottom();
     var normalTop = selectionMenu._normalDocTop - sy;
     var edge = null;
     if (normalTop < inset) edge = 'top';
-    else if (normalTop + mh > vh - inset) edge = 'bottom';
+    else if (normalTop + mh > vh - bottomInset) edge = 'bottom';
     var locate = null;
     if (selectionDocBounds) {
       if (selectionDocBounds.bottom < sy - 0.5) locate = 'above';
@@ -3342,7 +3713,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     }
     if (edge) {
       mh = selectionMenu._h || selectionMenu.offsetHeight || mh;
-      var pinTop = edge === 'top' ? inset : Math.max(inset, vh - mh - inset);
+      var pinTop = edge === 'top' ? inset : Math.max(inset, vh - mh - bottomInset);
       var pinnedTop = Math.round(pinTop) + 'px';
       if (selectionMenu.style.top !== pinnedTop) selectionMenu.style.top = pinnedTop;
     } else if (oldEdge) {
@@ -3351,7 +3722,6 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   }
 
   function setSelectionMenuPinned(dir) {
-    if (COARSE && COARSE.matches) dir = null;
     if (dir) { updateSelectionMenuPin(); return; }
     if (!selectionMenu._pinned && selectionLocateButton.hidden) return;
     var oldRect = selectionMenu.getBoundingClientRect();
