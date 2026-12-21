@@ -120,16 +120,13 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   .toc li.section.toc-depth-7{padding-left:5.1em}
 }
 @media (max-width:34em), (hover:none) and (pointer:coarse){
-  #theme-toggle,#reading-toggle,#back-link{top:calc(.75em + var(--vv-top,0px));width:44px;height:44px}
-  #reading-toggle{right:calc(.75em + 44px + .5em)}
-  #theme-toggle svg,#reading-toggle svg,#back-link svg{width:1.5em;height:1.5em}
-  .book-downloads a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px}
+  #theme-toggle,#reading-toggle,#back-link{top:calc(.75em + var(--vv-top,0px))}
 }
 /* Touch screens: a soft shadow along the very top edge, using the same
    layered shadow as cards.  It follows the visual viewport while the on-screen
    keyboard is open and sits behind the top controls and the search backdrop. */
 @media (hover:none) and (pointer:coarse){
-  body::before{content:"";position:fixed;top:calc(var(--vv-top,0px) - .615rem - 44px - .615rem);right:0;left:0;height:calc(.615rem + 44px + .615rem);z-index:10;pointer-events:none;background:transparent;box-shadow:var(--card-shadow),var(--card-shadow)}
+  body::before{content:"";position:fixed;top:calc(var(--vv-top,0px) - .615rem - 1.804rem - .615rem);right:0;left:0;height:calc(.615rem + 1.804rem + .615rem);z-index:10;pointer-events:none;background:transparent;box-shadow:var(--card-shadow),var(--card-shadow)}
 }
 /* While the search field has focus on a touch screen, the on-screen keyboard
    can make a page drag pan the visual viewport itself. Scroll inside a body
@@ -156,13 +153,13 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
 }
 
 /* Mobile entrance: the three top cards scale as one group around the shared
-   centre of the top bar (50vw, 22px below the controls' top edge), matching
+   centre of the compact top bar (50vw, 1.517rem from the viewport top), matching
    how the selection-menu buttons move together with their container. Each
    card keeps its own box, but all use the same viewport-space transform
    origin, so the gaps and positions scale together. Scrolling never hides
    them; pressing them later still scales around each card's own centre. */
 @keyframes toolbar-back-in{
-  0%{opacity:0;scale:.9;transform-origin:calc(50vw - .75em) 22px}
+  0%{opacity:0;scale:.9;transform-origin:calc(50vw - .615rem) 1.517rem}
   8%{opacity:.294;scale:.9252}
   16%{opacity:.538;scale:.953}
   24%{opacity:.73;scale:.9783}
@@ -176,10 +173,10 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   81%{scale:1.0085}
   88%{scale:1.0046}
   94%{scale:1.0019}
-  100%{opacity:1;scale:1;transform-origin:calc(50vw - .75em) 22px}
+  100%{opacity:1;scale:1;transform-origin:calc(50vw - .615rem) 1.517rem}
 }
 @keyframes toolbar-theme-in{
-  0%{opacity:0;scale:.9;transform-origin:calc(44px + .75em - 50vw) 22px}
+  0%{opacity:0;scale:.9;transform-origin:calc(2.419rem - 50vw) 1.517rem}
   8%{opacity:.294;scale:.9252}
   16%{opacity:.538;scale:.953}
   24%{opacity:.73;scale:.9783}
@@ -193,10 +190,10 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   81%{scale:1.0085}
   88%{scale:1.0046}
   94%{scale:1.0019}
-  100%{opacity:1;scale:1;transform-origin:calc(44px + .75em - 50vw) 22px}
+  100%{opacity:1;scale:1;transform-origin:calc(2.419rem - 50vw) 1.517rem}
 }
 @keyframes toolbar-reading-in{
-  0%{opacity:0;scale:.9;transform-origin:calc(88px + 1.25em - 50vw) 22px}
+  0%{opacity:0;scale:.9;transform-origin:calc(4.633rem - 50vw) 1.517rem}
   8%{opacity:.294;scale:.9252}
   16%{opacity:.538;scale:.953}
   24%{opacity:.73;scale:.9783}
@@ -210,7 +207,7 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   81%{scale:1.0085}
   88%{scale:1.0046}
   94%{scale:1.0019}
-  100%{opacity:1;scale:1;transform-origin:calc(88px + 1.25em - 50vw) 22px}
+  100%{opacity:1;scale:1;transform-origin:calc(4.633rem - 50vw) 1.517rem}
 }
 @media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
   html.mobile-toolbar-pending #theme-toggle,
@@ -315,7 +312,6 @@ html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-ran
 }
 .text-select-menu button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font:inherit;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear 0s}
 .text-select-menu button svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
-@media (max-width:34em), (hover:none) and (pointer:coarse){.text-select-menu button{width:44px;height:44px}.text-select-menu button svg{width:1.5em;height:1.5em}}
 .text-select-menu button[hidden]{display:none}
 .text-select-menu button.is-collapsed{width:0;min-width:0;margin-right:-.5rem;padding:0;border-width:0;opacity:0;scale:.55;visibility:hidden;pointer-events:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear .24s}
 @media (prefers-reduced-motion:reduce){.text-select-menu button.is-collapsed{transition:none}}
@@ -434,30 +430,22 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
 .book-search-snippet mark{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);border-radius:2px;padding:0}
 .book-search-hit{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:34em),(hover:none) and (pointer:coarse){
-  .book-search::before{content:"";position:fixed;top:var(--vv-top,0px);right:0;left:0;z-index:9;height:calc(.615rem + 44px + .615rem);background:var(--paper);opacity:0;pointer-events:none;transition:opacity .18s ease-out}
+  .book-search::before{content:"";position:fixed;top:var(--vv-top,0px);right:0;left:0;z-index:9;height:calc(.615rem + 1.804rem + .615rem);background:var(--paper);opacity:0;pointer-events:none;transition:opacity .18s ease-out}
   .book-search.is-open::before{opacity:1}
   .book-search.is-open.is-closing::before{opacity:0;transition-timing-function:ease-in}
   .book-search-form,.book-search-input,.book-search-clear{touch-action:none}
-  .book-search-form{left:calc(50% - 22px - .205rem);top:calc(.615rem + var(--vv-top,0px));width:min(calc(100vw - 132px - 2.54rem),26rem);height:44px;padding-right:.12rem;font-size:1rem;transform:translateX(-50%)}
-  .book-search-form.is-pressing{transform:translateX(-50%) scale(var(--press-scale,.985))}
-  .book-search-icon{left:.95rem;width:1.05rem;height:1.05rem}
-  .book-search-input{padding:0 2.75rem 0 2.55rem}
-  .book-search-clear{right:0;width:44px}
-  .book-search-clear svg{width:.95rem;height:.95rem}
-  .book-search-results{top:calc(.615rem + 44px + .615rem + var(--vv-top,0px));right:0;bottom:auto;left:0;width:auto;height:calc(var(--vv-height,100vh) - .615rem - 44px - .615rem);max-height:none;padding:0;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
+  .book-search-form{left:calc(.615rem + 1.804rem + .55rem + max(0px, (100vw - 8.152rem - 26rem) / 2));top:calc(.615rem + var(--vv-top,0px));width:min(26rem,calc(100vw - 8.152rem));height:1.804rem;padding-right:.12rem;font-size:.82rem;transform:none}
+  .book-search-results{top:calc(.615rem + 1.804rem + .615rem + var(--vv-top,0px));right:0;bottom:auto;left:0;width:auto;height:calc(var(--vv-height,100vh) - .615rem - 1.804rem - .615rem);max-height:none;padding:0;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
   .book-search-results.is-closing{animation:book-search-panel-out .18s ease-in both;pointer-events:none}
   .book-search-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;box-sizing:border-box;margin:0 -.5rem .35rem;padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:inset 0 12px 16px -10px rgba(70,58,36,.34),inset 0 3px 6px -2px rgba(70,58,36,.18)}
   html[data-theme="dark"] .book-search-head{box-shadow:inset 0 12px 16px -10px rgba(0,0,0,.62),inset 0 3px 6px -2px rgba(0,0,0,.4)}
-  .book-search-summary{flex:1;margin:0;padding:0;font-size:.86rem}
-  .book-search-close,.book-search-close:hover{position:static;display:flex;width:44px;height:44px;color:var(--ink-soft);background:transparent;border-color:transparent;box-shadow:none}
-  .book-search-close svg{width:1.5em;height:1.5em}
+  .book-search-summary{flex:1;margin:0;padding:0}
+  .book-search-close,.book-search-close:hover{position:static;display:flex;width:1.804rem;height:1.804rem;color:var(--ink-soft);background:transparent;border-color:transparent;box-shadow:none}
+  .book-search-close:active,.book-search-close.is-close-pressed,.book-search-close.is-close-pressed:hover{color:var(--accent);background:transparent;border-color:transparent;box-shadow:none}
+  .book-search-close svg{width:1.25em;height:1.25em}
   .book-search-scroll{box-sizing:border-box;width:100%;max-width:42rem;margin:0 auto;padding:0 .5rem .1rem;scrollbar-gutter:auto}
   .book-search-item{padding:0}
-  .book-search-result{min-height:44px;padding:.55rem .6rem .62rem;border-radius:10px}
   .book-search-result:hover,.book-search-result.is-active,.book-search-result.is-active:hover,.book-search-result:active,.book-search-result.is-pressing{background:transparent;border-color:transparent;box-shadow:none;transform:none}
-  .book-search-context{font-size:.76rem}
-  .book-search-count{font-size:.74rem}
-  .book-search-snippet{-webkit-line-clamp:2;font-size:.94rem;line-height:1.6}
 }
 @media (hover:hover) and (pointer:fine){
   .book-search-scroll{scrollbar-width:none;-ms-overflow-style:none}
@@ -583,11 +571,17 @@ html[data-theme="dark"]{
 @font-face{font-family:"Foliaroom EmDash Old";src:url("../../fonts/foliaroom-dash-old.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
 @font-face{font-family:"Foliaroom Georgia";src:url("../../fonts/foliaroom-georgia.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Foliaroom Georgia";src:url("../../fonts/foliaroom-georgia-italic.woff2") format("woff2");font-weight:400 700;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Foliaroom Kai Preview";src:url("../../fonts/foliaroom-kai-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+6977}
+@font-face{font-family:"Foliaroom Song Preview";src:url("../../fonts/foliaroom-song-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+5B8B}
 html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Noto Serif CJK SC",serif}
 html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
 html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Noto Serif CJK SC",serif}
 html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Georgia","Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
+@media (hover:none) and (pointer:coarse){
+  html,html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song","Foliaroom Georgia",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
+  html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old","Foliaroom Georgia",Georgia,"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
+}
 
 /* Long books: keep offscreen blocks out of the layout pass triggered by a
    font-family switch.  The remembered size stands in for each block until it
@@ -604,16 +598,25 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 @media (hover:hover) and (pointer:fine){main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 @media print{main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 
-/* Touch/narrow: the same floating two-row group as desktop, centered below
-   the top bar, with each row as tall as a corner button (44px). */
-.reading-settings{--reading-row-h:44px;position:fixed;top:calc(.615rem + 44px + .615rem + var(--vv-top,0px));left:0;right:0;z-index:21;box-sizing:border-box;width:min(17rem,calc(100vw - 1.23rem));max-height:none;margin:0 auto;padding:0;overflow:visible;overscroll-behavior:contain;font-family:var(--reading-font);font-size:.9rem;line-height:1.5;color:var(--ink);background:transparent;border:0;border-radius:0;box-shadow:none;visibility:hidden;opacity:0;transform:none;transform-origin:center center;pointer-events:none;transition:none;will-change:transform,translate,scale,opacity;backface-visibility:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Touch/narrow: four circular real-font samples above the size row, right
+   aligned to the reading button; the size row spans the same four-card width. */
+.reading-settings{--reading-row-h:1.804rem;position:fixed;top:calc(.615rem + 1.804rem + .615rem + var(--vv-top,0px));left:auto;right:2.829rem;z-index:21;box-sizing:border-box;width:8.566rem;max-width:calc(100vw - 1.23rem);max-height:none;margin:0;padding:0;overflow:visible;overscroll-behavior:contain;font-family:var(--reading-font);font-size:.9rem;line-height:1.5;color:var(--ink);background:transparent;border:0;border-radius:0;box-shadow:none;visibility:hidden;opacity:0;transform:none;transform-origin:center center;pointer-events:none;transition:none;will-change:transform,translate,scale,opacity;backface-visibility:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .reading-settings.is-open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:none}
 .reading-settings.is-entering{animation:text-menu-in .44s linear backwards}
 .reading-settings.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
 .reading-settings.is-closing .reading-font,.reading-settings.is-closing .reading-sizes{animation:text-menu-button-out .16s ease-in both}
 .reading-row{height:var(--reading-row-h)}
-.reading-fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:.45rem}
-.reading-font{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:.2em .15em;font:inherit;font-size:.86em;line-height:1.2;white-space:nowrap;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.reading-fonts{display:flex;align-items:center;justify-content:flex-start;gap:.45rem;width:max-content;height:auto}
+.reading-font{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:2.2em;height:2.2em;min-width:0;min-height:0;margin:0;padding:0;font:inherit;font-size:.82rem;line-height:1;white-space:nowrap;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:50%;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.reading-font-sample{display:block;font-size:1.25em;font-weight:400;font-style:normal;line-height:1;pointer-events:none;transform:translateY(var(--sample-dy,0em))}
+.reading-font[data-reading-font-option="hei"] .reading-font-sample{--sample-dy:.079em}
+.reading-font[data-reading-font-option="kai"] .reading-font-sample{--sample-dy:-.004em}
+.reading-font[data-reading-font-option="song"] .reading-font-sample{--sample-dy:-.030em}
+.reading-font[data-reading-font-option="old"] .reading-font-sample{--sample-dy:-.026em}
+.reading-settings.is-open .reading-font[data-reading-font-option="hei"] .reading-font-sample{font-family:"Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.reading-settings.is-open .reading-font[data-reading-font-option="kai"] .reading-font-sample{font-family:"Foliaroom Kai Preview","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
+.reading-settings.is-open .reading-font[data-reading-font-option="song"] .reading-font-sample{font-family:"Foliaroom Song Preview","Foliaroom Song","Noto Serif CJK SC",serif}
+.reading-settings.is-open .reading-font[data-reading-font-option="old"] .reading-font-sample{font-family:"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
 .reading-font[aria-checked="true"]{color:var(--ink);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
 @media (prefers-reduced-motion:no-preference){.reading-font.is-loading{animation:reading-font-wait .8s ease-in-out infinite alternate}}
 @keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
@@ -631,7 +634,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   .reading-size-range.is-thumb-releasing::-moz-range-thumb{transition:transform .4s cubic-bezier(.2,1.8,.35,1)}
 }
 .reading-size-range:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
-.reading-size-value{flex:none;box-sizing:border-box;width:3.3em;min-width:0;margin:0;padding:0;font-size:.86rem;line-height:var(--reading-row-h);color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .22s ease}
+.reading-size-value{flex:none;box-sizing:border-box;width:3.2em;min-width:0;margin:0;padding:0;font-size:.8rem;line-height:var(--reading-row-h);color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .22s ease}
 @media (hover:hover) and (pointer:fine){
   .reading-font:hover{color:var(--accent)}
 }
@@ -647,10 +650,6 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   .reading-font.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .reading-sizes.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 }
-@media (hover:none) and (pointer:coarse){
-  .reading-size-range::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px}
-  .reading-size-range::-moz-range-thumb{width:22px;height:22px}
-}
 @media (hover:none){
   .reading-font:hover{color:var(--ink);border-color:var(--line)}
   .reading-font[aria-checked="true"]:hover{color:var(--ink);border-color:var(--accent)}
@@ -665,10 +664,8 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 /* Desktop: the same floating two-row group sits to the left of the round
    reading button, top-aligned with it. */
 @media (hover:hover) and (pointer:fine) and (min-width:40em){
-  .reading-settings{--reading-row-h:1.804rem;top:.615rem;left:auto;right:5.133rem;margin:0;width:17rem}
-  .reading-font{padding:0 .15em;font-size:.82rem}
+  .reading-settings{--reading-row-h:1.804rem;top:.615rem;left:auto;right:.615rem;margin:0;width:13.084rem}
   .reading-sizes:hover .reading-size-value{color:var(--accent)}
-  .reading-size-value{width:3.2em;font-size:.8rem}
 }
 @media (prefers-reduced-motion:reduce){
   .reading-settings,.reading-settings.is-open{transition:none}
@@ -701,10 +698,10 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 <button id="reading-toggle" type="button" aria-label="Texteinstellungen" title="Texteinstellungen" aria-haspopup="dialog" aria-controls="reading-settings" aria-expanded="false"><svg class="lucide lucide-type" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg></button>
 <div id="reading-settings" class="reading-settings" role="dialog" aria-modal="false" aria-label="Texteinstellungen" aria-hidden="true">
 <div class="reading-row reading-fonts" role="radiogroup" aria-label="Schriftart">
-<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="hei">Heiti</button>
-<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="kai">Kaiti</button>
-<button type="button" class="reading-font" role="radio" aria-checked="true" tabindex="0" data-reading-font-option="song">Songti</button>
-<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="old">Mingti</button>
+<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="hei" title="Heiti" aria-label="Heiti"><span class="reading-font-sample" aria-hidden="true">黑</span></button>
+<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="kai" title="Kaiti" aria-label="Kaiti"><span class="reading-font-sample" aria-hidden="true">楷</span></button>
+<button type="button" class="reading-font" role="radio" aria-checked="true" tabindex="0" data-reading-font-option="song" title="Songti" aria-label="Songti"><span class="reading-font-sample" aria-hidden="true">宋</span></button>
+<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="old" title="Mingti" aria-label="Mingti"><span class="reading-font-sample" aria-hidden="true">明</span></button>
 </div>
 <div class="reading-row reading-sizes" role="group" aria-label="Schriftgröße">
 <input id="reading-size-range" class="reading-size-range" type="range" min="14" max="32" step="any" value="18" aria-label="Schriftgröße" aria-valuetext="18 px">
@@ -2976,14 +2973,24 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   function updateSelectionOverlay(range) {
     var list = selectionTextRects(range);
     if (!list.length) {
-      var emptyRect = null;
-      try { emptyRect = range.getBoundingClientRect(); } catch (e) {}
-      clearSelectionOverlay();
-      if (emptyRect && (emptyRect.width || emptyRect.height)) {
-        var emptySy = window.scrollY || window.pageYOffset || 0;
-        selectionDocBounds = {top: emptyRect.top + emptySy, bottom: emptyRect.bottom + emptySy};
-        updateSelectionMenuPin();
-      }
+      // The selection is outside the measured viewport window.  Keep the
+      // selection layer active and suppress the native rectangle everywhere,
+      // so scrolling back cannot flash the square native highlight before the
+      // rounded overlay is rebuilt.
+      selectionOverlayRects = [];
+      selectionOverlayPieces = new Map();
+      selectionOverlay.hidden = true;
+      selectionOverlay.textContent = '';
+      selectionOverlayActive = true;
+      if (!customSelectionRange) document.documentElement.classList.add('has-custom-selection');
+      try {
+        var emptyRect = range.getBoundingClientRect();
+        if (emptyRect && (emptyRect.width || emptyRect.height)) {
+          var emptySy = window.scrollY || window.pageYOffset || 0;
+          selectionDocBounds = {top: emptyRect.top + emptySy, bottom: emptyRect.bottom + emptySy};
+        }
+      } catch (e) {}
+      updateSelectionMenuPin();
       return;
     }
     selectionOverlayRects = list;
@@ -4733,6 +4740,13 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       scheduleOverlayLayout();
     }
   }
+  function refreshHiddenSelectionOnScroll() {
+    if (!selectionOverlayActive || selectionOverlayRects.length) return;
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var vh = window.innerHeight;
+    if (!selectionDocBounds || selectionDocBounds.bottom < sy - 160 || selectionDocBounds.top > sy + vh + 160) return;
+    scheduleCustomSelectionOverlayRefresh();
+  }
   function refreshReadingSelectionForLayoutChange() {
     if (menuOpen(selectionMenu) || selectionOverlayActive
         || (customSelectionRange && !customSelectionRange.collapsed)
@@ -4772,6 +4786,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       // Re-measure after motion settles so a block revealed by
       // content-visibility cannot make the highlight shake on every frame.
       scheduleOverlayLayout();
+      refreshHiddenSelectionOnScroll();
       refreshSelectionAfterScrollSettle();
       refreshInputMenuPosition();
     }
@@ -4802,6 +4817,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     window.visualViewport.addEventListener('scroll', function () {
       updateSelectionMenuPin();
       scheduleOverlayLayout();
+      refreshHiddenSelectionOnScroll();
       refreshSelectionAfterScrollSettle();
       refreshInputMenuPosition();
       updateInputSelectionOverlay(activeTextInput());
@@ -5383,6 +5399,16 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   closeBtn.addEventListener('click', function (event) {
     closePanel(true);
     if (event.detail === 0) focusInputQuietly();
+  });
+  closeBtn.addEventListener('pointerdown', function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    closeBtn.classList.add('is-close-pressed');
+  });
+  function releaseCloseHighlight() { closeBtn.classList.remove('is-close-pressed'); }
+  window.addEventListener('pointerup', releaseCloseHighlight, true);
+  window.addEventListener('pointercancel', releaseCloseHighlight, true);
+  closeBtn.addEventListener('pointerleave', function (event) {
+    if (event.pointerType !== 'touch') releaseCloseHighlight();
   });
 
   list.addEventListener('pointerdown', function (event) {
