@@ -282,6 +282,8 @@ html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-ran
 .text-select-menu.is-resizing{transition:left .24s cubic-bezier(.22,.8,.3,1),top .3s cubic-bezier(.2,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){.text-select-menu.is-resizing{transition:none}}
 .text-select-menu.is-repositioning{transition:none}
+.text-select-menu.is-edge-pinned,.text-select-menu.is-edge-releasing{transition:left .34s cubic-bezier(.2,1.45,.35,1),top 0s}
+.text-select-menu.reading-select-menu.is-edge-pinned{position:fixed}
 .text-select-menu.is-entering{animation:text-menu-in .44s linear backwards}
 .text-select-menu.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
 .text-select-menu.is-closing button{animation:text-menu-button-out .16s ease-in both}
@@ -315,8 +317,9 @@ html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-ran
   .text-select-menu{transition:none}
   .text-select-menu.is-entering,.text-select-menu.is-entering button,.text-select-menu.is-closing,.text-select-menu.is-closing button{animation:none}
 }
-.text-select-menu button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;font:inherit;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear 0s}
-.text-select-menu button svg{display:block;width:1.5em;height:1.5em;pointer-events:none}
+.text-select-menu button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font:inherit;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear 0s}
+.text-select-menu button svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
+@media (max-width:34em), (hover:none) and (pointer:coarse){.text-select-menu button{width:44px;height:44px}.text-select-menu button svg{width:1.5em;height:1.5em}}
 .text-select-menu button[hidden]{display:none}
 .text-select-menu button.is-collapsed{width:0;min-width:0;margin-right:-.5rem;padding:0;border-width:0;opacity:0;scale:.55;visibility:hidden;pointer-events:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear .24s}
 @media (prefers-reduced-motion:reduce){.text-select-menu button.is-collapsed{transition:none}}
@@ -324,10 +327,12 @@ html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-ran
 .text-select-menu button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .text-select-menu button.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
 .text-select-menu button.is-pressing.is-press-outside{border-color:var(--line)}
+.selection-locate-button.is-locate-entering{animation:selection-locate-in .24s cubic-bezier(.2,.9,.3,1) both}
+@keyframes selection-locate-in{from{opacity:0;scale:.55}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:no-preference){
   .text-select-menu button.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 }
-@media (prefers-reduced-motion:reduce){.text-select-menu button{transition:none}}
+@media (prefers-reduced-motion:reduce){.text-select-menu button{transition:none}.selection-locate-button.is-locate-entering{animation:none}}
 @media print{.text-select-menu{display:none!important}}
 ::selection{background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit}
 ::-moz-selection{background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit}
@@ -599,6 +604,9 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
    fully laid out so revealing offscreen blocks cannot change their heights
    under the selection or its menu. */
 html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),html.has-reading-selection body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}
+/* Desktop keeps a real document height: the custom scrollbar must map its
+   thumb to the actual text, not to estimated placeholder heights. */
+@media (hover:hover) and (pointer:fine){main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 @media print{main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 
 /* Touch/narrow: the same floating two-row group as desktop, centered below
@@ -1544,7 +1552,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 
   function attach(scroller, track, thumb, options) {
     options = options || {};
-    var dragging = false, dragStartY = 0, dragStartTop = 0;
+    var dragging = false, dragStartY = 0, dragStartThumbTop = 0, dragThumbTop = null;
     var pressMs = 120, pressHeld = false, pressBottom = false, pressStart = 0, pressTimer = null;
     function clearPressTimer() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }
     function finishPress() { clearPressTimer(); if (!pressHeld) thumb.classList.remove('is-pressing'); }
@@ -1577,7 +1585,17 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       var trackHeight = track.getBoundingClientRect().height;
       if (!trackHeight || maxScroll() <= 0) { track.hidden = true; return; }
       var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
-      var top = (trackHeight - h) * (scroller.scrollTop / maxScroll());
+      var maxTop = trackHeight - h;
+      var top;
+      if (dragging && dragThumbTop !== null) {
+        // While the thumb is held, follow the pointer's travel instead of
+        // recomputing its position from a document height that can shrink or
+        // grow underneath content-visibility and late font loading.
+        dragThumbTop = Math.max(0, Math.min(maxTop, dragThumbTop));
+        top = dragThumbTop;
+      } else {
+        top = maxTop * (scroller.scrollTop / maxScroll());
+      }
       thumb.style.height = h + 'px';
       thumb.style.translate = '0 ' + top + 'px';
     }
@@ -1604,7 +1622,11 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       if (event.button !== 0) return;
       dragging = true;
       dragStartY = event.clientY;
-      dragStartTop = scroller.scrollTop;
+      var startTrackHeight = track.getBoundingClientRect().height;
+      var startH = thumbLength(startTrackHeight, scroller.clientHeight, scroller.scrollHeight);
+      var startMaxTop = Math.max(0, startTrackHeight - startH);
+      dragStartThumbTop = startMaxTop * (scroller.scrollTop / Math.max(1, maxScroll()));
+      dragThumbTop = dragStartThumbTop;
       thumb.classList.add('is-dragging');
       startPress();
       if (thumb.setPointerCapture) thumb.setPointerCapture(event.pointerId);
@@ -1616,16 +1638,26 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       var h = thumbLength(trackHeight, scroller.clientHeight, scroller.scrollHeight);
       var maxTop = trackHeight - h;
       if (maxTop <= 0 || maxScroll() <= 0) return;
-      setTop(dragStartTop + (event.clientY - dragStartY) * (maxScroll() / maxTop));
+      dragThumbTop = Math.max(0, Math.min(maxTop, dragStartThumbTop + (event.clientY - dragStartY)));
+      setTop((dragThumbTop / maxTop) * maxScroll());
       update();
     });
     function endDrag(event) {
       if (!dragging) return;
+      var releaseTop = dragThumbTop;
+      var releaseTrackHeight = track.getBoundingClientRect().height;
+      var releaseH = thumbLength(releaseTrackHeight, scroller.clientHeight, scroller.scrollHeight);
+      var releaseMaxTop = Math.max(0, releaseTrackHeight - releaseH);
+      if (releaseTop !== null && releaseMaxTop > 0 && maxScroll() > 0) {
+        setTop((Math.max(0, Math.min(releaseMaxTop, releaseTop)) / releaseMaxTop) * maxScroll());
+      }
       dragging = false;
+      dragThumbTop = null;
       thumb.classList.remove('is-dragging');
       if (event && event.pointerId != null && thumb.releasePointerCapture) {
         try { thumb.releasePointerCapture(event.pointerId); } catch (error) {}
       }
+      update();
     }
     thumb.addEventListener('pointerup', endDrag);
     thumb.addEventListener('pointercancel', endDrag);
@@ -2175,9 +2207,9 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   // the browser still owns the native selection handles.
   var LANG = (document.documentElement.lang || 'zh').slice(0, 2).toLowerCase();
   var TEXT_ACTIONS = {
-    zh: {copy: '复制', highlight: '高亮', unhighlight: '取消高亮', 'all-block': '全选本段', all: '全选', search: '搜索正文', 'web-search': '网络搜索', label: '文字操作'},
-    en: {copy: 'Copy', highlight: 'Highlight', unhighlight: 'Remove highlight', 'all-block': 'Select paragraph', all: 'Select all', search: 'Search in book', 'web-search': 'Search the web', label: 'Text actions'},
-    de: {copy: 'Kopieren', highlight: 'Markieren', unhighlight: 'Markierung entfernen', 'all-block': 'Absatz auswählen', all: 'Alles auswählen', search: 'Im Buch suchen', 'web-search': 'Im Web suchen', label: 'Textaktionen'}
+    zh: {copy: '复制', highlight: '高亮', unhighlight: '取消高亮', 'all-block': '全选本段', all: '全选', search: '搜索正文', 'web-search': '网络搜索', locate: '定位到选区', label: '文字操作'},
+    en: {copy: 'Copy', highlight: 'Highlight', unhighlight: 'Remove highlight', 'all-block': 'Select paragraph', all: 'Select all', search: 'Search in book', 'web-search': 'Search the web', locate: 'Locate selection', label: 'Text actions'},
+    de: {copy: 'Kopieren', highlight: 'Markieren', unhighlight: 'Markierung entfernen', 'all-block': 'Absatz auswählen', all: 'Alles auswählen', search: 'Im Buch suchen', 'web-search': 'Im Web suchen', locate: 'Auswahl anzeigen', label: 'Textaktionen'}
   };
   var INPUT_ACTIONS = {
     zh: {cut: '剪切', copy: '复制', paste: '粘贴', all: '全选', label: '输入操作'},
@@ -2196,6 +2228,8 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     cut: '<svg class="lucide lucide-scissors" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>',
     paste: '<svg class="lucide lucide-clipboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>'
   };
+  var LOCATE_UP_ICON = '<svg class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
+  var LOCATE_DOWN_ICON = '<svg class="lucide lucide-arrow-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
   function buildTextMenu(labels, actions) {
     var menu = document.createElement('div');
     menu.className = 'text-select-menu';
@@ -2216,6 +2250,14 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   }
   var selectionMenu = buildTextMenu(textActions, ['highlight', 'copy', 'all-block', 'all', 'search', 'web-search']);
   selectionMenu.classList.add('reading-select-menu');
+  var selectionLocateButton = document.createElement('button');
+  selectionLocateButton.type = 'button';
+  selectionLocateButton.className = 'selection-locate-button';
+  selectionLocateButton.setAttribute('data-selection-action', 'locate');
+  selectionLocateButton.setAttribute('aria-label', textActions.locate);
+  selectionLocateButton.title = textActions.locate;
+  selectionLocateButton.hidden = true;
+  selectionMenu.appendChild(selectionLocateButton);
   document.body.appendChild(selectionMenu);
   var inputMenu = buildTextMenu(inputActions, ['cut', 'copy', 'paste', 'all']);
   document.body.appendChild(inputMenu);
@@ -2250,6 +2292,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   var keepSelectionMenuPosition = false;
   var selectionOverlayRects = [];
   var selectionOverlayActive = false;
+  var selectionDocBounds = null;
   var overlayFrame = 0;
   var inputMenuTarget = null;
   var inputPressTarget = null;
@@ -2257,6 +2300,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   var inputPressX = 0;
   var inputPressY = 0;
   var customSelectionRange = null;
+  var customSelectionFocusAtStart = false;
   var readingPressTimer = 0;
   var readingPressX = 0;
   var readingPressY = 0;
@@ -2265,6 +2309,14 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 
   function hideSelectionMenu() {
     selectionMenuPlacement = null;
+    selectionMenu._pinned = null;
+    selectionMenu.classList.remove('is-edge-pinned');
+    selectionMenu.classList.remove('is-edge-releasing');
+    selectionMenu._w = 0;
+    selectionMenu._h = 0;
+    selectionLocateButton.hidden = true;
+    selectionLocateButton._direction = null;
+    selectionLocateButton.classList.remove('is-locate-entering');
     concealMenu(selectionMenu);
   }
 
@@ -2346,9 +2398,13 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       var menuStyle = window.getComputedStyle(menu);
       var gapText = menuStyle.columnGap || menuStyle.gap || '0px';
       var menuGap = parseFloat(gapText);
-      if (visibleButtons && isFinite(menuGap)) {
-        mw = visibleButtons * 44 + (visibleButtons - 1) * menuGap;
-        mh = 44;
+      var firstVisible = menu.querySelector('button:not([hidden]):not(.is-collapsed)');
+      var buttonStyle = firstVisible ? window.getComputedStyle(firstVisible) : null;
+      var buttonW = buttonStyle ? parseFloat(buttonStyle.width) : NaN;
+      var buttonH = buttonStyle ? parseFloat(buttonStyle.height) : NaN;
+      if (visibleButtons && isFinite(menuGap) && isFinite(buttonW) && buttonW > 0 && isFinite(buttonH) && buttonH > 0) {
+        mw = visibleButtons * buttonW + (visibleButtons - 1) * menuGap;
+        mh = buttonH;
       } else {
         mw = menu.offsetWidth;
         mh = menu.offsetHeight;
@@ -2388,11 +2444,119 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     if (snapPosition) menu.classList.add('is-repositioning');
     if (menu.style.left !== leftValue) menu.style.left = leftValue;
     if (menu.style.top !== topValue) menu.style.top = topValue;
+    if (menu === selectionMenu) {
+      menu._normalDocTop = top;
+      updateSelectionMenuPin();
+    }
     if (snapPosition) {
       void menu.offsetWidth;
       window.requestAnimationFrame(function () {
         if (!menu._fresh) menu.classList.remove('is-repositioning');
       });
+    }
+  }
+
+  function selectionMenuSafeTop() {
+    var ref = document.getElementById('theme-toggle')
+      || document.getElementById('reading-toggle')
+      || document.getElementById('back-link');
+    if (ref) {
+      var r = ref.getBoundingClientRect();
+      if (r.width || r.height) return r.top;
+    }
+    var rootSize = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 18;
+    return rootSize * 0.75;
+  }
+
+  function resizeSelectionMenuForLocate(oldRect, oldWidth) {
+    var pinned = !!selectionMenu._pinned;
+    var sx = pinned ? 0 : (window.scrollX || window.pageXOffset || 0);
+    var vw = window.innerWidth;
+    selectionMenu._w = 0;
+    selectionMenu._h = 0;
+    var measured = selectionMenu.getBoundingClientRect();
+    selectionMenu._w = measured.width;
+    selectionMenu._h = measured.height;
+    var oldLeft = oldRect.left + sx;
+    var center = oldLeft + oldWidth / 2;
+    var newLeft = Math.min(sx + vw - selectionMenu._w - 8, Math.max(sx + 8, center - selectionMenu._w / 2));
+    selectionMenu.style.left = Math.round(newLeft) + 'px';
+  }
+
+  function updateSelectionMenuPin() {
+    if ((COARSE && COARSE.matches) || !menuOpen(selectionMenu) || !isFinite(selectionMenu._normalDocTop)) {
+      setSelectionMenuPinned(null);
+      return;
+    }
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var vh = window.innerHeight;
+    var mh = selectionMenu._h || selectionMenu.offsetHeight || 44;
+    var inset = selectionMenuSafeTop();
+    var normalTop = selectionMenu._normalDocTop - sy;
+    var edge = null;
+    if (normalTop < inset) edge = 'top';
+    else if (normalTop + mh > vh - inset) edge = 'bottom';
+    var locate = null;
+    if (selectionDocBounds) {
+      if (selectionDocBounds.bottom < sy - 0.5) locate = 'above';
+      else if (selectionDocBounds.top > sy + vh + 0.5) locate = 'below';
+    }
+    var oldEdge = selectionMenu._pinned || null;
+    var oldLocate = selectionLocateButton._direction || null;
+    if (oldEdge !== edge || oldLocate !== locate) {
+      var oldRect = selectionMenu.getBoundingClientRect();
+      var oldW = oldRect.width || selectionMenu._w || 0;
+      selectionMenu._pinned = edge;
+      if (edge) selectionMenu.classList.remove('is-edge-releasing');
+      else if (oldEdge) selectionMenu.classList.add('is-edge-releasing');
+      selectionMenu.classList.toggle('is-edge-pinned', !!edge);
+      if (locate) {
+        selectionLocateButton.hidden = false;
+        selectionLocateButton.innerHTML = locate === 'above' ? LOCATE_UP_ICON : LOCATE_DOWN_ICON;
+        selectionLocateButton._direction = locate;
+      } else {
+        selectionLocateButton.hidden = true;
+        selectionLocateButton._direction = null;
+      }
+      resizeSelectionMenuForLocate(oldRect, oldW);
+      if (locate && locate !== oldLocate) {
+        selectionLocateButton.classList.remove('is-locate-entering');
+        void selectionLocateButton.offsetWidth;
+        selectionLocateButton.classList.add('is-locate-entering');
+      } else if (!locate) {
+        selectionLocateButton.classList.remove('is-locate-entering');
+      }
+      if (!edge && oldEdge) {
+        window.requestAnimationFrame(function () {
+          if (!selectionMenu._pinned) selectionMenu.classList.remove('is-edge-releasing');
+        });
+      }
+    }
+    if (edge) {
+      mh = selectionMenu._h || selectionMenu.offsetHeight || mh;
+      var pinTop = edge === 'top' ? inset : Math.max(inset, vh - mh - inset);
+      var pinnedTop = Math.round(pinTop) + 'px';
+      if (selectionMenu.style.top !== pinnedTop) selectionMenu.style.top = pinnedTop;
+    } else if (oldEdge) {
+      selectionMenu.style.top = Math.round(selectionMenu._normalDocTop) + 'px';
+    }
+  }
+
+  function setSelectionMenuPinned(dir) {
+    if (COARSE && COARSE.matches) dir = null;
+    if (dir) { updateSelectionMenuPin(); return; }
+    if (!selectionMenu._pinned && selectionLocateButton.hidden) return;
+    var oldRect = selectionMenu.getBoundingClientRect();
+    var oldW = oldRect.width || selectionMenu._w || 0;
+    selectionMenu._pinned = null;
+    selectionMenu.classList.remove('is-edge-pinned');
+    selectionMenu.classList.remove('is-edge-releasing');
+    selectionLocateButton.hidden = true;
+    selectionLocateButton._direction = null;
+    selectionLocateButton.classList.remove('is-locate-entering');
+    resizeSelectionMenuForLocate(oldRect, oldW);
+    if (isFinite(selectionMenu._normalDocTop)) {
+      selectionMenu.style.top = Math.round(selectionMenu._normalDocTop) + 'px';
     }
   }
 
@@ -2521,24 +2685,9 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 
   function selectionMenuCenterX(range, startRect, endRect, fallbackCenter) {
     if (endRect) {
-      var multiLine = Math.abs(endRect.top - startRect.top) >= Math.max(6, startRect.height * 0.5);
-      if (multiLine) {
-        var sc = range.startContainer, ec = range.endContainer;
-        var sEl = readingBlockFrom(sc && sc.nodeType === 1 ? sc : (sc ? sc.parentElement : null));
-        var eEl = readingBlockFrom(ec && ec.nodeType === 1 ? ec : (ec ? ec.parentElement : null));
-        var left = Infinity, right = -Infinity;
-        if (sEl) {
-          var sr = sEl.getBoundingClientRect();
-          if (sr.width) { left = Math.min(left, sr.left); right = Math.max(right, sr.right); }
-        }
-        if (eEl) {
-          var er = eEl.getBoundingClientRect();
-          if (er.width) { left = Math.min(left, er.left); right = Math.max(right, er.right); }
-        }
-        if (right > left) return (left + right) / 2;
-      } else {
-        return (startRect.left + endRect.left + endRect.width) / 2;
-        }
+      // Horizontal placement uses the same start-to-end character span for
+      // single-line and multi-line selections.
+      return (startRect.left + endRect.left + endRect.width) / 2;
     }
     if (selectionOverlayActive && selectionVisibleBounds.count > 0) {
       var sx = Math.round(window.scrollX || window.pageXOffset || 0);
@@ -2551,6 +2700,21 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       } catch (e) {}
     }
     return fallbackCenter;
+  }
+
+  function selectionFocusAtStart(range) {
+    if (COARSE && COARSE.matches) return customSelectionFocusAtStart;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !sel.focusNode) return null;
+    try {
+      var focus = document.createRange();
+      focus.setStart(sel.focusNode, sel.focusOffset);
+      focus.collapse(true);
+      var active = sel.getRangeAt(0);
+      if (focus.compareBoundaryPoints(Range.START_TO_START, active) <= 0) return true;
+      if (focus.compareBoundaryPoints(Range.END_TO_END, active) >= 0) return false;
+    } catch (e) {}
+    return null;
   }
 
   function selectionMenuFullyOutsideViewport() {
@@ -2574,29 +2738,17 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     var vh = vv ? vv.height : window.innerHeight;
     var pageY = window.scrollY || window.pageYOffset || 0;
     var mh = selectionMenu._h || selectionMenu.offsetHeight || 44;
-    var searchForm = document.querySelector('.book-search-form');
-    if (searchForm && (!selectionMenuBarBottom || !menuOpen(selectionMenu))) {
-      selectionMenuBarBottom = searchForm.getBoundingClientRect().bottom;
-    }
-    var minTop = searchForm ? selectionMenuBarBottom + 10 : vy + 8;
-    var maxTop = Math.max(minTop, vy + vh - mh - 8);
     var endRect = selectionEndRect(range);
     var centerX = selectionMenuCenterX(range, rect, endRect, vx + vw / 2);
     var aboveTop = rect.top - mh - 10;
-    var belowTop = rect.bottom + 10;
-    // Choose above/below once when the menu opens for this selection. While
-    // scrolling or extending the selection it stays on that side in document
-    // coordinates; it never switches to a docked position under the top cards.
-    if (!menuOpen(selectionMenu) || selectionMenuPlacement === null) {
-      if (aboveTop >= minTop && aboveTop <= maxTop) {
-        selectionMenuPlacement = 'above';
-      } else if (belowTop >= minTop && belowTop <= maxTop) {
-        selectionMenuPlacement = 'below';
-      } else if (aboveTop >= vy + 8) {
-        selectionMenuPlacement = 'above';
-      } else {
-        selectionMenuPlacement = 'below';
-      }
+    // The menu follows the active end of the selection gesture (the last
+    // selected character): upward selection opens above that endpoint,
+    // downward selection opens below it.  Keep that side for the lifetime of
+    // this selection; when it reaches a viewport edge the pinning layer holds
+    // it at the edge instead of flipping it to the opposite side.
+    var belowTop = (endRect ? Math.max(rect.bottom, endRect.bottom) : rect.bottom) + 10;
+    if (selectionMenuPlacement === null) {
+      selectionMenuPlacement = selectionFocusAtStart(range) === false ? 'below' : 'above';
     }
     var topViewport = selectionMenuPlacement === 'above' ? aboveTop : belowTop;
     return {
@@ -2646,6 +2798,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   function clearSelectionOverlay() {
     selectionOverlayRects = [];
     selectionOverlayActive = false;
+    selectionDocBounds = null;
     selectionOverlay.hidden = true;
     selectionOverlay.textContent = '';
     if (!desktopSelectionPressed) document.documentElement.classList.remove('has-custom-selection');
@@ -2807,12 +2960,30 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
 
   function updateSelectionOverlay(range) {
     var list = selectionTextRects(range);
-    if (!list.length) { clearSelectionOverlay(); return; }
+    if (!list.length) {
+      var emptyRect = null;
+      try { emptyRect = range.getBoundingClientRect(); } catch (e) {}
+      clearSelectionOverlay();
+      if (emptyRect && (emptyRect.width || emptyRect.height)) {
+        var emptySy = window.scrollY || window.pageYOffset || 0;
+        selectionDocBounds = {top: emptyRect.top + emptySy, bottom: emptyRect.bottom + emptySy};
+        updateSelectionMenuPin();
+      }
+      return;
+    }
     selectionOverlayRects = list;
     selectionOverlayActive = true;
     selectionOverlay.hidden = false;
     if (!customSelectionRange) document.documentElement.classList.add('has-custom-selection');
     layoutSelectionOverlay();
+    try {
+      var bounds = range.getBoundingClientRect();
+      if (bounds && (bounds.width || bounds.height)) {
+        var sy = window.scrollY || window.pageYOffset || 0;
+        selectionDocBounds = {top: bounds.top + sy, bottom: bounds.bottom + sy};
+      }
+    } catch (e) {}
+    updateSelectionMenuPin();
   }
 
   function clearCustomSelection() {
@@ -2833,7 +3004,9 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     html.classList.add('has-reading-selection');
     if (anchor && before !== null) {
       var after = anchor.getBoundingClientRect().top;
-      if (Math.abs(after - before) >= 0.5) window.scrollBy(0, after - before);
+      if (Math.abs(after - before) >= 0.5) {
+        window.scrollBy({top: after - before, left: 0, behavior: 'instant'});
+      }
     }
   }
 
@@ -3596,6 +3769,21 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     hideSelectionMenu();
   }
 
+  function locateSelectionInView() {
+    var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
+    if (!range) {
+      var sel = window.getSelection();
+      if (selectionIsReading(sel)) range = sel.getRangeAt(0);
+    }
+    if (!range) return;
+    var rect = range.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var offset = Math.max(24, Math.min(vh * 0.28, (vh - rect.height) / 2));
+    var maxTop = Math.max(0, document.documentElement.scrollHeight - vh);
+    var target = Math.max(0, Math.min(maxTop, (window.scrollY || window.pageYOffset || 0) + rect.top - offset));
+    window.scrollTo({top: target, behavior: reduceMotion && reduceMotion.matches ? 'auto' : 'smooth'});
+  }
+
   function runSelectionAction(action) {
     if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
       lastSelectedText = customSelectionRange.toString();
@@ -3617,6 +3805,8 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       searchSelectedText(lastSelectedText);
     } else if (action === 'web-search') {
       webSearchText(lastSelectedText);
+    } else if (action === 'locate') {
+      locateSelectionInView();
     }
   }
 
@@ -3857,9 +4047,11 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     if (cmp < 0) {
       range.setStart(caret.startContainer, caret.startOffset);
       range.setEnd(readingAnchorRange.endContainer, readingAnchorRange.endOffset);
+      customSelectionFocusAtStart = true;
     } else {
       range.setStart(readingAnchorRange.startContainer, readingAnchorRange.startOffset);
       range.setEnd(caret.startContainer, caret.startOffset);
+      customSelectionFocusAtStart = false;
     }
     if (range.collapsed) return;
     applyCustomSelection(range);
@@ -3924,6 +4116,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
     }
     selectionMenuPlacement = null;
     readingAnchorRange = word.cloneRange();
+    customSelectionFocusAtStart = false;
     readingGestureActive = true;
     readingDragging = true;
     readingLastX = x; readingLastY = y;
@@ -4533,6 +4726,15 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
     }
   }
+  var selectionScrollSettleTimer = 0;
+  function refreshSelectionAfterScrollSettle() {
+    if (selectionScrollSettleTimer) window.clearTimeout(selectionScrollSettleTimer);
+    selectionScrollSettleTimer = window.setTimeout(function () {
+      selectionScrollSettleTimer = 0;
+      if (readingGestureActive) return;
+      refreshReadingSelectionForLayoutChange();
+    }, 120);
+  }
   window.addEventListener('load', function () {
     selectionBlockCache = null;
     var warm = function () { if (!selectionBlockCache) buildSelectionBlockCache(); };
@@ -4550,11 +4752,12 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
   }
   window.addEventListener('scroll', function () {
     if (!readingGestureActive) {
-      refreshViewportOverlay();
-      // The menu remains document-absolute; refresh its stored document
-      // coordinates so it follows a block whose height changes as
-      // content-visibility reveals it or as a font arrives late.
-      if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
+      updateSelectionMenuPin();
+      // Scrolling itself only moves the document-absolute overlay and menu.
+      // Re-measure after motion settles so a block revealed by
+      // content-visibility cannot make the highlight shake on every frame.
+      scheduleOverlayLayout();
+      refreshSelectionAfterScrollSettle();
       refreshInputMenuPosition();
     }
     updateInputSelectionOverlay(activeTextInput());
@@ -4570,6 +4773,7 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       clearSelectionOverlay();
       scheduleSelectionMenu();
     }
+    updateSelectionMenuPin();
     refreshInputMenuPosition();
     updateInputSelectionOverlay(activeTextInput());
   });
@@ -4581,7 +4785,9 @@ html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table
       updateInputSelectionOverlay(activeTextInput());
     });
     window.visualViewport.addEventListener('scroll', function () {
-      refreshViewportOverlay();
+      updateSelectionMenuPin();
+      scheduleOverlayLayout();
+      refreshSelectionAfterScrollSettle();
       refreshInputMenuPosition();
       updateInputSelectionOverlay(activeTextInput());
     });
