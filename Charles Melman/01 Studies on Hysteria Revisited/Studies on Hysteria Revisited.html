@@ -595,6 +595,10 @@ html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Fol
    close to the fully laid-out document. */
 main.book > :is(p,aside,blockquote,figure,ul,ol,table),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table){content-visibility:auto;contain-intrinsic-size:auto 17.2em}
 main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){content-visibility:auto;contain-intrinsic-size:auto 2.8em}
+/* While a touch reader is adjusting a selection, keep the surrounding flow
+   fully laid out so revealing offscreen blocks cannot change their heights
+   under the selection or its menu. */
+html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),html.has-reading-selection body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}
 @media print{main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 
 /* Touch/narrow: the same floating two-row group as desktop, centered below
@@ -2427,13 +2431,6 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     var node = range.startContainer;
     var offset = range.startOffset;
     var cache = selectionStartCache;
-    if (cache.node === node && cache.offset === offset) {
-      var csx = window.scrollX || window.pageXOffset || 0;
-      var csy = window.scrollY || window.pageYOffset || 0;
-      var ctop = cache.top - csy;
-      return {left: cache.left - csx, top: ctop, width: cache.width,
-              height: cache.height, bottom: ctop + cache.height};
-    }
     var temp = document.createRange();
     var r = null;
     if (node && node.nodeType === 3) {
@@ -2483,9 +2480,12 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     if (customOverlayFrame) return;
     customOverlayFrame = window.requestAnimationFrame(function () {
       customOverlayFrame = 0;
-      if (customSelectionRange && !customSelectionRange.collapsed) {
-        updateSelectionOverlay(customSelectionRange);
+      var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
+      if (!range) {
+        var sel = window.getSelection();
+        if (selectionIsReading(sel)) range = sel.getRangeAt(0);
       }
+      if (range) updateSelectionOverlay(range);
     });
   }
 
@@ -2494,13 +2494,6 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     var node = range.endContainer;
     var offset = range.endOffset;
     var cache = selectionEndCache;
-    if (cache.node === node && cache.offset === offset) {
-      var csx = window.scrollX || window.pageXOffset || 0;
-      var csy = window.scrollY || window.pageYOffset || 0;
-      var ctop = cache.top - csy;
-      return {left: cache.left - csx, top: ctop, width: cache.width,
-              height: cache.height, bottom: ctop + cache.height};
-    }
     var temp = document.createRange();
     var r = null;
     if (node && node.nodeType === 3) {
@@ -2729,30 +2722,23 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   }
 
   var selectionBlockCache = null;
-  var selectionBlockMaxHeight = 0;
   var selectionBlockCacheRoot = null;
+  var selectionBlockIndex = new Map();
 
   function buildSelectionBlockCache() {
     var main = document.querySelector('main.book') || document.body;
     var all = main.querySelectorAll('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
-    var sx = Math.round(window.scrollX || window.pageXOffset || 0);
-    var sy = Math.round(window.scrollY || window.pageYOffset || 0);
     var list = [];
-    var maxH = 0;
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style')) continue;
-      var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      var top = r.top + sy;
-      var bottom = r.bottom + sy;
-      if (bottom - top > maxH) maxH = bottom - top;
-      list.push({el: el, top: top, bottom: bottom});
+      if (!el.textContent) continue;
+      list.push(el);
     }
-    list.sort(function (a, b) { return a.top - b.top; });
     selectionBlockCache = list;
-    selectionBlockMaxHeight = maxH;
     selectionBlockCacheRoot = main;
+    selectionBlockIndex = new Map();
+    for (var j = 0; j < list.length; j++) selectionBlockIndex.set(list[j], j);
   }
 
   function selectionTextRects(range) {
@@ -2767,20 +2753,29 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     var vh = vv ? Math.round(vv.height) : window.innerHeight;
     var viewTop = sy + vy - 160;
     var viewBottom = sy + vy + vh + 160;
-    var lo = 0, hi = cache.length;
-    var lowerBound = viewTop - selectionBlockMaxHeight;
-    while (lo < hi) {
-      var mid = (lo + hi) >> 1;
-      if (cache[mid].top < lowerBound) lo = mid + 1;
-      else hi = mid;
+    // The old implementation cached every block's document top at load time.
+    // With content-visibility:auto and late font loading those tops become
+    // stale as soon as a previously offscreen block is laid out.  Keep only
+    // the stable element list and ask each participating block for its
+    // current rectangle while painting the selection.
+    var startBlock = readingBlockFrom(selectionElement(range.startContainer));
+    var endBlock = readingBlockFrom(selectionElement(range.endContainer));
+    var lo = startBlock ? selectionBlockIndex.get(startBlock) : 0;
+    var hi = endBlock ? selectionBlockIndex.get(endBlock) : cache.length - 1;
+    if (lo === undefined || hi === undefined || lo < 0 || hi < lo) {
+      lo = 0;
+      hi = cache.length - 1;
     }
     var seen = typeof Set === 'function' ? new Set() : null;
     var rects = [];
-    for (var bi = lo; bi < cache.length; bi++) {
-      var block = cache[bi];
-      if (block.top > viewBottom) break;
-      if (block.bottom < viewTop) continue;
-      var el = block.el;
+    for (var bi = lo; bi <= hi && bi < cache.length; bi++) {
+      var el = cache[bi];
+      var er = el.getBoundingClientRect();
+      if (!er.width || !er.height) continue;
+      var blockTop = er.top + sy;
+      var blockBottom = er.bottom + sy;
+      if (blockTop > viewBottom) break;
+      if (blockBottom < viewTop) continue;
       if (!range.intersectsNode(el)) continue;
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
       var node;
@@ -2844,13 +2839,29 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   function clearCustomSelection() {
     customSelectionRange = null;
     lastSelectedText = '';
+    document.documentElement.classList.remove('has-reading-selection');
     clearSelectionOverlay();
     hideSelectionMenu();
+  }
+
+  function stabilizeReadingSelectionLayout() {
+    if (!COARSE || !COARSE.matches) return;
+    var html = document.documentElement;
+    if (html.classList.contains('has-reading-selection')) return;
+    var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
+    var anchor = range ? readingBlockFrom(selectionElement(range.startContainer)) : null;
+    var before = anchor ? anchor.getBoundingClientRect().top : null;
+    html.classList.add('has-reading-selection');
+    if (anchor && before !== null) {
+      var after = anchor.getBoundingClientRect().top;
+      if (Math.abs(after - before) >= 0.5) window.scrollBy(0, after - before);
+    }
   }
 
   function applyCustomSelection(range) {
     if (!range || range.collapsed) return;
     customSelectionRange = range;
+    if (!readingGestureActive) stabilizeReadingSelectionLayout();
     updateSelectionOverlay(range);
     if (COARSE && COARSE.matches) {
       var menuText = menuOpen(selectionMenu) ? lastSelectedText : '';
@@ -3816,6 +3827,11 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     readingDragging = false;
     readingStopFrames();
     document.documentElement.classList.remove('is-reading-selecting');
+    if (wasActive && customSelectionRange && !customSelectionRange.collapsed) {
+      stabilizeReadingSelectionLayout();
+      scheduleCustomSelectionOverlayRefresh();
+      if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
+    }
   }
   function readingCaretAtPoint(x, y) {
     var vv = window.visualViewport;
@@ -4523,10 +4539,19 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     });
   }
   function refreshViewportOverlay() {
-    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+    var sel = window.getSelection();
+    if ((customSelectionRange && !customSelectionRange.collapsed) || selectionIsReading(sel)) {
       scheduleCustomSelectionOverlayRefresh();
-    } else {
+    } else if (selectionOverlayActive) {
       scheduleOverlayLayout();
+    }
+  }
+  function refreshReadingSelectionForLayoutChange() {
+    if (menuOpen(selectionMenu) || selectionOverlayActive
+        || (customSelectionRange && !customSelectionRange.collapsed)
+        || selectionIsReading(window.getSelection())) {
+      refreshViewportOverlay();
+      if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
     }
   }
   window.addEventListener('load', function () {
@@ -4534,12 +4559,23 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     var warm = function () { if (!selectionBlockCache) buildSelectionBlockCache(); };
     if (window.requestIdleCallback) window.requestIdleCallback(warm, {timeout: 300});
     window.setTimeout(warm, 320);
+    refreshReadingSelectionForLayoutChange();
   });
+  if (document.fonts) {
+    if (document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(refreshReadingSelectionForLayoutChange, refreshReadingSelectionForLayoutChange);
+    }
+    if (document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', refreshReadingSelectionForLayoutChange);
+    }
+  }
   window.addEventListener('scroll', function () {
     if (!readingGestureActive) {
       refreshViewportOverlay();
-      // The reading menu is absolute in document coordinates and scrolls with
-      // the text by itself; no repositioning or clamping on scroll.
+      // The menu remains document-absolute; refresh its stored document
+      // coordinates so it follows a block whose height changes as
+      // content-visibility reveals it or as a font arrives late.
+      if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
       refreshInputMenuPosition();
     }
     updateInputSelectionOverlay(activeTextInput());
