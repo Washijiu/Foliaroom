@@ -24,16 +24,18 @@
   --line:rgba(78,68,50,.45);
   --line-strong:rgba(78,68,50,.34);
   --surface:#e9dfc5;
+  --reading-highlight:rgba(244,205,81,.5);
   --card-shadow:0 2px 4px rgba(70,58,36,.18),0 4px 10px -2px rgba(70,58,36,.14),0 14px 30px -16px rgba(70,58,36,.3);
 }
+html[data-theme="dark"]{--reading-highlight:rgba(216,175,88,.34)}
 html{font-size:18px;background:var(--paper);transition:--paper .12s cubic-bezier(.4,0,.2,1),--ink .12s cubic-bezier(.4,0,.2,1),--ink-soft .12s cubic-bezier(.4,0,.2,1),--ink-marker .12s cubic-bezier(.4,0,.2,1),--accent .12s cubic-bezier(.4,0,.2,1),--line .12s cubic-bezier(.4,0,.2,1),--line-strong .12s cubic-bezier(.4,0,.2,1),--surface .12s cubic-bezier(.4,0,.2,1)}
-body{font-family:Georgia,"Noto Serif CJK SC",serif;line-height:1.62;margin:0 auto;padding:1em 1.1em 3em;max-width:42em;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--reading-font,Georgia,"Noto Serif CJK SC",serif);font-size:var(--reading-size,1rem);line-height:1.62;margin:0 auto;padding:1em 1.1em 3em;max-width:42em;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 h1,h2,h3,h4{color:var(--ink);line-height:1.4;font-weight:700}
-h1{font-size:2rem;line-height:1.28;margin:1.2em 0 .55em;text-align:center;letter-spacing:.01em}
-h2{font-size:1.5rem;margin:1.5em 0 .4em}
-h3{font-size:1.45rem;margin:1.45em 0 .4em}
-h4{font-size:1.12rem;margin:1.3em 0 .4em}
-h4.chapter{font-size:1.5rem}
+h1{font-size:2em;line-height:1.28;margin:1.2em 0 .55em;text-align:center;letter-spacing:.01em}
+h2{font-size:1.5em;margin:1.5em 0 .4em}
+h3{font-size:1.45em;margin:1.45em 0 .4em}
+h4{font-size:1.12em;margin:1.3em 0 .4em}
+h4.chapter{font-size:1.5em}
 p{margin:0 0 .8em;text-align:justify}
 a{color:var(--ink-soft);text-decoration-line:underline;text-decoration-color:var(--ink-marker);text-decoration-thickness:.055em;text-underline-offset:.16em;transition:color .22s ease,text-decoration-color .22s ease}
 a:hover{color:var(--accent);text-decoration-color:currentColor}
@@ -45,7 +47,7 @@ h1[id],h2[id],h3[id],h4[id]{scroll-margin-top:4.5em}
 .note{color:var(--ink-soft);font-size:.92em;padding:0;margin:.9em 0 1.1em}
 .page,a.noteref:link,a.noteref:visited{color:var(--ink-marker);font-size:.86em;font-variant-numeric:tabular-nums}
 a.noteref:link,a.noteref:visited{text-decoration:none}
-.book-downloads{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:.55em;margin:.2em 0 1.5em;font-size:.9em;line-height:1.42}
+.book-downloads{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:.55em;margin:.2em 0 1.5em;font-size:.9rem;line-height:1.42}
 .book-downloads a{display:inline-block;padding:.38em .95em;color:var(--ink);text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--card-shadow);transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .book-downloads a:hover,.book-downloads a:focus-visible{color:var(--accent)}
 .book-downloads a:active,.book-downloads a.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.965))}
@@ -67,12 +69,13 @@ a.noteref:link,a.noteref:visited{text-decoration:none}
 body>.toc{margin-top:.1em;margin-bottom:1em}
 body>.toc li{padding-top:.34em;padding-bottom:.34em}
 body>.toc a{font-size:1em}
-#theme-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font:inherit;font-size:.82em;line-height:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+#theme-toggle,#reading-toggle,#back-link{position:fixed;top:.75em;z-index:10;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;padding:0;font-family:inherit;font-size:.82rem;line-height:1;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-soft);box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 #theme-toggle{right:.75em}
+#reading-toggle{right:calc(.75em + 2.2em + .5em)}
 #back-link{left:.75em}
-#theme-toggle:hover,#back-link:hover,#theme-toggle:focus-visible,#back-link:focus-visible{color:var(--accent)}
-#theme-toggle:active,#back-link:active,#theme-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
-#theme-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .12s cubic-bezier(.4,0,.2,1),transform .12s cubic-bezier(.4,0,.2,1)}
+#theme-toggle:hover,#reading-toggle:hover,#back-link:hover,#theme-toggle:focus-visible,#reading-toggle:focus-visible,#back-link:focus-visible{color:var(--accent)}
+#theme-toggle:active,#reading-toggle:active,#back-link:active,#theme-toggle.is-pressing,#reading-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
+#theme-toggle svg,#reading-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .12s cubic-bezier(.4,0,.2,1),transform .12s cubic-bezier(.4,0,.2,1)}
 #back-link svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
 .theme-icon-sun{opacity:1;transform:rotate(0deg) scale(1)}
 .theme-icon-moon{opacity:0;transform:rotate(-70deg) scale(.55)}
@@ -80,7 +83,7 @@ html[data-theme="dark"] .theme-icon-sun{opacity:0;transform:rotate(70deg) scale(
 html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(1)}
 @media (max-width:34em){.toc{padding:.95em 1.05em 1.05em;border-radius:15px}}
 @media (max-width:56em){body{padding-top:2.8em}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html,a,.toc,.translator-note,.book-downloads a,#theme-toggle svg,#theme-toggle,#back-link,.page-scrollbar-thumb{transition:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html,a,.toc,.translator-note,.book-downloads a,#theme-toggle svg,#reading-toggle,#theme-toggle,#back-link,.page-scrollbar-thumb{transition:none}}
 /* Desktop scrollbars: the page and the search card share the same overlay
    scrollbar look; their thumb length is calculated by the same script. */
 .page-scrollbar{display:none;position:fixed;top:2px;right:0;bottom:2px;z-index:8;width:10px;touch-action:none}
@@ -93,7 +96,7 @@ html[data-theme="dark"] .theme-icon-moon{opacity:1;transform:rotate(0deg) scale(
   html::-webkit-scrollbar{display:none;width:0;height:0}
   .page-scrollbar{display:block}
 }
-@media print{body::before,#theme-toggle,#back-link,.book-downloads,.page-scrollbar{display:none}}
+@media print{body::before,#theme-toggle,#reading-toggle,#reading-settings,#back-link,.book-downloads,.page-scrollbar{display:none!important}}
 
 /* Device adaptation.  Headings wrap greedily to the right edge like body
    text; no language-specific or balanced line breaking is applied.  Wide
@@ -108,7 +111,7 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
 }
 @media (max-width:23em){
   html{font-size:17px}
-  h1{font-size:1.8rem}
+  h1{font-size:1.8em}
   .toc li.section{padding-left:.85em}
   .toc li.section.toc-depth-3{padding-left:1.7em}
   .toc li.section.toc-depth-4{padding-left:2.55em}
@@ -117,8 +120,9 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   .toc li.section.toc-depth-7{padding-left:5.1em}
 }
 @media (max-width:34em), (hover:none) and (pointer:coarse){
-  #theme-toggle,#back-link{top:calc(.75em + var(--vv-top,0px));width:44px;height:44px}
-  #theme-toggle svg,#back-link svg{width:1.5em;height:1.5em}
+  #theme-toggle,#reading-toggle,#back-link{top:calc(.75em + var(--vv-top,0px));width:44px;height:44px}
+  #reading-toggle{right:calc(.75em + 44px + .5em)}
+  #theme-toggle svg,#reading-toggle svg,#back-link svg{width:1.5em;height:1.5em}
   .book-downloads a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px}
 }
 /* Touch screens: a soft shadow along the very top edge, using the same
@@ -139,14 +143,14 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
    text, border and decoration colours to their resting values there while
    keeping :focus-visible styles for keyboard users. */
 @media (hover:none){
-  #theme-toggle,#back-link,.book-downloads a{touch-action:none}
-  a,button,#theme-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar{-webkit-touch-callout:none}
-  button,#theme-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar{-webkit-user-select:none;user-select:none}
+  #theme-toggle,#reading-toggle,#back-link,.book-downloads a{touch-action:none}
+  a,button,#theme-toggle,#reading-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar,.reading-settings{-webkit-touch-callout:none}
+  button,#theme-toggle,#reading-toggle,#back-link,.book-downloads a,.toc,.toc *,.book-search-result,.book-search-close,.book-search-clear,.book-search-icon,.page-scrollbar,.reading-settings{-webkit-user-select:none;user-select:none}
   a:hover{color:var(--ink-soft);text-decoration-color:var(--ink-marker)}
   .book-downloads a:hover{color:var(--ink);border-color:var(--line);text-decoration-color:currentColor}
   .toc a:hover{color:var(--ink);text-decoration-color:currentColor}
   .toc li.section a:hover{color:var(--ink);text-decoration-color:currentColor}
-  #theme-toggle:hover,#back-link:hover{color:var(--ink-soft);border-color:var(--line)}
+  #theme-toggle:hover,#reading-toggle:hover,#back-link:hover{color:var(--ink-soft);border-color:var(--line)}
   .book a.noteref:hover{color:var(--ink-marker)}
   .book a.notenumber:hover{color:inherit}
 }
@@ -191,8 +195,26 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   94%{scale:1.0019}
   100%{opacity:1;scale:1;transform-origin:calc(44px + .75em - 50vw) 22px}
 }
+@keyframes toolbar-reading-in{
+  0%{opacity:0;scale:.9;transform-origin:calc(88px + 1.25em - 50vw) 22px}
+  8%{opacity:.294;scale:.9252}
+  16%{opacity:.538;scale:.953}
+  24%{opacity:.73;scale:.9783}
+  32%{opacity:.87;scale:.998}
+  40%{opacity:.96;scale:1.0111}
+  48%{opacity:.998;scale:1.0179}
+  54%{opacity:1;scale:1.0196}
+  60%{scale:1.019}
+  67%{scale:1.0164}
+  74%{scale:1.0126}
+  81%{scale:1.0085}
+  88%{scale:1.0046}
+  94%{scale:1.0019}
+  100%{opacity:1;scale:1;transform-origin:calc(88px + 1.25em - 50vw) 22px}
+}
 @media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
   html.mobile-toolbar-pending #theme-toggle,
+  html.mobile-toolbar-pending #reading-toggle,
   html.mobile-toolbar-pending #back-link{
     opacity: 0;
     visibility: hidden;
@@ -204,6 +226,9 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
   html:not(.mobile-toolbar-pending) #theme-toggle{
     animation:toolbar-theme-in .44s linear backwards;
   }
+  html:not(.mobile-toolbar-pending) #reading-toggle{
+    animation:toolbar-reading-in .44s linear backwards;
+  }
 }
 
 .toc.is-pressing{scale:var(--press-scale,.992)}
@@ -211,11 +236,11 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
 .translator-note.is-pressing{scale:var(--press-scale,.992)}
 
 @media (hover:none){
-  #theme-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent)}
+  #theme-toggle.is-pressing,#reading-toggle.is-pressing,#back-link.is-pressing{color:var(--accent);border-color:var(--accent)}
   .book-downloads a.is-pressing{color:var(--accent);border-color:var(--accent)}
 }
 
-#theme-toggle,#back-link,.book-downloads a,.book-search-form,.book-search-result,.book-search-results,.toc,.translator-note{transform-origin:center center}
+#theme-toggle,#reading-toggle,#back-link,.book-downloads a,.book-search-form,.book-search-result,.book-search-results,.toc,.translator-note{transform-origin:center center}
 
 /* Desktop mouse drag feedback moves the card itself, so suppress native text
    selection while that card is pressed.  Touch layouts never set up the drag
@@ -230,22 +255,23 @@ html{font-size:clamp(18px,calc(.9vw + 2.72px),22px)}
    hover frame, text highlight or accidental interaction. */
 html.is-press-dragging body *:not(.is-press-dragging-target){pointer-events:none!important}
 html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-input{pointer-events:auto!important}
+html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-range{pointer-events:auto!important}
 
 /* A press-driven edge highlight withdraws once the pointer leaves the
    clickable card, because releasing there will not activate the control. */
-#theme-toggle.is-pressing.is-press-outside,#back-link.is-pressing.is-press-outside{border-color:var(--line)}
+#theme-toggle.is-pressing.is-press-outside,#reading-toggle.is-pressing.is-press-outside,#back-link.is-pressing.is-press-outside{border-color:var(--line)}
 .book-downloads a.is-pressing.is-press-outside{border-color:var(--line)}
 
 /* Springy release: scale grows back with a small overshoot while the
    translation rebounces via its own spring in press.js. */
 @media (prefers-reduced-motion:no-preference){
-  #theme-toggle.is-releasing,#back-link.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+  #theme-toggle.is-releasing,#reading-toggle.is-releasing,#back-link.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .book-downloads a.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .toc.is-releasing{transition:scale .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .translator-note.is-releasing{transition:scale .4s cubic-bezier(.2,1.8,.35,1)}
 }
 
-.text-select-menu{position:fixed;z-index:90;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;max-width:calc(100vw - 16px);padding:0;color:var(--ink-soft);font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+.text-select-menu{position:fixed;z-index:90;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;max-width:calc(100vw - 16px);padding:0;color:var(--ink-soft);font-family:inherit;font-size:.82rem;line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .text-select-menu[hidden]{display:none}
 .text-select-menu{transform-origin:center center;transition:left .34s cubic-bezier(.2,1.45,.35,1),top .3s cubic-bezier(.2,.9,.3,1)}
 .text-select-menu.reading-select-menu{position:absolute;z-index:5}
@@ -291,6 +317,7 @@ html.is-press-dragging .book-search-form.is-press-dragging-target .book-search-i
 .text-select-menu button.is-collapsed{width:0;min-width:0;margin-right:-.5rem;padding:0;border-width:0;opacity:0;scale:.55;visibility:hidden;pointer-events:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1),width .24s cubic-bezier(.22,.8,.3,1),margin-right .24s cubic-bezier(.22,.8,.3,1),opacity .2s ease,scale .24s cubic-bezier(.22,.8,.3,1),border-width .24s cubic-bezier(.22,.8,.3,1),visibility 0s linear .24s}
 @media (prefers-reduced-motion:reduce){.text-select-menu button.is-collapsed{transition:none}}
 .text-select-menu button:active{color:var(--accent);border-color:var(--accent)}
+.text-select-menu button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
 .text-select-menu button.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
 .text-select-menu button.is-pressing.is-press-outside{border-color:var(--line)}
 @media (prefers-reduced-motion:no-preference){
@@ -304,6 +331,7 @@ html.has-custom-selection ::selection{background:transparent!important;color:inh
 html.has-custom-selection ::-moz-selection{background:transparent!important;color:inherit!important}
 html.has-input-selection .book-search-input::selection{background:transparent!important;color:inherit!important}
 html.has-input-selection .book-search-input::-moz-selection{background:transparent!important;color:inherit!important}
+::highlight(reading-highlight){background-color:var(--reading-highlight);color:inherit}
 .text-selection-overlay{position:absolute;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none}
 .text-selection-overlay[hidden]{display:none}
 .input-selection-overlay{position:fixed;z-index:30;overflow:hidden;pointer-events:none}
@@ -329,7 +357,7 @@ html[lang^="zh"] main.book p.calibre_127{text-indent:5em}
 html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
 /* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
 .book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:inherit;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .book-search-icon{position:absolute;top:50%;left:.82rem;display:block;width:1rem;height:1rem;color:var(--ink-soft);transform:translateY(-50%);pointer-events:auto;transition:color .22s ease}
 .book-search-icon *{pointer-events:none}
 .book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink-soft);caret-color:var(--ink-soft);-webkit-user-select:text;user-select:text;background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none;transition:color .22s ease,caret-color .22s ease}
@@ -341,7 +369,7 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
 .book-search-clear{position:absolute;top:0;right:.1rem;display:flex;align-items:center;justify-content:center;width:1.8rem;height:100%;margin:0;padding:0;font:inherit;line-height:1;color:var(--ink-soft);background:transparent;border:0;border-radius:999px;cursor:pointer;transition:color .22s ease}
 .book-search-clear[hidden]{display:none}
 .book-search-clear svg{display:block;width:.82rem;height:.82rem;pointer-events:none}
-.book-search-results{position:fixed;top:calc(.615rem + 1.804rem + .65rem);bottom:.615rem;left:.615rem;z-index:19;display:flex;flex-direction:column;box-sizing:border-box;width:calc(1.804rem + .55rem + clamp(12.5rem,16vw,17rem));margin:0;padding:0;font-family:Georgia,"Noto Serif CJK SC",serif;font-size:.9rem;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;animation:book-search-drawer-in .2s cubic-bezier(.2,.7,.2,1) both}
+.book-search-results{position:fixed;top:calc(.615rem + 1.804rem + .65rem);bottom:.615rem;left:.615rem;z-index:19;display:flex;flex-direction:column;box-sizing:border-box;width:calc(1.804rem + .55rem + clamp(12.5rem,16vw,17rem));margin:0;padding:0;font-family:inherit;font-size:.9rem;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;animation:book-search-drawer-in .2s cubic-bezier(.2,.7,.2,1) both}
 .book-search-results[hidden]{display:none}
 .book-search-results.is-closing{animation:book-search-drawer-out .2s cubic-bezier(.2,.7,.2,1) both;pointer-events:none}
 @keyframes book-search-drawer-in{from{opacity:0;transform:translateX(-.6rem)}to{opacity:1;transform:translateX(0)}}
@@ -405,7 +433,7 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
   .book-search.is-open::before{opacity:1}
   .book-search.is-open.is-closing::before{opacity:0;transition-timing-function:ease-in}
   .book-search-form,.book-search-input,.book-search-clear{touch-action:none}
-  .book-search-form{left:50%;top:calc(.615rem + var(--vv-top,0px));width:min(calc(100vw - 88px - 2.13rem),26rem);height:44px;padding-right:.12rem;font-size:1rem;transform:translateX(-50%)}
+  .book-search-form{left:calc(50% - 22px - .205rem);top:calc(.615rem + var(--vv-top,0px));width:min(calc(100vw - 132px - 2.54rem),26rem);height:44px;padding-right:.12rem;font-size:1rem;transform:translateX(-50%)}
   .book-search-form.is-pressing{transform:translateX(-50%) scale(var(--press-scale,.985))}
   .book-search-icon{left:.95rem;width:1.05rem;height:1.05rem}
   .book-search-input{padding:0 2.75rem 0 2.55rem}
@@ -477,6 +505,7 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
 }
 </style><meta name="color-scheme" content="light dark"/>
 <script>(function () {
+  var root = document.documentElement;
   var stored = null;
   try {
     stored = localStorage.getItem('library-theme');
@@ -490,11 +519,23 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
   } catch (e) {}
   var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   var theme = (stored === 'dark' || stored === 'light') ? stored : (prefersDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', theme);
+  root.setAttribute('data-theme', theme);
+  // Reading preferences are applied before first paint so a saved font and
+  // size never flash the default typography while the page loads.
+  try {
+    var readingFont = localStorage.getItem('library-reading-font');
+    if (readingFont === 'hei' || readingFont === 'kai' || readingFont === 'song' || readingFont === 'old') {
+      root.setAttribute('data-reading-font', readingFont);
+    }
+    var readingSize = localStorage.getItem('library-reading-size');
+    if (/^(1[4-9]|2[0-9]|3[0-2])$/.test(String(readingSize))) {
+      root.style.setProperty('--reading-size', readingSize + 'px');
+    }
+  } catch (e) {}
   if (window.matchMedia &&
       window.matchMedia('(hover: none) and (pointer: coarse)').matches &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('mobile-toolbar-pending');
+    root.classList.add('mobile-toolbar-pending');
   }
   // Keep the page at its layout scale on touch devices: block Safari's pinch
   // gesture events and multi-touch zoom gestures as a fallback for browsers
@@ -522,6 +563,103 @@ html[data-theme="dark"]{
   --card-shadow:0 2px 4px rgba(0,0,0,.5),0 4px 10px -2px rgba(0,0,0,.36),0 14px 30px -16px rgba(0,0,0,.7);
 }
 </style>
+<style id="reading-style">
+/* Reading typography: locally hosted web fonts.  The chosen family applies to
+   every piece of page text; the size slider scales the reading text while
+   toolbar geometry stays fixed. */
+@font-face{font-family:"Foliaroom Hei";src:url("../../fonts/foliaroom-hei.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Kai";src:url("../../fonts/foliaroom-kai.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Song";src:url("../../fonts/foliaroom-song.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Old";src:url("../../fonts/foliaroom-old.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Old Han";src:url("../../fonts/foliaroom-old-han.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+20000-323AF}
+@font-face{font-family:"Foliaroom EmDash Hei";src:url("../../fonts/foliaroom-dash-hei.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
+@font-face{font-family:"Foliaroom EmDash Kai";src:url("../../fonts/foliaroom-dash-kai.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
+@font-face{font-family:"Foliaroom EmDash Song";src:url("../../fonts/foliaroom-dash-song.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
+@font-face{font-family:"Foliaroom EmDash Old";src:url("../../fonts/foliaroom-dash-old.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
+html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
+html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai",KaiTi,STKaiti,serif}
+html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
+html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
+
+/* Long books: keep offscreen blocks out of the layout pass triggered by a
+   font-family switch.  The remembered size stands in for each block until it
+   approaches the viewport; the fallback estimate keeps the scrollbar length
+   close to the fully laid-out document. */
+main.book > :is(p,aside,blockquote,figure,ul,ol,table),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table){content-visibility:auto;contain-intrinsic-size:auto 17.2em}
+main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){content-visibility:auto;contain-intrinsic-size:auto 2.8em}
+@media print{main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
+
+/* Touch/narrow: the same floating two-row group as desktop, centered below
+   the top bar, with each row as tall as a corner button (44px). */
+.reading-settings{--reading-row-h:44px;position:fixed;top:calc(.615rem + 44px + .615rem + var(--vv-top,0px));left:0;right:0;z-index:21;box-sizing:border-box;width:min(17rem,calc(100vw - 1.23rem));max-height:none;margin:0 auto;padding:0;overflow:visible;overscroll-behavior:contain;font-family:var(--reading-font);font-size:.9rem;line-height:1.5;color:var(--ink);background:transparent;border:0;border-radius:0;box-shadow:none;visibility:hidden;opacity:0;transform:none;transform-origin:center center;pointer-events:none;transition:none;will-change:transform,translate,scale,opacity;backface-visibility:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.reading-settings.is-open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition:none}
+.reading-settings.is-entering{animation:text-menu-in .44s linear backwards}
+.reading-settings.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
+.reading-settings.is-closing .reading-font,.reading-settings.is-closing .reading-sizes{animation:text-menu-button-out .16s ease-in both}
+.reading-row{height:var(--reading-row-h)}
+.reading-fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:.45rem}
+.reading-font{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:.2em .15em;font:inherit;font-size:.86em;line-height:1.2;white-space:nowrap;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.reading-font[aria-checked="true"]{color:var(--ink);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
+.reading-sizes{display:flex;align-items:center;box-sizing:border-box;width:100%;gap:.5rem;margin-top:.5rem;padding:0 .85rem 0 .95rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
+.reading-size-range{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:auto;height:100%;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.reading-size-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%)}
+.reading-size-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-7px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);cursor:pointer;transition:transform .12s cubic-bezier(.4,0,.2,1)}
+.reading-size-range::-moz-range-track{height:4px;border-radius:999px;background:var(--line)}
+.reading-size-range::-moz-range-progress{height:4px;border-radius:999px;background:var(--accent)}
+.reading-size-range::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);cursor:pointer;transition:transform .12s cubic-bezier(.4,0,.2,1)}
+.reading-size-range.is-thumb-pressing::-webkit-slider-thumb,.reading-size-range:active::-webkit-slider-thumb{transform:scale(.94)}
+.reading-size-range.is-thumb-pressing::-moz-range-thumb,.reading-size-range:active::-moz-range-thumb{transform:scale(.94)}
+@media (prefers-reduced-motion:no-preference){
+  .reading-size-range.is-thumb-releasing::-webkit-slider-thumb{transition:transform .4s cubic-bezier(.2,1.8,.35,1)}
+  .reading-size-range.is-thumb-releasing::-moz-range-thumb{transition:transform .4s cubic-bezier(.2,1.8,.35,1)}
+}
+.reading-size-range:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:999px}
+.reading-size-value{flex:none;box-sizing:border-box;width:3.3em;min-width:0;margin:0;padding:0;font-size:.86rem;line-height:var(--reading-row-h);color:var(--ink);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;transition:color .22s ease}
+@media (hover:hover) and (pointer:fine){
+  .reading-font:hover{color:var(--accent)}
+}
+.reading-font:focus-visible{color:var(--accent)}
+.reading-font:active,.reading-font.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
+.reading-font.is-pressing.is-press-outside{border-color:var(--line)}
+.reading-font[aria-checked="true"].is-pressing,.reading-font[aria-checked="true"].is-pressing.is-press-outside{border-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .reading-font.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+}
+@media (hover:none) and (pointer:coarse){
+  .reading-size-range::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px}
+  .reading-size-range::-moz-range-thumb{width:22px;height:22px}
+}
+@media (hover:none){
+  .reading-font:hover{color:var(--ink);border-color:var(--line)}
+  .reading-font[aria-checked="true"]:hover{color:var(--ink);border-color:var(--accent)}
+  .reading-font:active,.reading-font.is-pressing{color:var(--accent);border-color:var(--accent)}
+  .reading-font[aria-checked="true"].is-pressing{border-color:var(--accent)}
+}
+@media (prefers-reduced-motion:reduce){
+  .reading-settings,.reading-settings.is-open,.reading-font{transition:none}
+  .reading-settings.is-entering,.reading-settings.is-closing,.reading-settings.is-closing .reading-font,.reading-settings.is-closing .reading-sizes{animation:none}
+}
+
+/* Desktop: the same floating two-row group sits to the left of the round
+   reading button, top-aligned with it. */
+@media (hover:hover) and (pointer:fine) and (min-width:40em){
+  .reading-settings{--reading-row-h:1.804rem;top:.615rem;left:auto;right:5.133rem;margin:0;width:17rem}
+  .reading-font{padding:0 .15em;font-size:.82rem}
+  .reading-sizes:hover .reading-size-value,.reading-sizes.is-pressing .reading-size-value{color:var(--accent)}
+  .reading-sizes:has(.reading-size-range.is-thumb-pressing) .reading-size-value{color:var(--ink)}
+  .reading-sizes.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.985))}
+  .reading-sizes.is-pressing.is-press-outside{border-color:var(--line)}
+  .reading-size-value{width:3.2em;font-size:.8rem}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:40em) and (prefers-reduced-motion:no-preference){
+  .reading-sizes.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+}
+@media (prefers-reduced-motion:reduce){
+  .reading-settings,.reading-settings.is-open{transition:none}
+  .reading-settings.is-entering,.reading-settings.is-closing,.reading-settings.is-closing .reading-font,.reading-settings.is-closing .reading-sizes{animation:none}
+}
+</style>
 </head><body>
 <!-- book-search:start -->
 <div class="book-search" data-book-search data-labels="{&quot;placeholder&quot;:&quot;Im Text suchen&quot;,&quot;clear&quot;:&quot;Suche leeren&quot;,&quot;results&quot;:&quot;Suchergebnisse im Text&quot;,&quot;close&quot;:&quot;Suchergebnisse schließen&quot;,&quot;empty&quot;:&quot;Keine passenden Textstellen gefunden&quot;,&quot;summaryOne&quot;:&quot;1 Treffer gefunden&quot;,&quot;summaryMany&quot;:&quot;{n} Treffer gefunden&quot;,&quot;occurrence&quot;:&quot;{n} Mal&quot;,&quot;heading&quot;:&quot;Überschrift&quot;}">
@@ -544,6 +682,21 @@ html[data-theme="dark"]{
 </div>
 <!-- book-search:end -->
 <a id="back-link" href="../index.html" aria-label="Zurück zur Übersicht" title="Zurück zur Übersicht"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+<!-- reading-ui:start -->
+<button id="reading-toggle" type="button" aria-label="Texteinstellungen" title="Texteinstellungen" aria-haspopup="dialog" aria-controls="reading-settings" aria-expanded="false"><svg class="lucide lucide-type" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg></button>
+<div id="reading-settings" class="reading-settings" role="dialog" aria-modal="false" aria-label="Texteinstellungen" aria-hidden="true">
+<div class="reading-row reading-fonts" role="radiogroup" aria-label="Schriftart">
+<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="hei">Heiti</button>
+<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="kai">Kaiti</button>
+<button type="button" class="reading-font" role="radio" aria-checked="true" tabindex="0" data-reading-font-option="song">Songti</button>
+<button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="old">Mingti</button>
+</div>
+<div class="reading-row reading-sizes" role="group" aria-label="Schriftgröße">
+<input id="reading-size-range" class="reading-size-range" type="range" min="14" max="32" step="any" value="18" aria-label="Schriftgröße" aria-valuetext="18 px">
+<output id="reading-size-value" class="reading-size-value" for="reading-size-range" aria-live="polite">18 px</output>
+</div>
+</div>
+<!-- reading-ui:end -->
 <button id="theme-toggle" type="button" aria-label="Zum dunklen Modus wechseln" title="Zum dunklen Modus wechseln" data-label-dark="Zum dunklen Modus wechseln" data-label-light="Zum hellen Modus wechseln" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
 <svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
 <script id="theme-toggle-script">
@@ -610,6 +763,633 @@ html[data-theme="dark"]{
       });
     });
   }
+})();
+</script>
+<script id="reading-settings-script">
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var btn = document.getElementById('reading-toggle');
+  var panel = document.getElementById('reading-settings');
+  if (!btn || !panel) return;
+
+  var FONT_KEY = 'library-reading-font';
+  var SIZE_KEY = 'library-reading-size';
+  var MIN_SIZE = 14;
+  var MAX_SIZE = 32;
+  var FONTS = ['hei', 'kai', 'song', 'old'];
+  var fontButtons = Array.prototype.slice.call(panel.querySelectorAll('[data-reading-font-option]'));
+  var range = document.getElementById('reading-size-range');
+  var value = document.getElementById('reading-size-value');
+  var currentFont = 'song';
+  var currentSize = null;
+  var previewSize = null;
+  var scrubbing = false;
+  var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var closeTimer = null;
+  var burstTimer = null;
+  var thumbReleaseTimer = null;
+  var pendingCommitTimer = null;
+  var fontsPreloaded = false;
+  var anchorSettleTimer = null;
+  var searchSettleTimer = null;
+  var searchSettleTimers = [];
+  var searchSettleToken = 0;
+  var PROGRESS_KEY = 'library-reading-progress:' + location.pathname;
+  var progressTimer = null;
+  var progressReady = false;
+  var progressRestoring = false;
+  var progressRestoreToken = 0;
+  var progressAtBottom = false;
+
+  function readStored() {
+    var font = 'song';
+    var size = null;
+    try {
+      var savedFont = localStorage.getItem(FONT_KEY);
+      if (FONTS.indexOf(savedFont) >= 0) font = savedFont;
+      var savedSize = localStorage.getItem(SIZE_KEY);
+      if (/^(1[4-9]|2[0-9]|3[0-2])$/.test(String(savedSize))) size = parseInt(savedSize, 10);
+    } catch (e) {}
+    return {font: font, size: size};
+  }
+
+  function effectiveSize() {
+    if (currentSize !== null) return currentSize;
+    var px = parseFloat(window.getComputedStyle(document.body).fontSize);
+    return Math.round(isFinite(px) && px > 0 ? px : 18);
+  }
+
+  function updateUI() {
+    fontButtons.forEach(function (option) {
+      var on = option.getAttribute('data-reading-font-option') === currentFont;
+      option.setAttribute('aria-checked', on ? 'true' : 'false');
+      option.tabIndex = on ? 0 : -1;
+    });
+    if (!range || !value) return;
+    var px = previewSize !== null ? previewSize : effectiveSize();
+    if (previewSize === null || !scrubbing) {
+      range.value = String(px);
+      updateRangeVisual(px, px);
+    } else {
+      var continuous = parseFloat(range.value);
+      updateRangeVisual(isFinite(continuous) ? continuous : px, px);
+    }
+  }
+
+  function updateRangeVisual(continuous, displayPx) {
+    var fraction = (continuous - MIN_SIZE) / (MAX_SIZE - MIN_SIZE);
+    fraction = Math.max(0, Math.min(1, isFinite(fraction) ? fraction : 0));
+    range.style.setProperty('--fill', (fraction * 100).toFixed(2) + '%');
+    range.setAttribute('aria-valuetext', displayPx + ' px');
+    value.textContent = displayPx + ' px';
+  }
+
+  function applyFont(font, persist) {
+    currentFont = FONTS.indexOf(font) >= 0 ? font : 'song';
+    root.setAttribute('data-reading-font', currentFont);
+    if (persist) {
+      try { localStorage.setItem(FONT_KEY, currentFont); } catch (e) {}
+    }
+    updateUI();
+    if (progressReady) scheduleProgressSave();
+  }
+
+  function preloadReadingFonts() {
+    if (fontsPreloaded) return;
+    fontsPreloaded = true;
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    var jobs = [
+      ['Foliaroom Hei', '汉A'],
+      ['Foliaroom Kai', '汉A'],
+      ['Foliaroom Song', '汉A'],
+      ['Foliaroom Old', '，。'],
+      ['Foliaroom Old Han', '汉'],
+      ['Foliaroom EmDash Hei', '—'],
+      ['Foliaroom EmDash Kai', '—'],
+      ['Foliaroom EmDash Song', '—'],
+      ['Foliaroom EmDash Old', '—']
+    ];
+    jobs.forEach(function (job) {
+      try {
+        var pending = document.fonts.load('16px "' + job[0] + '"', job[1]);
+        if (pending && typeof pending.catch === 'function') pending.catch(function () {});
+      } catch (e) {}
+    });
+  }
+
+  function scheduleFontPreload() {
+    // Warm the faces while the browser is idle.  Never start font work from
+    // the click path or from the panel's entrance/exit animations.
+    if (window.requestIdleCallback) window.requestIdleCallback(preloadReadingFonts);
+    else window.setTimeout(preloadReadingFonts, 600);
+  }
+
+  function applySize(size, persist) {
+    if (pendingCommitTimer) {
+      window.clearTimeout(pendingCommitTimer);
+      pendingCommitTimer = null;
+    }
+    previewSize = null;
+    if (size === null || size === undefined || size === '' || !isFinite(Number(size))) {
+      currentSize = null;
+      root.style.removeProperty('--reading-size');
+    } else {
+      currentSize = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(Number(size))));
+      root.style.setProperty('--reading-size', currentSize + 'px');
+    }
+    if (persist) {
+      try {
+        if (currentSize === null) localStorage.removeItem(SIZE_KEY);
+        else localStorage.setItem(SIZE_KEY, String(currentSize));
+      } catch (e) {}
+    }
+    updateUI();
+    if (progressReady) scheduleProgressSave();
+  }
+
+  function isOpen() {
+    return panel.classList.contains('is-open');
+  }
+
+  function isClosing() {
+    return panel.classList.contains('is-closing');
+  }
+
+  function isEntering() {
+    return panel.classList.contains('is-entering');
+  }
+
+  // A rapid-click burst settles state immediately and skips replaying the
+  // entrance/exit animations, so every click answers at once without stacking
+  // or restarting heavy shadow/scale animations.
+  function markBurst() {
+    if (burstTimer) window.clearTimeout(burstTimer);
+    burstTimer = window.setTimeout(function () { burstTimer = null; }, 260);
+  }
+
+  function focusChecked() {
+    var checked = panel.querySelector('[aria-checked="true"]');
+    if (checked) checked.focus();
+  }
+
+  function finishClose() {
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    panel.classList.remove('is-open', 'is-closing', 'is-entering');
+    panel.setAttribute('aria-hidden', 'true');
+  }
+
+  function openPanel(fromKeyboard) {
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    var animated = !(reducedMotion && reducedMotion.matches);
+    var rapid = isClosing() || isEntering() || !!burstTimer;
+    panel.classList.remove('is-closing', 'is-entering');
+    panel.classList.add('is-open');
+    panel.setAttribute('aria-hidden', 'false');
+    btn.setAttribute('aria-expanded', 'true');
+    if (rapid) {
+      markBurst();
+    } else if (animated) {
+      panel.classList.add('is-entering');
+    }
+    if (fromKeyboard && document.activeElement === btn) focusChecked();
+  }
+
+  function closePanel(returnFocus) {
+    if (!isOpen() || isClosing()) return;
+    btn.setAttribute('aria-expanded', 'false');
+    panel.setAttribute('aria-hidden', 'true');
+    var animated = !(reducedMotion && reducedMotion.matches);
+    if (!animated) {
+      finishClose();
+    } else if (isEntering() || burstTimer) {
+      // Interrupting the entrance or a rapid-click burst: settle at once
+      // instead of restarting or stacking the menu animations.
+      if (isEntering() || burstTimer) markBurst();
+      finishClose();
+    } else {
+      panel.classList.add('is-closing');
+      closeTimer = window.setTimeout(finishClose, 200);
+    }
+    if (returnFocus) btn.focus();
+  }
+
+  panel.addEventListener('animationend', function (event) {
+    if (event.target === panel && event.animationName === 'text-menu-in') {
+      panel.classList.remove('is-entering');
+    }
+  });
+
+  btn.addEventListener('click', function (event) {
+    if (isOpen() && !isClosing()) closePanel(false);
+    else openPanel(event.detail === 0);
+  });
+
+  document.addEventListener('pointerdown', function (event) {
+    if (!isOpen() || isClosing()) return;
+    var target = event.target;
+    if (panel.contains(target) || btn.contains(target)) return;
+    closePanel(false);
+  }, true);
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && isOpen() && !isClosing()) closePanel(true);
+  });
+
+  fontButtons.forEach(function (option, index) {
+    option.addEventListener('click', function () {
+      applyFont(option.getAttribute('data-reading-font-option'), true);
+    });
+    option.addEventListener('keydown', function (event) {
+      var next = null;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = index + 1;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = index - 1;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = FONTS.length - 1;
+      else return;
+      event.preventDefault();
+      next = (next + FONTS.length) % FONTS.length;
+      applyFont(FONTS[next], true);
+      fontButtons[next].focus();
+    });
+  });
+
+  if (range) {
+    range.addEventListener('input', function () {
+      var raw = parseFloat(range.value);
+      if (scrubbing) {
+        if (!isFinite(raw)) raw = effectiveSize();
+        previewSize = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(raw)));
+        updateRangeVisual(raw, previewSize);
+      } else if (isFinite(raw)) {
+        applySize(Math.round(raw), true);
+      }
+    });
+    range.addEventListener('keydown', function (event) {
+      var px = previewSize !== null ? previewSize : effectiveSize();
+      var next = null;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = px + 1;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') next = px - 1;
+      else if (event.key === 'PageUp') next = px + 2;
+      else if (event.key === 'PageDown') next = px - 2;
+      else if (event.key === 'Home') next = MIN_SIZE;
+      else if (event.key === 'End') next = MAX_SIZE;
+      else return;
+      event.preventDefault();
+      applySize(next, true);
+    });
+    var endThumbPress = function () {
+      if (!scrubbing && !range.classList.contains('is-thumb-pressing')) return;
+      scrubbing = false;
+      var releaseMs = 0;
+      if (range.classList.contains('is-thumb-pressing')) {
+        range.classList.remove('is-thumb-pressing');
+        if (thumbReleaseTimer) {
+          window.clearTimeout(thumbReleaseTimer);
+          thumbReleaseTimer = null;
+        }
+        if (!(reducedMotion && reducedMotion.matches)) {
+          range.classList.add('is-thumb-releasing');
+          releaseMs = 400;
+          thumbReleaseTimer = window.setTimeout(function () {
+            range.classList.remove('is-thumb-releasing');
+            thumbReleaseTimer = null;
+          }, 450);
+        }
+      }
+      // Apply the size only after the thumb's release spring has finished.
+      if (previewSize !== null) {
+        if (pendingCommitTimer) window.clearTimeout(pendingCommitTimer);
+        var planned = previewSize;
+        pendingCommitTimer = window.setTimeout(function () {
+          pendingCommitTimer = null;
+          if (scrubbing) return;
+          if (previewSize !== planned) return;
+          previewSize = null;
+          applySize(planned, true);
+        }, releaseMs + 20);
+      }
+    };
+    range.addEventListener('pointerdown', function (event) {
+      if (event.button !== undefined && event.button !== 0) return;
+      scrubbing = true;
+      if (pendingCommitTimer) {
+        window.clearTimeout(pendingCommitTimer);
+        pendingCommitTimer = null;
+      }
+      if (thumbReleaseTimer) {
+        window.clearTimeout(thumbReleaseTimer);
+        thumbReleaseTimer = null;
+      }
+      range.classList.remove('is-thumb-releasing');
+      range.classList.add('is-thumb-pressing');
+    });
+    document.addEventListener('pointerup', endThumbPress);
+    document.addEventListener('pointercancel', endThumbPress);
+    window.addEventListener('blur', endThumbPress);
+  }
+
+  window.addEventListener('resize', updateUI);
+  function settleAnchorTarget() {
+    if (!location.hash) return;
+    var id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) {}
+    var target = document.getElementById(id);
+    if (!target) return;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    target.scrollIntoView({block: 'start'});
+    root.style.scrollBehavior = prev;
+  }
+  function armAnchorSettle() {
+    if (!location.hash) return;
+    if (anchorSettleTimer) window.clearTimeout(anchorSettleTimer);
+    // Native smooth scrolling keeps running; once it ends, correct any drift
+    // caused by offscreen blocks becoming laid out along the way.
+    anchorSettleTimer = window.setTimeout(function () {
+      anchorSettleTimer = null;
+      settleAnchorTarget();
+    }, 2500);
+  }
+  window.addEventListener('hashchange', armAnchorSettle);
+  function settleSearchHit() {
+    var hit = document.querySelector('mark.book-search-hit');
+    if (!hit) return;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    hit.scrollIntoView({block: 'center', inline: 'nearest'});
+    root.style.scrollBehavior = prev;
+  }
+  function armSearchSettle() {
+    cancelSearchSettle();
+    var token = searchSettleToken;
+    // Content-visibility blocks laid out around the target shift its final
+    // position.  Repeat the centring while those blocks settle, and let any
+    // wheel/touch/keyboard scroll cancel these follow-ups.
+    [0, 50, 120, 200, 350, 600, 1000, 1600].forEach(function (ms) {
+      searchSettleTimers.push(window.setTimeout(function () {
+        if (token !== searchSettleToken) return;
+        settleSearchHit();
+      }, ms));
+    });
+    searchSettleTimer = window.setTimeout(function () {
+      searchSettleTimer = null;
+      if (token !== searchSettleToken) return;
+      settleSearchHit();
+    }, 2500);
+  }
+  function cancelSearchSettle() {
+    searchSettleToken++;
+    searchSettleTimers.forEach(function (timer) { window.clearTimeout(timer); });
+    searchSettleTimers = [];
+    if (searchSettleTimer) {
+      window.clearTimeout(searchSettleTimer);
+      searchSettleTimer = null;
+    }
+  }
+  window.addEventListener('wheel', cancelSearchSettle, {passive: true, capture: true});
+  window.addEventListener('touchstart', cancelSearchSettle, {passive: true, capture: true});
+  window.addEventListener('keydown', function (event) {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(event.key) >= 0) {
+      cancelSearchSettle();
+    }
+  }, true);
+  document.addEventListener('click', function (event) {
+    if (event.target && event.target.closest && event.target.closest('.book-search-result')) armSearchSettle();
+  });
+  document.addEventListener('submit', function (event) {
+    if (event.target && event.target.matches && event.target.matches('.book-search-form')) armSearchSettle();
+  });
+  window.addEventListener('scrollend', function () {
+    if (anchorSettleTimer) {
+      window.clearTimeout(anchorSettleTimer);
+      anchorSettleTimer = null;
+      settleAnchorTarget();
+    }
+    if (searchSettleTimer) {
+      window.clearTimeout(searchSettleTimer);
+      searchSettleTimer = null;
+      settleSearchHit();
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    if (location.hash) armAnchorSettle();
+  });
+
+  function progressScrollY() {
+    if (root.classList.contains('book-keyboard-scroll') && document.body
+        && document.body.scrollHeight > window.innerHeight + 1) {
+      return document.body.scrollTop || 0;
+    }
+    return window.scrollY || window.pageYOffset || 0;
+  }
+
+  function progressMaxScroll() {
+    var keyboardScroll = root.classList.contains('book-keyboard-scroll') && document.body
+      && document.body.scrollHeight > window.innerHeight + 1;
+    var scroller = keyboardScroll ? document.body : document.documentElement;
+    return Math.max(0, scroller.scrollHeight - window.innerHeight);
+  }
+
+  function progressBlockList() {
+    var main = document.querySelector('main.book') || document.body;
+    if (!main) return [];
+    return Array.prototype.slice.call(main.children).filter(function (el) {
+      if (/^(SCRIPT|STYLE|LINK|META|BUTTON|INPUT|A)$/.test(el.tagName)) return false;
+      if (el.matches && el.matches('.book-search,.reading-settings,.page-scrollbar,.text-select-menu,.text-selection-overlay,.input-selection-overlay')) return false;
+      return true;
+    });
+  }
+
+  function scrollInstant(y) {
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, Math.max(0, Math.round(y)));
+    root.style.scrollBehavior = prev;
+  }
+
+  function saveReadingProgress() {
+    if (!progressReady) return;
+    var blocks = progressBlockList();
+    if (!blocks.length) return;
+    var vh = window.innerHeight || root.clientHeight || 0;
+    var lineY = Math.max(88, Math.min(200, vh * 0.24));
+    var index = -1;
+    for (var i = 0; i < blocks.length; i++) {
+      var r = blocks[i].getBoundingClientRect();
+      if (r.height <= 0 && r.width <= 0) continue;
+      index = i;
+      if (r.bottom > lineY) {
+        if (r.top > lineY && i > 0) index = i - 1;
+        break;
+      }
+    }
+    if (index < 0) index = 0;
+    var block = blocks[index];
+    var rect = block.getBoundingClientRect();
+    var y = progressScrollY();
+    var max = progressMaxScroll();
+    var data = {
+      v: 1,
+      block: index,
+      top: Math.round(rect.top * 10) / 10,
+      scrollY: Math.round(y),
+      ratio: max > 0 ? +(y / max).toFixed(5) : 0,
+      bottom: progressAtBottom || y >= max - Math.max(40, Math.min(140, vh * 0.15)),
+      at: Date.now()
+    };
+    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function scheduleProgressSave() {
+    if (!progressReady) return;
+    if (progressTimer) window.clearTimeout(progressTimer);
+    progressTimer = window.setTimeout(function () {
+      progressTimer = null;
+      saveReadingProgress();
+    }, 180);
+  }
+
+  function noteProgressScroll() {
+    var y = progressScrollY();
+    var max = progressMaxScroll();
+    if (y >= max - 2) progressAtBottom = true;
+    else if (y < max - Math.max(140, window.innerHeight * 0.5)) progressAtBottom = false;
+  }
+
+  function cancelProgressRestore() {
+    if (!progressRestoring) return;
+    progressRestoring = false;
+    progressReady = true;
+    progressRestoreToken++;
+  }
+
+  function restoreReadingProgress() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch (e) { saved = null; }
+    if (!saved || typeof saved !== 'object') {
+      progressReady = true;
+      return;
+    }
+    var blocks = progressBlockList();
+    if (!blocks.length) {
+      progressReady = true;
+      return;
+    }
+    var block = blocks[saved.block] || null;
+    var token = ++progressRestoreToken;
+    progressRestoring = true;
+    function applyInstant() {
+      if (token !== progressRestoreToken) return;
+      var max = progressMaxScroll();
+      var y;
+      if (saved.bottom) {
+        y = max;
+      } else if (block && typeof saved.top === 'number' && isFinite(saved.top)) {
+        y = progressScrollY() + block.getBoundingClientRect().top - saved.top;
+      } else if (typeof saved.ratio === 'number' && isFinite(saved.ratio)) {
+        y = max * saved.ratio;
+      } else {
+        y = Number(saved.scrollY) || 0;
+      }
+      if (!isFinite(y)) y = Number(saved.scrollY) || 0;
+      scrollInstant(Math.max(0, Math.min(max, y)));
+    }
+    function settle(ms) {
+      window.setTimeout(function () {
+        if (token !== progressRestoreToken) return;
+        applyInstant();
+      }, ms);
+    }
+    applyInstant();
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(applyInstant);
+    });
+    [80, 200, 420, 800].forEach(settle);
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () {
+        if (token !== progressRestoreToken) return;
+        window.requestAnimationFrame(applyInstant);
+        settle(160);
+      });
+    }
+    window.setTimeout(function () {
+      if (token !== progressRestoreToken) return;
+      applyInstant();
+      progressRestoring = false;
+      progressReady = true;
+    }, 1050);
+  }
+
+  function initReadingProgress() {
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+    window.addEventListener('wheel', function (event) {
+      cancelProgressRestore();
+      if (event.deltaY < 0) progressAtBottom = false;
+    }, {passive: true, capture: true});
+    window.addEventListener('touchstart', function () {
+      cancelProgressRestore();
+      progressAtBottom = false;
+    }, {passive: true, capture: true});
+    window.addEventListener('keydown', function (event) {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(event.key) >= 0) {
+        cancelProgressRestore();
+        progressAtBottom = false;
+      }
+    }, true);
+    window.addEventListener('pointerdown', function (event) {
+      if (event.target && event.target.closest
+          && event.target.closest('.page-scrollbar,.book-search-scrollbar')) cancelProgressRestore();
+    }, true);
+    window.addEventListener('hashchange', cancelProgressRestore);
+    window.addEventListener('scroll', function () {
+      noteProgressScroll();
+      scheduleProgressSave();
+    }, {passive: true});
+    document.addEventListener('scroll', function (event) {
+      if (event.target === document.body) {
+        noteProgressScroll();
+        scheduleProgressSave();
+      }
+    }, {capture: true, passive: true});
+    window.addEventListener('pagehide', saveReadingProgress);
+    window.addEventListener('beforeunload', saveReadingProgress);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') saveReadingProgress();
+    });
+    if (location.hash) {
+      progressReady = true;
+      return;
+    }
+    restoreReadingProgress();
+  }
+
+  window.addEventListener('storage', function (event) {
+    if (event.key === FONT_KEY || event.key === SIZE_KEY || event.key === null) {
+      var saved = readStored();
+      applyFont(saved.font, false);
+      applySize(saved.size, false);
+    }
+  });
+  window.addEventListener('pageshow', function () {
+    var saved = readStored();
+    applyFont(saved.font, false);
+    applySize(saved.size, false);
+  });
+
+  var initial = readStored();
+  applyFont(initial.font, false);
+  applySize(initial.size, false);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReadingProgress);
+  else initReadingProgress();
+  if (document.readyState === 'complete') scheduleFontPreload();
+  else window.addEventListener('load', scheduleFontPreload);
 })();
 </script>
 <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
@@ -790,7 +1570,10 @@ html[data-theme="dark"]{
   var DESKTOP_CARD_MEDIA = window.matchMedia
     ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
     : null;
-  var TARGETS = '.book-search-form, #back-link, #theme-toggle, .book-downloads a, .book-search-result, .text-select-menu button';
+  var READING_CARD_MEDIA = window.matchMedia
+    ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:40em)')
+    : null;
+  var TARGETS = '.book-search-form, #back-link, #theme-toggle, #reading-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button';
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var pressEl = null;
   var held = false;
@@ -1036,6 +1819,15 @@ html[data-theme="dark"]{
     if (event.button !== undefined && event.button !== 0) return;
     var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
     if (!target) return;
+    // The size capsule is a standalone press/drag card only in the desktop
+    // pop-out layout; on touch/narrow screens it is just the slider row
+    // inside the existing settings card and keeps its native range behaviour.
+    if (target.classList.contains('reading-sizes')
+        && !(READING_CARD_MEDIA && READING_CARD_MEDIA.matches)) return;
+    // The size slider's circular thumb has its own press feedback.  Pressing
+    // the range (track or thumb) must not press, drag or highlight the card.
+    if (target.classList.contains('reading-sizes')
+        && event.target && event.target.closest && event.target.closest('.reading-size-range')) return;
     clearFallback();
     if (pressEl) pressEl.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
     target.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-releasing');
@@ -1252,9 +2044,9 @@ html[data-theme="dark"]{
   // the browser still owns the native selection handles.
   var LANG = (document.documentElement.lang || 'zh').slice(0, 2).toLowerCase();
   var TEXT_ACTIONS = {
-    zh: {copy: '复制', 'all-block': '全选本段', all: '全选', search: '搜索正文', 'web-search': '网络搜索', label: '文字操作'},
-    en: {copy: 'Copy', 'all-block': 'Select paragraph', all: 'Select all', search: 'Search in book', 'web-search': 'Search the web', label: 'Text actions'},
-    de: {copy: 'Kopieren', 'all-block': 'Absatz auswählen', all: 'Alles auswählen', search: 'Im Buch suchen', 'web-search': 'Im Web suchen', label: 'Textaktionen'}
+    zh: {copy: '复制', highlight: '高亮', unhighlight: '取消高亮', 'all-block': '全选本段', all: '全选', search: '搜索正文', 'web-search': '网络搜索', label: '文字操作'},
+    en: {copy: 'Copy', highlight: 'Highlight', unhighlight: 'Remove highlight', 'all-block': 'Select paragraph', all: 'Select all', search: 'Search in book', 'web-search': 'Search the web', label: 'Text actions'},
+    de: {copy: 'Kopieren', highlight: 'Markieren', unhighlight: 'Markierung entfernen', 'all-block': 'Absatz auswählen', all: 'Alles auswählen', search: 'Im Buch suchen', 'web-search': 'Im Web suchen', label: 'Textaktionen'}
   };
   var INPUT_ACTIONS = {
     zh: {cut: '剪切', copy: '复制', paste: '粘贴', all: '全选', label: '输入操作'},
@@ -1265,8 +2057,9 @@ html[data-theme="dark"]{
   var inputActions = INPUT_ACTIONS[LANG] || INPUT_ACTIONS.zh;
   var TEXT_ICONS = {
     copy: '<svg class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+    highlight: '<svg class="lucide lucide-highlighter" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>',
     'all-block': '<svg class="lucide lucide-pilcrow" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13"/></svg>',
-    all: '<svg class="lucide lucide-square-check-big" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9.344"/><path d="m9 11 3 3L22 4"/></svg>',
+    all: '<svg class="lucide lucide-text-select" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21h1"/><path d="M14 3h1"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 14v1"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M3 9v1"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M5 3a2 2 0 0 0-2 2"/><path d="M7 12h10"/><path d="M7 16h6"/><path d="M7 8h8"/><path d="M9 21h1"/><path d="M9 3h1"/></svg>',
     search: '<svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
     'web-search': '<svg class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
     cut: '<svg class="lucide lucide-scissors" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>',
@@ -1290,7 +2083,7 @@ html[data-theme="dark"]{
     });
     return menu;
   }
-  var selectionMenu = buildTextMenu(textActions, ['copy', 'all-block', 'all', 'search', 'web-search']);
+  var selectionMenu = buildTextMenu(textActions, ['highlight', 'copy', 'all-block', 'all', 'search', 'web-search']);
   selectionMenu.classList.add('reading-select-menu');
   document.body.appendChild(selectionMenu);
   var inputMenu = buildTextMenu(inputActions, ['cut', 'copy', 'paste', 'all']);
@@ -1313,9 +2106,16 @@ html[data-theme="dark"]{
   var inputMeasureMirror = null;
   var lastSelectedText = '';
   var lastCopiedText = '';
+  var READING_HIGHLIGHT_NAME = 'reading-highlight';
+  var readingHighlightStorageKey = 'library-reading-highlights:' + location.pathname;
+  var readingHighlights = [];
+  var readingHighlightRenderFrame = 0;
+  var lastReadingMenuRange = null;
   var selectionFrame = 0;
   var menuPressActive = false;
   var menuPressTimer = 0;
+  var menuActionHandled = false;
+  var keepSelectionMenuPosition = false;
   var selectionOverlayRects = [];
   var selectionOverlayActive = false;
   var overlayFrame = 0;
@@ -1353,7 +2153,7 @@ html[data-theme="dark"]{
     function allowed(el) {
       if (!el.closest) return false;
       if (el.closest('input,textarea,select,[contenteditable="true"],.text-select-menu')) return false;
-      if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return false;
+      if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,#theme-toggle,#back-link')) return false;
       return !!el.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
     }
     return allowed(startEl) && allowed(endEl);
@@ -1688,6 +2488,7 @@ html[data-theme="dark"]{
 
   function refreshSelectionMenuPosition() {
     if (!menuOpen(selectionMenu)) return;
+    if (keepSelectionMenuPosition && !(COARSE && COARSE.matches)) return;
     selectionMenuBarBottom = 0;
     var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
     if (!range) {
@@ -1715,6 +2516,8 @@ html[data-theme="dark"]{
     }
     if (!text.trim()) { hideSelectionMenu(); return; }
     lastSelectedText = text;
+    try { lastReadingMenuRange = range.cloneRange(); } catch (e) {}
+    updateHighlightButtonState(range);
     var anchor = selectionMenuAnchor(range);
     if (anchor) positionTextMenu(selectionMenu, anchor);
   }
@@ -1923,7 +2726,7 @@ html[data-theme="dark"]{
 
   function readingBlockFrom(target) {
     if (!target || !target.closest) return null;
-    if (target.closest('a,button,input,textarea,select,label,summary,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link,.text-select-menu')) return null;
+    if (target.closest('a,button,input,textarea,select,label,summary,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,#theme-toggle,#back-link,.text-select-menu')) return null;
     var block = target.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
     if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar')) return null;
     return block;
@@ -2214,10 +3017,16 @@ html[data-theme="dark"]{
       }
       var range = sel.getRangeAt(0);
       updateSelectionOverlay(range);
-      if (!COARSE || !COARSE.matches) { hideSelectionMenu(); return; }
+      var coarse = !!(COARSE && COARSE.matches);
+      // Desktop uses the native selection while dragging, then shows the
+      // same reading toolbar when the mouse is released.  Keyboard selection
+      // (Shift+arrows) has no pointer press and updates it immediately.
+      if (!coarse && desktopSelectionPressed) { hideSelectionMenu(); return; }
       hideInputMenu();
       lastSelectedText = sel.toString();
-      if (!menuOpen(selectionMenu)) showSelectionMenu(range, lastSelectedText);
+      if (!(keepSelectionMenuPosition && !coarse) && (!menuOpen(selectionMenu) || !coarse)) {
+        showSelectionMenu(range, lastSelectedText);
+      }
     });
   }
 
@@ -2296,7 +3105,7 @@ html[data-theme="dark"]{
     var startEl = selectionElement(range.startContainer);
     if (!startEl) return;
     var block = startEl.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
-    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return;
+    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,#theme-toggle,#back-link')) return;
     var blockRange = document.createRange();
     blockRange.selectNodeContents(block);
     if (COARSE && COARSE.matches) {
@@ -2308,6 +3117,240 @@ html[data-theme="dark"]{
     sel2.removeAllRanges();
     sel2.addRange(blockRange);
     scheduleSelectionMenu();
+  }
+
+  // Persistent reading highlights are stored as block-relative text offsets.
+  // Painting uses the CSS Custom Highlight API, so marking never mutates the
+  // book DOM, selections, search hits, or the mobile custom selection ranges.
+  function readingHighlightBlockList() {
+    var main = document.querySelector('main.book') || document.body;
+    if (!main) return [];
+    var candidates = main.querySelectorAll('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
+    var blocks = [];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style,.text-select-menu,.text-selection-overlay,.input-selection-overlay')) continue;
+      if (el.querySelector('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt')) continue;
+      if (!el.textContent) continue;
+      blocks.push(el);
+    }
+    return blocks;
+  }
+
+  function readingHighlightPoint(block, offset) {
+    var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+    var remaining = offset;
+    var node;
+    var last = null;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue ? node.nodeValue.length : 0;
+      last = node;
+      if (remaining <= len) return {node: node, offset: remaining};
+      remaining -= len;
+    }
+    if (last) return {node: last, offset: last.nodeValue ? last.nodeValue.length : 0};
+    return {node: block, offset: block.childNodes.length};
+  }
+
+  function readingHighlightRange(block, start, end) {
+    var a = readingHighlightPoint(block, start);
+    var b = readingHighlightPoint(block, end);
+    var range = document.createRange();
+    range.setStart(a.node, a.offset);
+    range.setEnd(b.node, b.offset);
+    return range;
+  }
+
+  function mergeReadingHighlights(list) {
+    var sorted = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!item || !(item.end > item.start)) continue;
+      sorted.push({block: item.block, start: item.start, end: item.end});
+    }
+    sorted.sort(function (a, b) { return a.block - b.block || a.start - b.start || a.end - b.end; });
+    var merged = [];
+    for (var j = 0; j < sorted.length; j++) {
+      var item = sorted[j];
+      var prev = merged[merged.length - 1];
+      if (prev && prev.block === item.block && item.start <= prev.end + 1) {
+        if (item.end > prev.end) prev.end = item.end;
+      } else {
+        merged.push(item);
+      }
+    }
+    return merged;
+  }
+
+  function selectionReadingHighlightSegments(range) {
+    var blocks = readingHighlightBlockList();
+    var segments = [];
+    for (var i = 0; i < blocks.length; i++) {
+      var block = blocks[i];
+      var intersects = false;
+      try { intersects = range.intersectsNode(block); } catch (e) {}
+      if (!intersects) continue;
+      var blockRange = document.createRange();
+      blockRange.selectNodeContents(block);
+      var inter = document.createRange();
+      if (range.compareBoundaryPoints(Range.START_TO_START, blockRange) > 0) {
+        inter.setStart(range.startContainer, range.startOffset);
+      } else {
+        inter.setStart(blockRange.startContainer, blockRange.startOffset);
+      }
+      if (range.compareBoundaryPoints(Range.END_TO_END, blockRange) < 0) {
+        inter.setEnd(range.endContainer, range.endOffset);
+      } else {
+        inter.setEnd(blockRange.endContainer, blockRange.endOffset);
+      }
+      if (inter.collapsed) continue;
+      var text = inter.toString();
+      if (!text.trim()) continue;
+      var leading = text.length - text.trimStart().length;
+      var trailing = text.length - text.trimEnd().length;
+      var before = document.createRange();
+      before.selectNodeContents(block);
+      try { before.setEnd(inter.startContainer, inter.startOffset); } catch (e) { continue; }
+      var start = before.toString().length + leading;
+      var end = start + text.length - leading - trailing;
+      if (end > start) segments.push({block: i, start: start, end: end});
+    }
+    return segments;
+  }
+
+  function selectionIsHighlighted(segments) {
+    if (!segments.length) return false;
+    for (var i = 0; i < segments.length; i++) {
+      var seg = segments[i];
+      var cursor = seg.start;
+      for (var j = 0; j < readingHighlights.length; j++) {
+        var item = readingHighlights[j];
+        if (item.block !== seg.block || item.end <= cursor) continue;
+        if (item.start > cursor) break;
+        if (item.end > cursor) cursor = item.end;
+        if (cursor >= seg.end) break;
+      }
+      if (cursor < seg.end) return false;
+    }
+    return true;
+  }
+
+  function subtractReadingHighlight(segment) {
+    var result = [];
+    for (var i = 0; i < readingHighlights.length; i++) {
+      var item = readingHighlights[i];
+      if (item.block !== segment.block || segment.end <= item.start || segment.start >= item.end) {
+        result.push(item);
+        continue;
+      }
+      if (item.start < segment.start) result.push({block: item.block, start: item.start, end: segment.start});
+      if (segment.end < item.end) result.push({block: item.block, start: segment.end, end: item.end});
+    }
+    readingHighlights = mergeReadingHighlights(result);
+  }
+
+  function renderReadingHighlights() {
+    if (readingHighlightRenderFrame) {
+      window.cancelAnimationFrame(readingHighlightRenderFrame);
+      readingHighlightRenderFrame = 0;
+    }
+    if (!window.CSS || !CSS.highlights || typeof window.Highlight !== 'function') return;
+    var highlight = new Highlight();
+    var count = 0;
+    var blocks = readingHighlightBlockList();
+    for (var i = 0; i < readingHighlights.length; i++) {
+      var item = readingHighlights[i];
+      var block = blocks[item.block];
+      if (!block) continue;
+      try {
+        highlight.add(readingHighlightRange(block, item.start, item.end));
+        count++;
+      } catch (e) {}
+    }
+    if (count) CSS.highlights.set(READING_HIGHLIGHT_NAME, highlight);
+    else CSS.highlights.delete(READING_HIGHLIGHT_NAME);
+  }
+
+  function scheduleReadingHighlightRender() {
+    if (readingHighlightRenderFrame) return;
+    readingHighlightRenderFrame = window.requestAnimationFrame(function () {
+      readingHighlightRenderFrame = 0;
+      renderReadingHighlights();
+    });
+  }
+
+  function saveReadingHighlights() {
+    try {
+      if (readingHighlights.length) {
+        localStorage.setItem(readingHighlightStorageKey, JSON.stringify(readingHighlights));
+      } else {
+        localStorage.removeItem(readingHighlightStorageKey);
+      }
+    } catch (e) {}
+  }
+
+  function loadReadingHighlights() {
+    var raw = [];
+    try { raw = JSON.parse(localStorage.getItem(readingHighlightStorageKey) || '[]'); } catch (e) { raw = []; }
+    if (!Array.isArray(raw)) raw = [];
+    var blocks = readingHighlightBlockList();
+    var clean = [];
+    for (var i = 0; i < raw.length; i++) {
+      var item = raw[i];
+      if (!item || typeof item.block !== 'number' || typeof item.start !== 'number' || typeof item.end !== 'number') continue;
+      var block = blocks[item.block];
+      if (!block) continue;
+      var start = Math.max(0, Math.floor(item.start));
+      var end = Math.min(block.textContent.length, Math.floor(item.end));
+      if (end > start) clean.push({block: item.block, start: start, end: end});
+    }
+    readingHighlights = mergeReadingHighlights(clean);
+    renderReadingHighlights();
+  }
+
+  function readingSelectionRange() {
+    if (COARSE && COARSE.matches && customSelectionRange && !customSelectionRange.collapsed) {
+      return customSelectionRange;
+    }
+    var sel = window.getSelection();
+    if (selectionIsReading(sel)) return sel.getRangeAt(0);
+    if (lastReadingMenuRange && !lastReadingMenuRange.collapsed) return lastReadingMenuRange;
+    return null;
+  }
+
+  function updateHighlightButtonState(range) {
+    var button = selectionMenu.querySelector('button[data-selection-action="highlight"]');
+    if (!button) return;
+    var segments = range ? selectionReadingHighlightSegments(range) : [];
+    var active = !!(segments.length && selectionIsHighlighted(segments));
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    var label = active ? textActions.unhighlight : textActions.highlight;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+
+  function toggleReadingHighlight() {
+    var range = readingSelectionRange();
+    if (!range) return;
+    var segments = selectionReadingHighlightSegments(range);
+    if (!segments.length) return;
+    if (selectionIsHighlighted(segments)) {
+      for (var i = 0; i < segments.length; i++) subtractReadingHighlight(segments[i]);
+    } else {
+      readingHighlights = mergeReadingHighlights(readingHighlights.concat(segments));
+    }
+    saveReadingHighlights();
+    renderReadingHighlights();
+    updateHighlightButtonState(range);
+  }
+
+  function observeReadingHighlightChanges() {
+    var main = document.querySelector('main.book') || document.body;
+    if (!main || !window.MutationObserver) return;
+    var observer = new MutationObserver(function () {
+      if (readingHighlights.length) scheduleReadingHighlightRender();
+    });
+    observer.observe(main, {childList: true, subtree: true, characterData: true});
   }
 
   function searchSelectedText(text) {
@@ -2341,9 +3384,14 @@ html[data-theme="dark"]{
       if (!lastSelectedText) return;
       copySelectedText(lastSelectedText);
       hideSelectionMenu();
+    } else if (action === 'highlight') {
+      toggleReadingHighlight();
     } else if (action === 'all-block') {
       selectCurrentBlock();
     } else if (action === 'all') {
+      // "Select all" spans blocks far outside the viewport; keep the open
+      // desktop toolbar where it was until a new selection gesture.
+      if (!(COARSE && COARSE.matches) && menuOpen(selectionMenu)) keepSelectionMenuPosition = true;
       selectAllReading();
     } else if (action === 'search') {
       searchSelectedText(lastSelectedText);
@@ -2431,6 +3479,7 @@ html[data-theme="dark"]{
       event.preventDefault();
       if (menuPressTimer) { clearTimeout(menuPressTimer); menuPressTimer = 0; }
       menuPressActive = false;
+      menuActionHandled = true;
       var action = button.getAttribute('data-selection-action');
       if (menu === inputMenu) {
         runInputAction(action);
@@ -2449,6 +3498,7 @@ html[data-theme="dark"]{
     menuPressTimer = window.setTimeout(function () {
       menuPressTimer = 0;
       menuPressActive = false;
+      if (menuActionHandled) { menuActionHandled = false; return; }
       scheduleSelectionMenu();
     }, 100);
   }
@@ -2680,7 +3730,7 @@ html[data-theme="dark"]{
         readingTapAt = performance.now();
       }
     }
-    if (target.closest('.book-search,.text-select-menu,.page-scrollbar,#theme-toggle,#back-link,.toc,.book-downloads,input,textarea,button,a,select,label,summary,[hidden]')) return;
+    if (target.closest('.book-search,.text-select-menu,.page-scrollbar,.reading-settings,#theme-toggle,#back-link,.toc,.book-downloads,input,textarea,button,a,select,label,summary,[hidden]')) return;
     if (!readingBlockFrom(target)) return;
     var t = event.touches[0];
     readingPressX = t.clientX; readingPressY = t.clientY;
@@ -3154,7 +4204,7 @@ html[data-theme="dark"]{
     var el = target && target.nodeType === 1 ? target : (target ? target.parentElement : null);
     if (!el || !el.closest) return false;
     if (el.closest('input,textarea,select,[contenteditable="true"],.text-select-menu')) return false;
-    if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,#theme-toggle,#back-link')) return false;
+    if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,#theme-toggle,#back-link')) return false;
     return !!el.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
   }
 
@@ -3165,6 +4215,7 @@ html[data-theme="dark"]{
     if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
     var target = event.target;
     if (!target || !target.closest) return;
+    keepSelectionMenuPosition = false;
     desktopSelectionPressed = false;
     if (target.closest('.book-search-input')) {
       desktopSelectionPressed = true;
@@ -3178,6 +4229,14 @@ html[data-theme="dark"]{
   }, true);
   document.addEventListener('pointerup', function () { desktopSelectionPressed = false; }, true);
   document.addEventListener('pointercancel', function () { desktopSelectionPressed = false; }, true);
+  document.addEventListener('keydown', function (event) {
+    if (event.shiftKey || event.key.indexOf('Arrow') === 0
+        || event.key === 'Home' || event.key === 'End'
+        || event.key === 'PageUp' || event.key === 'PageDown'
+        || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a')) {
+      keepSelectionMenuPosition = false;
+    }
+  }, true);
 
   document.addEventListener('selectstart', function (event) {
     var target = event.target;
@@ -3205,9 +4264,12 @@ html[data-theme="dark"]{
   document.addEventListener('selectionchange', function () {
     updateInputSelectionOverlay(activeTextInput());
   });
-  document.addEventListener('mouseup', function () {
+  document.addEventListener('mouseup', function (event) {
     updateInputSelectionOverlay(activeTextInput());
     if (COARSE && COARSE.matches) return;
+    if (!(event.target && event.target.closest && event.target.closest('.text-select-menu'))) {
+      scheduleSelectionMenu();
+    }
     window.requestAnimationFrame(function () {
       if (!selectionOverlayActive) document.documentElement.classList.remove('has-custom-selection');
       if (!inputHasSelection(activeTextInput())) document.documentElement.classList.remove('has-input-selection');
@@ -3287,6 +4349,17 @@ html[data-theme="dark"]{
         || (containerEl && containerEl.contains(event.target))) {
       event.preventDefault();
     }
+  });
+  loadReadingHighlights();
+  observeReadingHighlightChanges();
+  window.addEventListener('storage', function (event) {
+    if (event.key !== readingHighlightStorageKey) return;
+    loadReadingHighlights();
+    var range = readingSelectionRange();
+    if (range) updateHighlightButtonState(range);
+  });
+  window.addEventListener('pageshow', function () {
+    loadReadingHighlights();
   });
 })();
 </script>
