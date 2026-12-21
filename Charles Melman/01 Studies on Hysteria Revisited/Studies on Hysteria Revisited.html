@@ -581,11 +581,13 @@ html[data-theme="dark"]{
 @font-face{font-family:"Foliaroom EmDash Kai";src:url("../../fonts/foliaroom-dash-kai.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
 @font-face{font-family:"Foliaroom EmDash Song";src:url("../../fonts/foliaroom-dash-song.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
 @font-face{font-family:"Foliaroom EmDash Old";src:url("../../fonts/foliaroom-dash-old.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
-html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
+@font-face{font-family:"Foliaroom Georgia";src:url("../../fonts/foliaroom-georgia.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Foliaroom Georgia";src:url("../../fonts/foliaroom-georgia-italic.woff2") format("woff2");font-weight:400 700;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Noto Serif CJK SC",serif}
 html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
-html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
-html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
+html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Noto Serif CJK SC",serif}
+html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Georgia","Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
 
 /* Long books: keep offscreen blocks out of the layout pass triggered by a
    font-family switch.  The remembered size stands in for each block until it
@@ -608,8 +610,8 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
 .reading-font[aria-checked="true"]{color:var(--ink);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
 @media (prefers-reduced-motion:no-preference){.reading-font.is-loading{animation:reading-font-wait .8s ease-in-out infinite alternate}}
 @keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
-.reading-sizes{display:flex;align-items:center;box-sizing:border-box;width:100%;gap:.5rem;margin-top:.5rem;padding:0 .85rem 0 .95rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
-.reading-size-range{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:auto;height:100%;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.reading-sizes{display:flex;align-items:center;box-sizing:border-box;width:100%;gap:.5rem;margin-top:.5rem;padding:0 .85rem 0 .95rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
+.reading-size-range{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:auto;height:100%;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:none}
 .reading-size-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%)}
 .reading-size-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-7px;border:2px solid var(--accent);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);cursor:pointer;transition:transform .12s cubic-bezier(.4,0,.2,1)}
 .reading-size-range::-moz-range-track{height:4px;border-radius:999px;background:var(--line)}
@@ -630,8 +632,13 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
 .reading-font:active,.reading-font.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
 .reading-font.is-pressing.is-press-outside{border-color:var(--line)}
 .reading-font[aria-checked="true"].is-pressing,.reading-font[aria-checked="true"].is-pressing.is-press-outside{border-color:var(--accent)}
+.reading-sizes.is-pressing .reading-size-value{color:var(--accent)}
+.reading-sizes:has(.reading-size-range.is-thumb-pressing) .reading-size-value{color:var(--ink)}
+.reading-sizes.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.985))}
+.reading-sizes.is-pressing.is-press-outside{border-color:var(--line)}
 @media (prefers-reduced-motion:no-preference){
   .reading-font.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+  .reading-sizes.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 }
 @media (hover:none) and (pointer:coarse){
   .reading-size-range::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px}
@@ -653,14 +660,8 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
 @media (hover:hover) and (pointer:fine) and (min-width:40em){
   .reading-settings{--reading-row-h:1.804rem;top:.615rem;left:auto;right:5.133rem;margin:0;width:17rem}
   .reading-font{padding:0 .15em;font-size:.82rem}
-  .reading-sizes:hover .reading-size-value,.reading-sizes.is-pressing .reading-size-value{color:var(--accent)}
-  .reading-sizes:has(.reading-size-range.is-thumb-pressing) .reading-size-value{color:var(--ink)}
-  .reading-sizes.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.985))}
-  .reading-sizes.is-pressing.is-press-outside{border-color:var(--line)}
+  .reading-sizes:hover .reading-size-value{color:var(--accent)}
   .reading-size-value{width:3.2em;font-size:.8rem}
-}
-@media (hover:hover) and (pointer:fine) and (min-width:40em) and (prefers-reduced-motion:no-preference){
-  .reading-sizes.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 }
 @media (prefers-reduced-motion:reduce){
   .reading-settings,.reading-settings.is-open{transition:none}
@@ -861,8 +862,8 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   var READING_FONT_JOBS = {
     hei: [['Foliaroom Hei', '汉A'], ['Foliaroom EmDash Hei', '—']],
     kai: [['Foliaroom Kai', '汉A'], ['Foliaroom EmDash Kai', '—']],
-    song: [['Foliaroom Song', '汉A'], ['Foliaroom EmDash Song', '—']],
-    old: [['Foliaroom Old Han', '汉'], ['Foliaroom Old', '，。'], ['Foliaroom EmDash Old', '—']]
+    song: [['Foliaroom Song', '汉A'], ['Foliaroom Georgia', 'Aa'], ['Foliaroom EmDash Song', '—']],
+    old: [['Foliaroom Old Han', '汉'], ['Foliaroom Old', '，。'], ['Foliaroom Georgia', 'Aa'], ['Foliaroom EmDash Old', '—']]
   };
   var READING_FONT_FILES = {
     hei: 'foliaroom-hei.woff2',
@@ -884,6 +885,7 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
       var found = false;
       var ready = true;
       document.fonts.forEach(function (face) {
+        if (face.style && face.style !== 'normal') return;
         var name = (face.family || '').replace(/^["']|["']$/g, '');
         if (name !== family) return;
         found = true;
@@ -1009,6 +1011,7 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
       ['Foliaroom Song', '汉A'],
       ['Foliaroom Old', '，。'],
       ['Foliaroom Old Han', '汉'],
+      ['Foliaroom Georgia', 'Aa'],
       ['Foliaroom EmDash Hei', '—'],
       ['Foliaroom EmDash Kai', '—'],
       ['Foliaroom EmDash Song', '—'],
@@ -1722,9 +1725,6 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
   var DESKTOP_CARD_MEDIA = window.matchMedia
     ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
     : null;
-  var READING_CARD_MEDIA = window.matchMedia
-    ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:40em)')
-    : null;
   var TARGETS = '.book-search-form, #back-link, #theme-toggle, #reading-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button';
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var pressEl = null;
@@ -1971,13 +1971,9 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
     if (event.button !== undefined && event.button !== 0) return;
     var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
     if (!target) return;
-    // The size capsule is a standalone press/drag card only in the desktop
-    // pop-out layout; on touch/narrow screens it is just the slider row
-    // inside the existing settings card and keeps its native range behaviour.
-    if (target.classList.contains('reading-sizes')
-        && !(READING_CARD_MEDIA && READING_CARD_MEDIA.matches)) return;
     // The size slider's circular thumb has its own press feedback.  Pressing
-    // the range (track or thumb) must not press, drag or highlight the card.
+    // the range (track or thumb) must not press, drag or highlight the card;
+    // pressing the value or capsule padding does on both desktop and touch.
     if (target.classList.contains('reading-sizes')
         && event.target && event.target.closest && event.target.closest('.reading-size-range')) return;
     clearFallback();
