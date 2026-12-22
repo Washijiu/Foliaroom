@@ -724,9 +724,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 #size-settings .size-morph-icon{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;width:auto;height:auto;font-size:.82rem;line-height:1;color:var(--ink-soft);pointer-events:none;opacity:0;visibility:hidden}
 #size-settings .size-morph-icon svg{display:block;width:1.25em;height:1.25em}
 @media (prefers-reduced-motion:no-preference){
-  #size-settings.is-entering .reading-sizes{animation:size-morph-in .4s cubic-bezier(.22,.8,.3,1) both}
+  #size-settings.is-entering .reading-sizes{animation:size-spring-in .44s linear both}
   #size-settings.is-closing{animation:none}
-  #size-settings.is-closing .reading-sizes{animation:size-morph-out .26s linear both,size-press-recoil .66s linear both,size-edge-release .22s ease both;transform-origin:center center!important}
+  #size-settings.is-closing .reading-sizes{animation:size-spring-out .44s linear both,size-edge-release .22s ease both;transform-origin:center center!important}
   #size-settings.is-entering .size-morph-icon{visibility:visible;color:var(--accent);animation:size-morph-icon-out .4s linear both}
   #size-settings.is-closing .size-morph-icon{visibility:visible;color:var(--ink-soft);animation:size-morph-icon-in .66s linear both}
   #size-settings.is-entering .reading-sizes::before{animation:size-morph-track-in .4s linear both}
@@ -734,24 +734,63 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   #size-settings.is-closing .reading-sizes::before{animation:size-morph-track-out .26s linear both}
   #size-settings.is-closing .reading-sizes::after{animation:size-morph-thumb-out .26s linear both}
 }
-@keyframes size-morph-in{
-  0%{height:1.804rem}
-  100%{height:10.82rem}
+@keyframes size-spring-in{
+  0%{height:1.804rem;top:0}
+  4%{height:2.316633rem;top:0.000873rem}
+  8%{height:3.485816rem;top:0.003249rem}
+  12%{height:4.901173rem;top:0.006777rem}
+  16%{height:6.307529rem;top:0.011132rem}
+  20%{height:7.562965rem;top:0.016009rem}
+  24%{height:8.603683rem;top:0.021129rem}
+  28%{height:9.416241rem;top:0.026233rem}
+  32%{height:10.016781rem;top:0.031091rem}
+  36%{height:10.436332rem;top:0.035496rem}
+  40%{height:10.711040rem;top:0.039268rem}
+  44%{height:10.876165rem;top:0.042256rem}
+  48%{height:10.962813rem;top:0.044336rem}
+  52%{height:10.996540rem;top:0.045413rem}
+  54%{height:10.999958rem;top:0.045555rem}
+  56%{height:10.997141rem;top:0.045427rem}
+  60%{height:10.979134rem;top:0.044347rem}
+  64%{height:10.952579rem;top:0.042183rem}
+  68%{height:10.923993rem;top:0.038980rem}
+  72%{height:10.897234rem;top:0.034826rem}
+  76%{height:10.874275rem;top:0.029857rem}
+  80%{height:10.855824rem;top:0.024266rem}
+  84%{height:10.841811rem;top:0.018307rem}
+  88%{height:10.831736rem;top:0.012321rem}
+  92%{height:10.824911rem;top:0.006759rem}
+  96%{height:10.820613rem;top:0.002265rem}
+  100%{height:10.82rem;top:0}
 }
-@keyframes size-morph-out{
-  0%{height:10.82rem;scale:1 1;translate:0 0}
-  18.18%{height:9.2336rem;scale:1.008 1;translate:0 0}
-  36.36%{height:6.5105rem;scale:1.018 1;translate:0 0}
-  54.55%{height:4.2242rem;scale:1.018 1;translate:0 0}
-  72.73%{height:2.7591rem;scale:1.008 1;translate:0 0}
-  90.91%{height:1.997rem;scale:.995 1;translate:0 0}
-  100%{height:1.804rem;scale:1 1;translate:0 0}
-}
-@keyframes size-press-recoil{
-  0%{transform:scale(var(--size-close-from,1));animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  18.182%{transform:scale(.94)}
-  39.394%{transform:scale(.94);animation-timing-function:cubic-bezier(.2,1.8,.35,1)}
-  100%{transform:scale(1)}
+@keyframes size-spring-out{
+  0%{height:10.82rem;top:0}
+  4%{height:10.168506rem;top:-0.001322rem}
+  8%{height:8.771404rem;top:-0.006840rem}
+  12%{height:7.192108rem;top:-0.017169rem}
+  16%{height:5.728088rem;top:-0.031965rem}
+  20%{height:4.509174rem;top:-0.050402rem}
+  24%{height:3.566883rem;top:-0.071387rem}
+  28%{height:2.880829rem;top:-0.093686rem}
+  32%{height:2.408013rem;top:-0.116018rem}
+  36%{height:2.099982rem;top:-0.137125rem}
+  40%{height:1.911888rem;top:-0.155829rem}
+  44%{height:1.806429rem;top:-0.171084rem}
+  48%{height:1.754788rem;top:-0.182009rem}
+  52%{height:1.735995rem;top:-0.187930rem}
+  54%{height:1.734190rem;top:-0.188868rem}
+  56%{height:1.735610rem;top:-0.188409rem}
+  60%{height:1.744229rem;top:-0.183268rem}
+  64%{height:1.756117rem;top:-0.172610rem}
+  68%{height:1.768059rem;top:-0.156844rem}
+  72%{height:1.778486rem;top:-0.136693rem}
+  76%{height:1.786829rem;top:-0.113203rem}
+  80%{height:1.793082rem;top:-0.087755rem}
+  84%{height:1.797510rem;top:-0.062049rem}
+  88%{height:1.800479rem;top:-0.038095rem}
+  92%{height:1.802355rem;top:-0.018169rem}
+  96%{height:1.803456rem;top:-0.004714rem}
+  100%{height:1.804rem;top:0}
 }
 @keyframes size-edge-release{
   0%{border-color:var(--accent)}
@@ -1351,7 +1390,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       window.clearTimeout(sizeCloseTimer);
       sizeCloseTimer = null;
     }
-    sizePanel.classList.remove('is-open', 'is-closing', 'is-entering');
+    sizePanel.classList.remove('is-open', 'is-closing', 'is-entering', 'size-close-from-press');
     sizePanel.setAttribute('aria-hidden', 'true');
   }
 
@@ -1362,7 +1401,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
     var animated = !(reducedMotion && reducedMotion.matches);
     var rapid = isClosing(sizePanel) || isEntering(sizePanel) || !!burstTimer;
-    sizePanel.classList.remove('is-closing', 'is-entering');
+    sizePanel.classList.remove('is-closing', 'is-entering', 'size-close-from-press');
     sizePanel.classList.add('is-open');
     sizePanel.setAttribute('aria-hidden', 'false');
     sizeBtn.setAttribute('aria-expanded', 'true');
@@ -1387,8 +1426,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       if (isEntering(sizePanel) || burstTimer) markBurst();
       finishSizeClose();
     } else {
+      var closeFromPress = sizePanel.classList.contains('size-close-from-press');
       sizePanel.classList.add('is-closing');
-      sizeCloseTimer = window.setTimeout(finishSizeClose, 680);
+      sizeCloseTimer = window.setTimeout(finishSizeClose, closeFromPress ? 500 : 470);
     }
     if (returnFocus) sizeBtn.focus();
   }
@@ -1400,7 +1440,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       sizePanel.classList.remove('is-entering');
     } else if (event.animationName === 'font-card-stagger-in' && event.target === fontButtons[fontButtons.length - 1]) {
       finishFontEntry();
-    } else if (event.target === sizesCard && event.animationName === 'size-morph-in') {
+    } else if (event.target === sizesCard && event.animationName === 'size-spring-in') {
       sizePanel.classList.remove('is-entering');
     }
   }
@@ -1907,16 +1947,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
     if (!sizePanel.classList.contains('is-open')) return;
     if (sizePanel.classList.contains('is-closing')) {
-      card.style.removeProperty('--size-close-from');
       sizeToggle.click();
     } else {
-      var transform = getComputedStyle(card).transform;
-      var pressedScale = transform && transform !== 'none' ? new DOMMatrixReadOnly(transform).a : 1;
-      card.style.setProperty('--size-close-from', String(pressedScale));
+      sizePanel.classList.add('size-close-from-press');
       sizeToggle.click();
-      window.setTimeout(function clearSizeCloseFrom() {
-        card.style.removeProperty('--size-close-from');
-      }, 700);
     }
   });
 })();
