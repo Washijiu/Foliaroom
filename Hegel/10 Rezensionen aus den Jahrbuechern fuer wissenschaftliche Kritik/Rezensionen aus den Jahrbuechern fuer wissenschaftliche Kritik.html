@@ -518,6 +518,19 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
   .book-search-result.is-releasing{transition:background-color .22s ease,border-color .22s ease,color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
   .book-search-results.is-releasing{transition:scale .4s cubic-bezier(.2,1.8,.35,1)}
 }
+
+/* Index-page search: the library home page searches authors, author index
+   pages search the books listed on that page.  The search bar, result
+   drawer/flat sheet, scrollbar and press feedback borrow every rule from
+   the in-book search stylesheet. */
+/* The root index has no back button: the bar sits at the same left inset as
+   the page's other edge-anchored controls instead of leaving a gap for it. */
+.book-search[data-search-kind="authors"] .book-search-form{left:.615rem}
+@media (max-width:34em),(hover:none) and (pointer:coarse){
+  .book-search[data-search-kind="authors"] .book-search-form{left:calc(.615rem + max(0px, (100vw - 5.798rem - 26rem) / 2));width:min(26rem,calc(100vw - 8.012rem))}
+}
+/* A result is a complete author name or book title, never a clipped snippet. */
+.book-search[data-search-kind] .book-search-snippet{display:block;overflow:visible;-webkit-line-clamp:unset}
 </style><meta name="color-scheme" content="light dark"/>
 <script>(function () {
   var root = document.documentElement;
@@ -902,6 +915,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   function apply(theme) {
     root.setAttribute('data-theme', theme);
     label();
+    window.dispatchEvent(new Event('foliaroom-reading-layout-change'));
   }
   btn.addEventListener('click', function () {
     var next = current() === 'dark' ? 'light' : 'dark';
@@ -984,6 +998,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var progressRestoring = false;
   var progressRestoreToken = 0;
   var progressAtBottom = false;
+
+  function notifyReadingLayoutChange() {
+    window.dispatchEvent(new Event('foliaroom-reading-layout-change'));
+  }
 
   function readStored() {
     var font = 'song';
@@ -1146,6 +1164,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         pendingFont = null;
         root.setAttribute('data-reading-font', next);
         updateUI();
+        notifyReadingLayoutChange();
         if (progressReady) scheduleProgressSave();
       });
       return;
@@ -1154,6 +1173,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (persist) loadReadingFont(currentFont);
     root.setAttribute('data-reading-font', currentFont);
     updateUI();
+    notifyReadingLayoutChange();
     if (progressReady) scheduleProgressSave();
   }
 
@@ -1291,6 +1311,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       } catch (e) {}
     }
     updateUI();
+    notifyReadingLayoutChange();
     if (progressReady) scheduleProgressSave();
   }
 
@@ -2706,6 +2727,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var inputPressX = 0;
   var inputPressY = 0;
   var customSelectionRange = null;
+  var readingLayoutReleaseTimer = 0;
   var customSelectionFocusAtStart = false;
   var readingPressTimer = 0;
   var readingPressX = 0;
@@ -2714,16 +2736,27 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var readingDragging = false;
 
   function hideSelectionMenu() {
+    if (selectionMenu.classList.contains('is-closing')) return;
     selectionMenuPlacement = null;
     selectionMenu._pinned = null;
-    selectionMenu.classList.remove('is-edge-pinned');
-    selectionMenu.classList.remove('is-edge-releasing');
+    if (!selectionMenu.classList.contains('is-edge-pinned')) {
+      selectionMenu.classList.remove('is-edge-releasing');
+    }
     selectionMenu._w = 0;
     selectionMenu._h = 0;
-    selectionLocateButton.hidden = true;
-    selectionLocateButton._direction = null;
-    selectionLocateButton.classList.remove('is-locate-entering');
-    concealMenu(selectionMenu);
+    var cleanup = function () {
+      selectionLocateButton.hidden = true;
+      selectionLocateButton._direction = null;
+      selectionLocateButton.classList.remove('is-locate-entering');
+      selectionMenu.classList.remove('is-edge-pinned', 'is-edge-releasing');
+    };
+    if (selectionMenu.hidden) {
+      cleanup();
+      return;
+    }
+    // Keep the pinned layer and locate button intact through the exit so the
+    // visible menu fades in place instead of jumping to document coordinates.
+    concealMenu(selectionMenu, cleanup);
   }
 
   function hideInputMenu() {
@@ -2760,6 +2793,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function revealMenu(menu) {
     if (menu._hideTimer) { clearTimeout(menu._hideTimer); menu._hideTimer = 0; }
+    if (menu._hideCleanup) {
+      var cleanup = menu._hideCleanup;
+      menu._hideCleanup = null;
+      cleanup();
+    }
     var wasHidden = menu.hidden;
     var wasClosing = menu.classList.contains('is-closing');
     menu.classList.remove('is-closing');
@@ -2772,12 +2810,16 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
   }
 
-  function concealMenu(menu) {
-    if (!menu || menu.hidden) return;
+  function concealMenu(menu, onHidden) {
+    if (!menu || menu.hidden) {
+      if (onHidden) onHidden();
+      return;
+    }
     if (menu.classList.contains('is-closing')) return;
     if (menu._hideTimer) { clearTimeout(menu._hideTimer); menu._hideTimer = 0; }
     menu.classList.remove('is-entering');
     menu.classList.add('is-closing');
+    menu._hideCleanup = onHidden || null;
     menu._hideTimer = window.setTimeout(function () {
       menu._hideTimer = 0;
       if (menu.classList.contains('is-closing')) {
@@ -2786,6 +2828,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         menu._h = 0;
         menu.classList.remove('is-closing');
         menu.classList.remove('is-entering');
+        var cleanup = menu._hideCleanup;
+        menu._hideCleanup = null;
+        if (cleanup) cleanup();
       }
     }, 230);
   }
@@ -2961,6 +3006,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function setSelectionMenuPinned(dir) {
+    if (selectionMenu.classList.contains('is-closing')) return;
     if (dir) { updateSelectionMenuPin(); return; }
     if (!selectionMenu._pinned && selectionLocateButton.hidden) return;
     var oldRect = selectionMenu.getBoundingClientRect();
@@ -3413,10 +3459,26 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     updateSelectionMenuPin();
   }
 
-  function clearCustomSelection() {
+  function clearCustomSelection(deferLayoutRelease) {
     customSelectionRange = null;
     lastSelectedText = '';
-    document.documentElement.classList.remove('has-reading-selection');
+    if (readingLayoutReleaseTimer) {
+      window.clearTimeout(readingLayoutReleaseTimer);
+      readingLayoutReleaseTimer = 0;
+    }
+    if (deferLayoutRelease) {
+      // Keep the measured block heights for one short transition into search.
+      // Releasing every forced-visible block synchronously here would force a
+      // full-book layout between tapping the action and focusing the input.
+      readingLayoutReleaseTimer = window.setTimeout(function () {
+        readingLayoutReleaseTimer = 0;
+        if (!customSelectionRange && !readingGestureActive) {
+          document.documentElement.classList.remove('has-reading-selection');
+        }
+      }, 420);
+    } else {
+      document.documentElement.classList.remove('has-reading-selection');
+    }
     clearSelectionOverlay();
     hideSelectionMenu();
   }
@@ -4180,7 +4242,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!query) return false;
     var sel = window.getSelection();
     if (sel) sel.removeAllRanges();
-    clearCustomSelection();
+    clearCustomSelection(true);
     input.focus();
     input.value = query;
     try { input.setSelectionRange(query.length, query.length); } catch (e) {}
@@ -4564,7 +4626,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
     var target = event.target;
     if (!target || !target.closest) return;
-    if (customSelectionRange && !target.closest('.text-select-menu')) {
+    var readingChrome = target.closest('.reading-settings,#theme-toggle,#size-toggle,#reading-toggle,#back-link,.page-scrollbar');
+    if (customSelectionRange && !target.closest('.text-select-menu') && !readingChrome) {
       if (target.closest('.book-search,input,textarea,select')) {
         clearCustomSelection();
       } else {
@@ -5174,6 +5237,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var warm = function () { if (!selectionBlockCache) buildSelectionBlockCache(); };
     if (window.requestIdleCallback) window.requestIdleCallback(warm, {timeout: 300});
     window.setTimeout(warm, 320);
+    refreshReadingSelectionForLayoutChange();
+  });
+  window.addEventListener('foliaroom-reading-layout-change', function () {
+    selectionBlockCache = null;
+    selectionStartCache.node = null;
+    selectionEndCache.node = null;
     refreshReadingSelectionForLayoutChange();
   });
   if (document.fonts) {
@@ -5926,7 +5995,10 @@ cobi nur die zunächst <em>Hume</em> entnommenen Sätze vom Glauben benutzt) nic
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     keyboardScrollActive = true;
     document.documentElement.classList.add('book-keyboard-scroll');
-    window.scrollTo(0, 0);
+    // The document uses smooth anchor scrolling. Moving the current offset
+    // into the internal scroller must be immediate; a smooth scroll here
+    // animates the page while the results card is opening.
+    window.scrollTo({top: 0, left: 0, behavior: 'instant'});
     document.body.scrollTop = y;
   }
   function leaveKeyboardScroll() {
@@ -6088,6 +6160,18 @@ cobi nur die zunächst <em>Hume</em> entnommenen Sätze vom Glauben benutzt) nic
   window.addEventListener('orientationchange', syncViewportVars);
   window.addEventListener('scroll', syncViewportVars, {passive: true});
   syncViewportVars();
+  function warmSearchIndex() {
+    if (!index) index = collectIndex();
+  }
+  function scheduleSearchIndexWarmup() {
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(warmSearchIndex, {timeout: 1800});
+    } else {
+      window.setTimeout(warmSearchIndex, 900);
+    }
+  }
+  if (document.readyState === 'complete') scheduleSearchIndexWarmup();
+  else window.addEventListener('load', scheduleSearchIndexWarmup, {once: true});
   updateClearButton();
 })();
 </script>
