@@ -91,18 +91,19 @@ body>.toc a{font-size:1em}
 .toolbar-options.is-open:not(.is-closing) #options-toggle{border-color:var(--accent)}
 .options-menu{position:absolute;top:calc(var(--toolbar-d) + var(--toolbar-g));right:0;display:flex;flex-direction:column;align-items:center;gap:var(--toolbar-g);width:var(--toolbar-d);visibility:hidden;opacity:0;pointer-events:none}
 .toolbar-options.is-open .options-menu{visibility:visible;opacity:1}
-.options-menu #theme-toggle,.options-menu #reading-toggle,.options-menu #size-toggle{position:relative;flex:none}
-.toolbar-options.is-open:not(.is-closing) .options-menu button{pointer-events:auto}
+.option-group{position:relative;display:flex;flex-direction:column;align-items:center;flex:none;width:var(--toolbar-d)}
+.option-group>#theme-toggle,.option-group>#reading-toggle,.option-group>#size-toggle{position:relative;flex:none}
+.toolbar-options.is-open:not(.is-closing) .option-group>button{pointer-events:auto}
 @media (prefers-reduced-motion:no-preference){
-  .toolbar-options.is-entering .options-menu button{animation:font-card-stagger-in .46s linear both;will-change:opacity,scale,translate}
-  .toolbar-options.is-entering .options-menu button:nth-child(1){animation-delay:0ms}
-  .toolbar-options.is-entering .options-menu button:nth-child(2){animation-delay:48ms}
-  .toolbar-options.is-entering .options-menu button:nth-child(3){animation-delay:96ms}
+  .toolbar-options.is-entering .options-menu>.option-group>button{animation:font-card-stagger-in .46s linear both;will-change:opacity,scale,translate}
+  .toolbar-options.is-entering .options-menu>.option-group:nth-child(1)>button{animation-delay:0ms}
+  .toolbar-options.is-entering .options-menu>.option-group:nth-child(2)>button{animation-delay:48ms}
+  .toolbar-options.is-entering .options-menu>.option-group:nth-child(3)>button{animation-delay:96ms}
   .toolbar-options.is-closing .options-menu{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both}
-  .toolbar-options.is-closing .options-menu button{animation:text-menu-button-out .16s ease-in both;pointer-events:none}
+  .toolbar-options.is-closing .options-menu>.option-group>button{animation:text-menu-button-out .16s ease-in both;pointer-events:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .toolbar-options.is-entering .options-menu button,.toolbar-options.is-closing .options-menu,.toolbar-options.is-closing .options-menu button{animation:none}
+  .toolbar-options.is-entering .options-menu>.option-group>button,.toolbar-options.is-closing .options-menu,.toolbar-options.is-closing .options-menu>.option-group>button{animation:none}
 }
 .theme-icon-sun{opacity:1;transform:rotate(0deg) scale(1)}
 .theme-icon-moon{opacity:0;transform:rotate(-70deg) scale(.55)}
@@ -621,19 +622,23 @@ html.has-reading-selection .is-reading-selection-block:is(h1,h2,h3,h4,h5,h6){con
 @media (hover:hover) and (pointer:fine){main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 @media print{main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
 
-/* Font samples and the size slider hang off the options column: both unfold
-   horizontally toward the left from their own option button. The font row sits
-   to the left of the bold-style option; the size capsule grows leftward from
-   the size option and keeps that button's right end fixed. */
-.reading-settings{--reading-row-h:1.804rem;position:fixed;top:calc(var(--toolbar-t) + var(--toolbar-d) + var(--toolbar-g) + var(--toolbar-d) + var(--toolbar-g) + var(--vv-top,0px));left:auto;right:calc(var(--toolbar-r) + var(--toolbar-d) + var(--toolbar-g));z-index:21;display:block;box-sizing:border-box;width:auto;max-width:calc(100vw - 1.23rem);max-height:none;margin:0;padding:0;overflow:visible;overscroll-behavior:contain;font-family:var(--reading-font);font-size:.9rem;line-height:1.5;color:var(--ink);background:transparent;border:0;border-radius:0;box-shadow:none;visibility:hidden;opacity:0;transform:none;transform-origin:center center;pointer-events:none;transition:none;will-change:transform,translate,scale,opacity;backface-visibility:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#size-settings{top:calc(var(--toolbar-t) + var(--toolbar-d) + var(--toolbar-g) + var(--toolbar-d) + var(--toolbar-g) + var(--toolbar-d) + var(--toolbar-g) + var(--vv-top,0px));right:var(--toolbar-r);width:var(--toolbar-d);height:var(--toolbar-d)}
+/* Font samples and the size slider unfold downward inside their own option
+   group: the option button stays in place and its panel opens directly below
+   it in the options column. Opening a panel grows its flow height, so the
+   option groups below slide down with the transition and never overlap. */
+.reading-settings{--reading-row-h:1.804rem;position:relative;display:block;box-sizing:border-box;width:var(--toolbar-d);margin:0;padding:0;overflow:visible;visibility:hidden;font-family:var(--reading-font);font-size:.9rem;line-height:1.5;color:var(--ink);background:transparent;border:0;border-radius:0;box-shadow:none;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#reading-settings{height:0;padding-top:0}
+#reading-settings.is-open{visibility:visible;height:calc(8.566rem + var(--toolbar-g));padding-top:var(--toolbar-g)}
+/* The size option is an in-place morphing card: its vertical capsule overlays
+   the 字号 button's own slot and grows downward from there. The button keeps
+   its layout space but is hidden while the capsule owns the interactions. */
+#size-settings{position:absolute;top:0;left:50%;width:var(--toolbar-d);height:auto;margin:0;padding:0;overflow:visible;transform:translateX(-50%);pointer-events:none}
+#size-settings.is-open{visibility:visible;opacity:1;transform:translateX(-50%)}
 body:has(#size-settings.is-open) #size-toggle{opacity:0;pointer-events:none}
 body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-color:var(--accent)}
-.reading-settings.is-open{visibility:visible;opacity:1;transform:none;pointer-events:none;transition:none}
 .reading-settings.is-open .reading-font,.reading-settings.is-open .reading-sizes{pointer-events:auto}
 #size-settings.is-open .reading-sizes{border-color:var(--accent)}
-#reading-settings.is-entering{animation:none}
-#reading-settings.is-entering .reading-font{animation:font-row-stagger-in .46s linear both;will-change:opacity,scale,translate}
+#reading-settings.is-entering .reading-font{animation:font-card-stagger-in .46s linear both;will-change:opacity,scale,translate}
 #reading-settings.is-entering .reading-font:nth-child(1){animation-delay:0ms}
 #reading-settings.is-entering .reading-font:nth-child(2){animation-delay:48ms}
 #reading-settings.is-entering .reading-font:nth-child(3){animation-delay:96ms}
@@ -650,29 +655,35 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   90%{opacity:1;scale:1.004;translate:0 0}
   100%{opacity:1;scale:1;translate:0 0}
 }
-@keyframes font-row-stagger-in{
-  0%{opacity:0;scale:.56;translate:.34em 0}
-  10%{opacity:.32;scale:.67;translate:.296em 0}
-  22%{opacity:.74;scale:.82;translate:.185em 0}
-  34%{opacity:.96;scale:.96;translate:.068em 0}
-  46%{opacity:1;scale:1.04;translate:-.018em 0}
-  58%{opacity:1;scale:1.058;translate:-.032em 0}
-  70%{opacity:1;scale:1.034;translate:-.018em 0}
-  80%{opacity:1;scale:1.015;translate:-.008em 0}
-  90%{opacity:1;scale:1.004;translate:0 0}
-  100%{opacity:1;scale:1;translate:0 0}
-}
 #reading-settings.is-closing{pointer-events:none}
-/* Every round-card group closes with the same exit as the text-selection
-   menu: the wrapper lifts, shrinks and fades over .2s, each round child
-   shrinks and fades over .16s. The options column in base.css uses the same
-   pair of shared keyframes. */
 @media (prefers-reduced-motion:no-preference){
-  #reading-settings.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both}
-  #reading-settings.is-closing .reading-font{animation:text-menu-button-out .16s ease-in both}
+  #reading-settings.is-closing .reading-font{animation:text-menu-button-out .08s cubic-bezier(.3,0,.7,1) both}
+}
+/* The panel keeps its full flow height as soon as it opens, so the round font
+   cards are never clipped. The option groups below are instead moved with a
+   spring: they start shifted by the panel's height and settle to their new
+   layout position with an overshoot, and on closing spring back past the old
+   position before settling. At the hand-off frame the translate and the flow
+   height switch together, so the card does not jump. */
+@keyframes font-accordion-push-in{
+  0%{translate:0 calc(-1 * (8.566rem + var(--toolbar-g)))}
+  100%{translate:0 0}
+}
+@keyframes font-accordion-push-out{
+  0%{translate:0 0}
+  100%{translate:0 calc(-1 * (8.566rem + var(--toolbar-g)))}
+}
+@media (prefers-reduced-motion:no-preference){
+  body:has(#reading-settings.is-entering) .option-size{animation:font-accordion-push-in .44s cubic-bezier(.2,1.4,.32,1) both;will-change:translate}
+  body:has(#toolbar-options.is-open:not(.is-closing)):has(#reading-settings.is-closing) .option-size{animation:font-accordion-push-out .44s cubic-bezier(.2,1.4,.32,1) both;animation-delay:70ms;will-change:translate}
+  /* When the whole options group closes, the open font panel closes with it,
+     so the option cards below it also start their spring return on the same
+     frame as the group's own fade and scale. No extra delay here: the return
+     is part of this one exit. */
+  body:has(#toolbar-options.is-closing):has(#reading-settings.is-closing) .option-size{animation:font-accordion-push-out .44s cubic-bezier(.2,1.4,.32,1) both}
 }
 .reading-row{height:var(--reading-row-h)}
-.reading-fonts{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;gap:.45rem;width:auto;height:1.804rem}
+.reading-fonts{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.45rem;width:var(--toolbar-d);height:auto}
 .reading-font{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:2.2em;height:2.2em;min-width:0;min-height:0;margin:0;padding:0;font:inherit;font-size:.82rem;line-height:1;white-space:nowrap;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:50%;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .reading-font-sample{display:block;font-size:1.25em;font-weight:400;font-style:normal;line-height:1;pointer-events:none;transform:translateY(var(--sample-dy,0em))}
 .reading-font[data-reading-font-option="hei"] .reading-font-sample{--sample-dy:.057em;font-size:1.18em}
@@ -686,20 +697,20 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 .reading-font[aria-checked="true"]{color:var(--ink-soft);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
 @media (prefers-reduced-motion:no-preference){.reading-font.is-loading{animation:reading-font-wait .8s ease-in-out infinite alternate}}
 @keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
-.reading-sizes{--reading-track-active:var(--accent);position:absolute;top:0;right:0;display:block;box-sizing:border-box;width:10.82rem;height:var(--toolbar-d);margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity,width,right;backface-visibility:hidden}
-.reading-sizes::before{content:"";position:absolute;z-index:0;left:9px;right:9px;top:50%;bottom:auto;width:auto;height:4px;transform:translateY(-50%);border-radius:999px;background:linear-gradient(to left,var(--reading-track-active) 0,var(--reading-track-active) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%);pointer-events:none}
-.reading-sizes::after{content:"";position:absolute;z-index:2;right:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));left:auto;top:50%;box-sizing:border-box;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);transform:translate(50%,-50%) scale(1);transition:transform .12s cubic-bezier(.4,0,.2,1),border-color .22s ease;pointer-events:none}
-.reading-size-range{position:absolute;left:50%;top:50%;z-index:3;box-sizing:border-box;width:8.566rem;height:1.804rem;margin:0;padding:0;border:0;background:transparent;-webkit-appearance:none;appearance:none;opacity:0;pointer-events:none;touch-action:none;transform:translate(-50%,-50%);transform-origin:center}
-.reading-size-thumb{position:absolute;z-index:4;right:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));left:auto;top:50%;box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:transparent;transform:translate(50%,-50%);cursor:pointer;touch-action:none;pointer-events:auto}
+.reading-sizes{--reading-track-active:var(--accent);position:relative;display:block;box-sizing:border-box;width:var(--toolbar-d);height:10.82rem;margin:0 auto;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);backface-visibility:hidden}
+.reading-sizes::before{content:"";position:absolute;z-index:0;left:50%;top:9px;bottom:9px;width:4px;height:auto;transform:translateX(-50%);border-radius:999px;background:linear-gradient(to bottom,var(--reading-track-active) 0,var(--reading-track-active) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%);pointer-events:none}
+.reading-sizes::after{content:"";position:absolute;z-index:2;left:50%;top:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));box-sizing:border-box;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);transform:translate(-50%,-50%) scale(1);transition:transform .12s cubic-bezier(.4,0,.2,1),border-color .22s ease;pointer-events:none}
+.reading-size-range{position:absolute;left:50%;top:50%;z-index:3;box-sizing:border-box;width:8.566rem;height:1.804rem;margin:0;padding:0;border:0;background:transparent;-webkit-appearance:none;appearance:none;opacity:0;pointer-events:none;touch-action:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+.reading-size-thumb{position:absolute;z-index:4;left:50%;top:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:transparent;transform:translate(-50%,-50%);cursor:pointer;touch-action:none;pointer-events:auto}
 .reading-size-thumb:active{cursor:pointer}
 .reading-size-range.is-thumb-pressing,.reading-size-range:active{outline:none}
-.reading-sizes:has(.reading-size-range.is-thumb-pressing)::after{transform:translate(50%,-50%) scale(.94);border-color:var(--accent);transition:transform .12s cubic-bezier(.4,0,.2,1),border-color .22s ease}
+.reading-sizes:has(.reading-size-range.is-thumb-pressing)::after{transform:translate(-50%,-50%) scale(.94);border-color:var(--accent);transition:transform .12s cubic-bezier(.4,0,.2,1),border-color .22s ease}
 .reading-sizes:has(.reading-size-range:focus-visible)::after{border-color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
-  .reading-sizes:has(.reading-size-range.is-thumb-releasing)::after{transform:translate(50%,-50%) scale(1);transition:transform .4s cubic-bezier(.2,1.8,.35,1),border-color .22s ease,right .12s cubic-bezier(.2,1.6,.35,1)}
+  .reading-sizes:has(.reading-size-range.is-thumb-releasing)::after{transform:translate(-50%,-50%) scale(1);transition:transform .4s cubic-bezier(.2,1.8,.35,1),border-color .22s ease,top .12s cubic-bezier(.2,1.6,.35,1)}
 }
 .reading-sizes:has(.reading-size-range:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.reading-size-value{position:absolute;right:calc(10.82rem + .45rem);left:auto;top:50%;z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.804rem;height:1.804rem;margin:0;padding:0;overflow:hidden;font-size:.8rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--accent);border-radius:50%;box-shadow:var(--card-shadow);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-50%);opacity:0;visibility:hidden;scale:.55;pointer-events:none;transition:opacity .16s ease,scale .24s cubic-bezier(.2,1.8,.35,1),visibility 0s linear .24s}
+.reading-size-value{position:absolute;left:0;top:calc(10.82rem + .45rem);z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.804rem;height:1.804rem;margin:0;padding:0;overflow:hidden;font-size:.8rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--accent);border-radius:50%;box-shadow:var(--card-shadow);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;visibility:hidden;scale:.55;pointer-events:none;transition:opacity .16s ease,scale .24s cubic-bezier(.2,1.8,.35,1),visibility 0s linear .24s}
 .reading-settings.is-adjusting-size .reading-size-value{opacity:1;visibility:visible;scale:1;transition:opacity .16s ease,scale .24s cubic-bezier(.2,1.8,.35,1),visibility 0s}
 .reading-size-digit{display:inline-block;line-height:1;transform-origin:50% 50%;backface-visibility:hidden}
 .reading-size-digit.is-slot-up{animation:size-slot-up .3s cubic-bezier(.2,.85,.25,1) both;animation-delay:var(--slot-delay,0ms)}
@@ -727,8 +738,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   .reading-font[aria-checked="true"].is-pressing{border-color:var(--accent)}
 }
 @media (prefers-reduced-motion:reduce){
-  .reading-settings,.reading-settings.is-open,.reading-font,.reading-sizes{transition:none}
-  .reading-settings.is-entering,#reading-settings.is-closing,#reading-settings.is-closing .reading-font,#reading-settings.is-entering .reading-font{animation:none}
+  .reading-settings,#reading-settings,#reading-settings.is-open,#reading-settings.is-open.is-closing,#size-settings,.reading-font,.reading-sizes{transition:none}
+  #reading-settings.is-entering,#reading-settings.is-closing,#reading-settings.is-closing .reading-font,#reading-settings.is-entering .reading-font{animation:none}
   #size-settings.is-entering .reading-sizes,#size-settings.is-closing .reading-sizes{animation:none}
   .reading-sizes::after{transition:none!important}
   .reading-size-digit{animation:none!important}
@@ -747,76 +758,70 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   #size-settings.is-entering .reading-sizes::after{animation:size-morph-thumb-in .4s linear both}
   #size-settings.is-closing .reading-sizes::before{animation:size-morph-track-out .26s linear both}
   #size-settings.is-closing .reading-sizes::after{animation:size-morph-thumb-out .26s linear both}
-  /* A size capsule that is a child of the closing options group keeps its own
-     retract spring and content hand-off, and stacks the parent's round-card
-     group exit on top: the wrapper takes the group's text-menu-out, the
-     capsule takes the round-child text-menu-button-out plus its own width and
-     right retraction. All of it starts on the same frame and the group hides
-     together at the shared hand-off. No combination-only keyframes exist. */
-  body:has(#toolbar-options.is-closing) #size-settings.is-closing{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both}
+  /* The panels now live inside .options-menu, so closing the options group
+     already fades and scales the whole column (with its open panels) through
+     the shared text-menu-out on .options-menu. The capsule additionally keeps
+     its own vertical retract spring and round-child exit, stacked on the same
+     start frame; no wrapper or combination keyframes are needed. */
   body:has(#toolbar-options.is-closing) #size-settings.is-closing .reading-sizes{animation:size-spring-out .44s linear both,text-menu-button-out .16s ease-in both,size-edge-release .22s ease both}
-  /* While the group closes, the size capsule itself is the fading "字号"
-     option; keep the underlying round option button hidden so its glyph does
-     not show through the capsule's right end during the hand-off. */
-  body:has(#toolbar-options.is-closing):has(#size-settings.is-open) #size-toggle{animation:none}
 }
 @keyframes size-spring-in{
-  0%{width:1.804rem;right:0}
-  4%{width:2.316633rem;right:0.000873rem}
-  8%{width:3.485816rem;right:0.003249rem}
-  12%{width:4.901173rem;right:0.006777rem}
-  16%{width:6.307529rem;right:0.011132rem}
-  20%{width:7.562965rem;right:0.016009rem}
-  24%{width:8.603683rem;right:0.021129rem}
-  28%{width:9.416241rem;right:0.026233rem}
-  32%{width:10.016781rem;right:0.031091rem}
-  36%{width:10.436332rem;right:0.035496rem}
-  40%{width:10.711040rem;right:0.039268rem}
-  44%{width:10.876165rem;right:0.042256rem}
-  48%{width:10.962813rem;right:0.044336rem}
-  52%{width:10.996540rem;right:0.045413rem}
-  54%{width:10.999958rem;right:0.045555rem}
-  56%{width:10.997141rem;right:0.045427rem}
-  60%{width:10.979134rem;right:0.044347rem}
-  64%{width:10.952579rem;right:0.042183rem}
-  68%{width:10.923993rem;right:0.038980rem}
-  72%{width:10.897234rem;right:0.034826rem}
-  76%{width:10.874275rem;right:0.029857rem}
-  80%{width:10.855824rem;right:0.024266rem}
-  84%{width:10.841811rem;right:0.018307rem}
-  88%{width:10.831736rem;right:0.012321rem}
-  92%{width:10.824911rem;right:0.006759rem}
-  96%{width:10.820613rem;right:0.002265rem}
-  100%{width:10.82rem;right:0}
+  0%{height:1.804rem;top:0}
+  4%{height:2.316633rem;top:0.000873rem}
+  8%{height:3.485816rem;top:0.003249rem}
+  12%{height:4.901173rem;top:0.006777rem}
+  16%{height:6.307529rem;top:0.011132rem}
+  20%{height:7.562965rem;top:0.016009rem}
+  24%{height:8.603683rem;top:0.021129rem}
+  28%{height:9.416241rem;top:0.026233rem}
+  32%{height:10.016781rem;top:0.031091rem}
+  36%{height:10.436332rem;top:0.035496rem}
+  40%{height:10.711040rem;top:0.039268rem}
+  44%{height:10.876165rem;top:0.042256rem}
+  48%{height:10.962813rem;top:0.044336rem}
+  52%{height:10.996540rem;top:0.045413rem}
+  54%{height:10.999958rem;top:0.045555rem}
+  56%{height:10.997141rem;top:0.045427rem}
+  60%{height:10.979134rem;top:0.044347rem}
+  64%{height:10.952579rem;top:0.042183rem}
+  68%{height:10.923993rem;top:0.038980rem}
+  72%{height:10.897234rem;top:0.034826rem}
+  76%{height:10.874275rem;top:0.029857rem}
+  80%{height:10.855824rem;top:0.024266rem}
+  84%{height:10.841811rem;top:0.018307rem}
+  88%{height:10.831736rem;top:0.012321rem}
+  92%{height:10.824911rem;top:0.006759rem}
+  96%{height:10.820613rem;top:0.002265rem}
+  100%{height:10.82rem;top:0}
 }
 @keyframes size-spring-out{
-  0%{width:10.82rem;right:0}
-  4%{width:10.168506rem;right:-0.001322rem}
-  8%{width:8.771404rem;right:-0.006840rem}
-  12%{width:7.192108rem;right:-0.017169rem}
-  16%{width:5.728088rem;right:-0.031965rem}
-  20%{width:4.509174rem;right:-0.050402rem}
-  24%{width:3.566883rem;right:-0.071387rem}
-  28%{width:2.880829rem;right:-0.093686rem}
-  32%{width:2.408013rem;right:-0.116018rem}
-  36%{width:2.099982rem;right:-0.137125rem}
-  40%{width:1.911888rem;right:-0.155829rem}
-  44%{width:1.806429rem;right:-0.171084rem}
-  48%{width:1.754788rem;right:-0.182009rem}
-  52%{width:1.735995rem;right:-0.187930rem}
-  54%{width:1.734190rem;right:-0.188868rem}
-  56%{width:1.735610rem;right:-0.188409rem}
-  60%{width:1.744229rem;right:-0.183268rem}
-  64%{width:1.756117rem;right:-0.172610rem}
-  68%{width:1.768059rem;right:-0.156844rem}
-  72%{width:1.778486rem;right:-0.136693rem}
-  76%{width:1.786829rem;right:-0.113203rem}
-  80%{width:1.793082rem;right:-0.087755rem}
-  84%{width:1.797510rem;right:-0.062049rem}
-  88%{width:1.800479rem;right:-0.038095rem}
-  92%{width:1.802355rem;right:-0.018169rem}
-  96%{width:1.803456rem;right:-0.004714rem}
-  100%{width:1.804rem;right:0}
+  0%{height:10.82rem;top:0}
+  4%{height:10.168506rem;top:-0.001322rem}
+  8%{height:8.771404rem;top:-0.006840rem}
+  12%{height:7.192108rem;top:-0.017169rem}
+  16%{height:5.728088rem;top:-0.031965rem}
+  20%{height:4.509174rem;top:-0.050402rem}
+  24%{height:3.566883rem;top:-0.071387rem}
+  28%{height:2.880829rem;top:-0.093686rem}
+  32%{height:2.408013rem;top:-0.116018rem}
+  36%{height:2.099982rem;top:-0.137125rem}
+  40%{height:1.911888rem;top:-0.155829rem}
+  44%{height:1.806429rem;top:-0.171084rem}
+  48%{height:1.754788rem;top:-0.182009rem}
+  52%{height:1.735995rem;top:-0.187930rem}
+  54%{height:1.734190rem;top:-0.188868rem}
+  56%{height:1.735610rem;top:-0.188409rem}
+  60%{height:1.744229rem;top:-0.183268rem}
+  64%{height:1.756117rem;top:-0.172610rem}
+  68%{height:1.768059rem;top:-0.156844rem}
+  72%{height:1.778486rem;top:-0.136693rem}
+  76%{height:1.786829rem;top:-0.113203rem}
+  80%{height:1.793082rem;top:-0.087755rem}
+  84%{height:1.797510rem;top:-0.062049rem}
+  88%{height:1.800479rem;top:-0.038095rem}
+  92%{height:1.802355rem;top:-0.018169rem}
+  96%{height:1.803456rem;top:-0.004714rem}
+  100%{height:1.804rem;top:0}
 }
 @keyframes size-edge-release{
   0%{border-color:var(--accent)}
@@ -841,10 +846,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   100%{opacity:1}
 }
 @keyframes size-morph-thumb-in{
-  0%{opacity:0;transform:translate(50%,-50%) scale(.45)}
-  24%{opacity:0;transform:translate(50%,-50%) scale(.45)}
-  64%{opacity:1;transform:translate(50%,-50%) scale(1)}
-  100%{opacity:1;transform:translate(50%,-50%) scale(1)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
+  24%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
+  64%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 @keyframes size-morph-track-out{
   0%{opacity:1}
@@ -853,13 +858,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   100%{opacity:0}
 }
 @keyframes size-morph-thumb-out{
-  0%{opacity:1;transform:translate(50%,-50%) scale(1)}
-  35%{opacity:.75;transform:translate(50%,-50%) scale(.86)}
-  70%{opacity:.25;transform:translate(50%,-50%) scale(.55)}
-  100%{opacity:0;transform:translate(50%,-50%) scale(.45)}
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  35%{opacity:.75;transform:translate(-50%,-50%) scale(.86)}
+  70%{opacity:.25;transform:translate(-50%,-50%) scale(.55)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
 }
-
-/* Baked group exit shared by the options column, font row and size capsule. */
 </style>
 </head>
 <body id="top">
@@ -888,12 +891,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 <div id="toolbar-options" class="toolbar-options">
 <button id="options-toggle" type="button" aria-label="选项" title="选项" aria-haspopup="true" aria-expanded="false" aria-controls="options-menu"><svg class="lucide lucide-ellipsis-vertical" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
 <div id="options-menu" class="options-menu" role="group" aria-label="选项" aria-hidden="true">
+<div class="option-group option-theme">
 <button id="theme-toggle" type="button" aria-label="切换到深色模式" title="切换到深色模式" data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" data-storage-key="library-theme"><svg class="lucide lucide-sun theme-icon-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
 <svg class="lucide lucide-moon theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+</div>
+<div class="option-group option-font">
 <button id="reading-toggle" type="button" aria-label="调整字体" title="调整字体" aria-haspopup="dialog" aria-controls="reading-settings" aria-expanded="false"><svg class="lucide lucide-type" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg></button>
-<button id="size-toggle" type="button" aria-label="调整字号" title="调整字号" aria-haspopup="dialog" aria-controls="size-settings" aria-expanded="false"><svg class="lucide lucide-a-arrow-up-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8 5l5 14"/><path d="M4.8 14h6.4"/><path d="M18 6v12"/><path d="M15.4 8.6L18 6l2.6 2.6"/><path d="M15.4 15.4L18 18l2.6-2.6"/></svg></button>
-</div>
-</div>
 <div id="reading-settings" class="reading-settings" role="dialog" aria-modal="false" aria-label="调整字体" aria-hidden="true">
 <div class="reading-row reading-fonts" role="radiogroup" aria-label="字体">
 <button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="hei" title="黑体" aria-label="黑体"><span class="reading-font-sample" aria-hidden="true">黑</span></button>
@@ -902,12 +905,18 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 <button type="button" class="reading-font" role="radio" aria-checked="false" tabindex="-1" data-reading-font-option="old" title="明体" aria-label="明体"><span class="reading-font-sample" aria-hidden="true">明</span></button>
 </div>
 </div>
+</div>
+<div class="option-group option-size">
+<button id="size-toggle" type="button" aria-label="调整字号" title="调整字号" aria-haspopup="dialog" aria-controls="size-settings" aria-expanded="false"><svg class="lucide lucide-a-arrow-up-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8 5l5 14"/><path d="M4.8 14h6.4"/><path d="M18 6v12"/><path d="M15.4 8.6L18 6l2.6 2.6"/><path d="M15.4 15.4L18 18l2.6-2.6"/></svg></button>
 <div id="size-settings" class="reading-settings reading-size-panel" role="dialog" aria-modal="false" aria-label="调整字号" aria-hidden="true">
 <div class="reading-row reading-sizes" role="group" aria-label="字号">
 <input id="reading-size-range" class="reading-size-range" type="range" min="14" max="32" step="any" value="18" aria-label="字号" aria-valuetext="18 px">
 <span class="reading-size-thumb" aria-hidden="true"></span>
 </div>
 <output id="reading-size-value" class="reading-size-value" for="reading-size-range" aria-live="polite">18</output>
+</div>
+</div>
+</div>
 </div>
 <!-- reading-ui:end -->
 <script id="theme-toggle-script">
@@ -1424,7 +1433,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       finishClose();
     } else {
       panel.classList.add('is-closing');
-      closeTimer = window.setTimeout(finishClose, 200);
+      closeTimer = window.setTimeout(finishClose, 540);
     }
     if (returnFocus) btn.focus();
   }
@@ -1544,6 +1553,13 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!optionsIsOpen() || optionsIsClosing()) return;
     var animated = !(reducedMotion && reducedMotion.matches);
     if (isOpen(panel) && !isClosing(panel)) closePanel(false);
+    if (isOpen(panel) && isClosing(panel)) {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      closeTimer = window.setTimeout(finishClose, 200);
+    }
     if (isOpen(sizePanel)) {
       if (!isClosing(sizePanel)) closeSizePanel(false);
       if (animated && !burstTimer && isClosing(sizePanel)) {
@@ -1730,12 +1746,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       var rect = sizes ? sizes.getBoundingClientRect() : null;
       var travel = 1;
       if (sizes && rect) {
-        var baseWidth = parseFloat(window.getComputedStyle(sizes).width) || rect.width;
-        travel = Math.max(1, baseWidth - 18) * (rect.width / baseWidth);
+        var baseHeight = parseFloat(window.getComputedStyle(sizes).height) || rect.height;
+        travel = Math.max(1, baseHeight - 18) * (rect.height / baseHeight);
       }
       thumbDrag = {
         pointerId: event.pointerId,
-        startX: event.clientX,
+        startY: event.clientY,
         startValue: previewSize !== null ? previewSize : effectiveSize(),
         travel: travel
       };
@@ -1746,7 +1762,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       thumb.addEventListener('pointerdown', beginThumbPress);
       thumb.addEventListener('pointermove', function (event) {
         if (!scrubbing || !thumbDrag || event.pointerId !== thumbDrag.pointerId) return;
-        var raw = thumbDrag.startValue - ((event.clientX - thumbDrag.startX) / thumbDrag.travel) * (MAX_SIZE - MIN_SIZE);
+        var raw = thumbDrag.startValue + ((event.clientY - thumbDrag.startY) / thumbDrag.travel) * (MAX_SIZE - MIN_SIZE);
         raw = Math.min(MAX_SIZE, Math.max(MIN_SIZE, raw));
         range.value = String(raw);
         previewSize = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(raw)));
