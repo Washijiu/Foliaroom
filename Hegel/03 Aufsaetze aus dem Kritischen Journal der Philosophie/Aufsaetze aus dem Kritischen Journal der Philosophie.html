@@ -625,11 +625,12 @@ html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Fol
    close to the fully laid-out document. */
 main.book > :is(p,aside,blockquote,figure,ul,ol,table),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table){content-visibility:auto;contain-intrinsic-size:auto 17.2em}
 main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){content-visibility:auto;contain-intrinsic-size:auto 2.8em}
-/* While a touch reader is adjusting a selection, keep the surrounding flow
-   fully laid out so revealing offscreen blocks cannot change their heights
-   under the selection or its menu. */
-html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table),html.has-reading-selection body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table){content-visibility:visible;contain-intrinsic-size:auto 17.2em}
-html.has-reading-selection main.book > :is(h2,h3,h4,h5,h6),html.has-reading-selection body:has(> #book-title) > :is(h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:auto 2.8em}
+/* Keep only the blocks that actually contain selected wording fully laid out.
+   The other offscreen blocks retain content-visibility:auto and their
+   remembered sizes, avoiding a whole-book layout pass while scrolling or when
+   the selection hands off to search. */
+html.has-reading-selection .is-reading-selection-block{content-visibility:visible;contain-intrinsic-size:auto 17.2em}
+html.has-reading-selection .is-reading-selection-block:is(h1,h2,h3,h4,h5,h6){contain-intrinsic-size:auto 2.8em}
 /* Desktop keeps a real document height: the custom scrollbar must map its
    thumb to the actual text, not to estimated placeholder heights. */
 @media (hover:hover) and (pointer:fine){main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
@@ -682,15 +683,15 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 @keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
 .reading-sizes{--reading-track-active:var(--accent);position:relative;display:block;box-sizing:border-box;width:1.804rem;height:10.82rem;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
 .reading-sizes::before{content:"";position:absolute;z-index:0;left:50%;top:9px;bottom:9px;width:4px;transform:translateX(-50%);border-radius:999px;background:linear-gradient(to bottom,var(--reading-track-active) 0,var(--reading-track-active) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%);pointer-events:none}
-.reading-sizes::after{content:"";position:absolute;z-index:2;left:50%;top:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));box-sizing:border-box;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);transform:translate(-50%,-50%);pointer-events:none}
+.reading-sizes::after{content:"";position:absolute;z-index:2;left:50%;top:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));box-sizing:border-box;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--surface);box-shadow:var(--card-shadow);transform:translate(-50%,-50%) scale(1);transition:transform .12s cubic-bezier(.4,0,.2,1),border-color .22s ease;pointer-events:none}
 .reading-size-range{position:absolute;left:50%;top:50%;z-index:3;box-sizing:border-box;width:8.566rem;height:1.804rem;margin:0;padding:0;border:0;background:transparent;-webkit-appearance:none;appearance:none;opacity:0;pointer-events:none;touch-action:none;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
 .reading-size-thumb{position:absolute;z-index:4;left:50%;top:calc(9px + (100% - 18px) * var(--thumb-from-top,0.5));box-sizing:border-box;width:24px;height:24px;border-radius:50%;background:transparent;transform:translate(-50%,-50%);cursor:pointer;touch-action:none;pointer-events:auto}
 .reading-size-thumb:active{cursor:pointer}
 .reading-size-range.is-thumb-pressing,.reading-size-range:active{outline:none}
-.reading-sizes:has(.reading-size-range.is-thumb-pressing)::after{scale:.94;border-color:var(--accent);transition:scale .12s cubic-bezier(.4,0,.2,1)}
+.reading-sizes:has(.reading-size-range.is-thumb-pressing)::after{transform:translate(-50%,-50%) scale(.94);border-color:var(--accent);transition:transform .12s cubic-bezier(.4,0,.2,1),border-color .22s ease}
 .reading-sizes:has(.reading-size-range:focus-visible)::after{border-color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){
-  .reading-sizes:has(.reading-size-range.is-thumb-releasing)::after{scale:1;transition:scale .4s cubic-bezier(.2,1.8,.35,1),top .12s cubic-bezier(.2,1.6,.35,1)}
+  .reading-sizes:has(.reading-size-range.is-thumb-releasing)::after{transform:translate(-50%,-50%) scale(1);transition:transform .4s cubic-bezier(.2,1.8,.35,1),border-color .22s ease,top .12s cubic-bezier(.2,1.6,.35,1)}
 }
 .reading-sizes:has(.reading-size-range:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .reading-size-value{position:absolute;left:0;top:calc(10.82rem + .45rem);z-index:2;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.804rem;height:1.804rem;margin:0;padding:0;overflow:hidden;font-size:.8rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--accent);border-radius:50%;box-shadow:var(--card-shadow);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;visibility:hidden;scale:.55;pointer-events:none;transition:opacity .16s ease,scale .24s cubic-bezier(.2,1.8,.35,1),visibility 0s linear .24s}
@@ -2727,7 +2728,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var inputPressX = 0;
   var inputPressY = 0;
   var customSelectionRange = null;
-  var readingLayoutReleaseTimer = 0;
+  var readingLayoutReleasePending = false;
   var customSelectionFocusAtStart = false;
   var readingPressTimer = 0;
   var readingPressX = 0;
@@ -3319,6 +3320,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var selectionBlockCache = null;
   var selectionBlockCacheRoot = null;
   var selectionBlockIndex = new Map();
+  var readingSelectionBlocks = [];
 
   function buildSelectionBlockCache() {
     var main = document.querySelector('main.book') || document.body;
@@ -3334,6 +3336,30 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     selectionBlockCacheRoot = main;
     selectionBlockIndex = new Map();
     for (var j = 0; j < list.length; j++) selectionBlockIndex.set(list[j], j);
+  }
+
+  function retainReadingSelectionBlocks(range) {
+    for (var i = 0; i < readingSelectionBlocks.length; i++) {
+      readingSelectionBlocks[i].classList.remove('is-reading-selection-block');
+    }
+    readingSelectionBlocks = [];
+    if (!range || range.collapsed) return;
+    var main = document.querySelector('main.book') || document.body;
+    if (!selectionBlockCache || selectionBlockCacheRoot !== main) buildSelectionBlockCache();
+    var startBlock = readingBlockFrom(selectionElement(range.startContainer));
+    var endBlock = readingBlockFrom(selectionElement(range.endContainer));
+    var lo = startBlock ? selectionBlockIndex.get(startBlock) : -1;
+    var hi = endBlock ? selectionBlockIndex.get(endBlock) : -1;
+    if (lo === undefined || hi === undefined || lo < 0 || hi < lo) return;
+    // Only blocks that actually contain the selected wording need to stay
+    // fully laid out. Other offscreen blocks keep content-visibility:auto and
+    // their remembered sizes, so entering search does not force the whole book
+    // through a long layout pass.
+    for (var b = lo; b <= hi && b < selectionBlockCache.length; b++) {
+      var block = selectionBlockCache[b];
+      block.classList.add('is-reading-selection-block');
+      readingSelectionBlocks.push(block);
+    }
   }
 
   function selectionTextRects(range) {
@@ -3462,35 +3488,30 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   function clearCustomSelection(deferLayoutRelease) {
     customSelectionRange = null;
     lastSelectedText = '';
-    if (readingLayoutReleaseTimer) {
-      window.clearTimeout(readingLayoutReleaseTimer);
-      readingLayoutReleaseTimer = 0;
-    }
     if (deferLayoutRelease) {
-      // Keep the measured block heights for one short transition into search.
-      // Releasing every forced-visible block synchronously here would force a
-      // full-book layout between tapping the action and focusing the input.
-      readingLayoutReleaseTimer = window.setTimeout(function () {
-        readingLayoutReleaseTimer = 0;
-        if (!customSelectionRange && !readingGestureActive) {
-          document.documentElement.classList.remove('has-reading-selection');
-        }
-      }, 420);
+      // Keep the measured block heights for the whole search-input session.
+      // Releasing every forced-visible block here would force a full-book
+      // layout between tapping the action and focusing or typing in the field.
+      readingLayoutReleasePending = true;
     } else {
+      readingLayoutReleasePending = false;
       document.documentElement.classList.remove('has-reading-selection');
     }
     clearSelectionOverlay();
     hideSelectionMenu();
+    retainReadingSelectionBlocks(null);
   }
 
   function stabilizeReadingSelectionLayout() {
     if (!COARSE || !COARSE.matches) return;
     var html = document.documentElement;
-    if (html.classList.contains('has-reading-selection')) return;
     var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
+    var alreadyActive = html.classList.contains('has-reading-selection');
     var anchor = range ? readingBlockFrom(selectionElement(range.startContainer)) : null;
     var before = anchor ? anchor.getBoundingClientRect().top : null;
-    html.classList.add('has-reading-selection');
+    if (!alreadyActive) html.classList.add('has-reading-selection');
+    retainReadingSelectionBlocks(range);
+    if (alreadyActive) return;
     if (anchor && before !== null) {
       var after = anchor.getBoundingClientRect().top;
       if (Math.abs(after - before) >= 0.5) {
@@ -3501,6 +3522,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function applyCustomSelection(range) {
     if (!range || range.collapsed) return;
+    readingLayoutReleasePending = false;
     customSelectionRange = range;
     if (!readingGestureActive) stabilizeReadingSelectionLayout();
     updateSelectionOverlay(range);
@@ -5198,6 +5220,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     });
     searchInputForOverlay.addEventListener('blur', function () {
       updateInputSelectionOverlay(null);
+      if (readingLayoutReleasePending && !customSelectionRange && !readingGestureActive) {
+        readingLayoutReleasePending = false;
+        document.documentElement.classList.remove('has-reading-selection');
+      }
     });
   }
   function refreshViewportOverlay() {
@@ -5766,6 +5792,9 @@ Weisheit hervorbringen wird.« Diese den philosophischen Dilettanten gegebene No
   var state = { query: '', results: [], active: -1 };
   var timer = null;
   var closingTimer = null;
+  var renderFrame = 0;
+  var renderGeneration = 0;
+  var RESULT_RENDER_BATCH = 4;
   var composing = false;
   var suppressFocusOpen = false;
   var downX = 0;
@@ -5956,7 +5985,60 @@ Weisheit hervorbringen wird.« Diese den philosophischen Dilettanten gegebene No
     clearBtn.hidden = input.value.length === 0;
   }
 
+  function stopResultRendering() {
+    renderGeneration++;
+    if (renderFrame) {
+      window.cancelAnimationFrame(renderFrame);
+      renderFrame = 0;
+    }
+  }
+
+  function createResultItem(item, i) {
+    var li = document.createElement('li');
+    li.className = 'book-search-item';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'book-search-result';
+    btn.setAttribute('data-search-index', String(i));
+    if (i === state.active) {
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-current', 'true');
+    }
+    var meta = document.createElement('span');
+    meta.className = 'book-search-meta';
+    var context = document.createElement('span');
+    context.className = 'book-search-context';
+    var count = document.createElement('span');
+    count.className = 'book-search-count';
+    if (item.block.heading) {
+      context.textContent = label('heading', 'Heading');
+      context.className += ' book-search-kind';
+    } else if (item.block.section) {
+      context.textContent = item.block.section;
+    } else {
+      context.hidden = true;
+    }
+    if (item.count > 1) {
+      count.textContent = format(label('occurrence', '{n}×'), item.count);
+    } else {
+      count.hidden = true;
+    }
+    if (!context.hidden || !count.hidden) {
+      meta.appendChild(context);
+      meta.appendChild(count);
+      btn.appendChild(meta);
+    }
+    var snippet = document.createElement('span');
+    snippet.className = 'book-search-snippet';
+    snippet.appendChild(makeSnippet(item.block.text, item.firstStart, item.firstEnd));
+    btn.appendChild(snippet);
+    li.appendChild(btn);
+    return li;
+  }
+
   function renderResults() {
+    stopResultRendering();
+    var generation = renderGeneration;
     list.textContent = '';
     scrollArea.scrollTop = 0;
     var results = state.results;
@@ -5970,47 +6052,18 @@ Weisheit hervorbringen wird.« Diese den philosophischen Dilettanten gegebene No
       ? label('summaryOne', label('summaryMany', '{n} results found'))
       : label('summaryMany', '{n} results found');
     summary.textContent = format(template, results.length);
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < results.length; i++) {
-      var item = results[i];
-      var li = document.createElement('li');
-      li.className = 'book-search-item';
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'book-search-result';
-      btn.setAttribute('data-search-index', String(i));
-      var meta = document.createElement('span');
-      meta.className = 'book-search-meta';
-      var context = document.createElement('span');
-      context.className = 'book-search-context';
-      var count = document.createElement('span');
-      count.className = 'book-search-count';
-      if (item.block.heading) {
-        context.textContent = label('heading', 'Heading');
-        context.className += ' book-search-kind';
-      } else if (item.block.section) {
-        context.textContent = item.block.section;
-      } else {
-        context.hidden = true;
-      }
-      if (item.count > 1) {
-        count.textContent = format(label('occurrence', '{n}×'), item.count);
-      } else {
-        count.hidden = true;
-      }
-      if (!context.hidden || !count.hidden) {
-        meta.appendChild(context);
-        meta.appendChild(count);
-        btn.appendChild(meta);
-      }
-      var snippet = document.createElement('span');
-      snippet.className = 'book-search-snippet';
-      snippet.appendChild(makeSnippet(item.block.text, item.firstStart, item.firstEnd));
-      btn.appendChild(snippet);
-      li.appendChild(btn);
-      frag.appendChild(li);
+    var next = 0;
+    function appendBatch() {
+      renderFrame = 0;
+      if (generation !== renderGeneration) return;
+      var end = Math.min(results.length, next + RESULT_RENDER_BATCH);
+      var frag = document.createDocumentFragment();
+      for (var i = next; i < end; i++) frag.appendChild(createResultItem(results[i], i));
+      list.appendChild(frag);
+      next = end;
+      if (next < results.length) renderFrame = window.requestAnimationFrame(appendBatch);
     }
-    list.appendChild(frag);
+    appendBatch();
   }
 
   function isPanelOpen() {
@@ -6074,6 +6127,7 @@ Weisheit hervorbringen wird.« Diese den philosophischen Dilettanten gegebene No
 
   function resetSearch() {
     if (timer) { clearTimeout(timer); timer = null; }
+    stopResultRendering();
     clearHighlights();
     state.query = '';
     state.results = [];
@@ -6122,6 +6176,7 @@ Weisheit hervorbringen wird.« Diese den philosophischen Dilettanten gegebene No
     if (timer) clearTimeout(timer);
     timer = window.setTimeout(function () { timer = null; runSearch(); }, delay);
   }
+
 
   function activateResult(i) {
     var item = state.results[i];
