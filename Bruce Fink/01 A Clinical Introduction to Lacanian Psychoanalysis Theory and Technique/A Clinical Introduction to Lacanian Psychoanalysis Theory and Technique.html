@@ -487,25 +487,25 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
   .book-search-results.is-pressing{scale:var(--press-scale,.992)}
 }
 @keyframes book-search-bar-in{
-  0%{opacity:0;transform:translateX(-50%) scale(.9)}
-  8%{opacity:.294;transform:translateX(-50%) scale(.9252)}
-  16%{opacity:.538;transform:translateX(-50%) scale(.953)}
-  24%{opacity:.73;transform:translateX(-50%) scale(.9783)}
-  32%{opacity:.87;transform:translateX(-50%) scale(.998)}
-  40%{opacity:.96;transform:translateX(-50%) scale(1.0111)}
-  48%{opacity:.998;transform:translateX(-50%) scale(1.0179)}
-  54%{opacity:1;transform:translateX(-50%) scale(1.0196)}
-  60%{transform:translateX(-50%) scale(1.019)}
-  67%{transform:translateX(-50%) scale(1.0164)}
-  74%{transform:translateX(-50%) scale(1.0126)}
-  81%{transform:translateX(-50%) scale(1.0085)}
-  88%{transform:translateX(-50%) scale(1.0046)}
-  94%{transform:translateX(-50%) scale(1.0019)}
-  100%{opacity:1;transform:translateX(-50%) scale(1)}
+  0%{opacity:0;scale:.9;transform-origin:calc(50vw - 2.969rem - max(0px, (100vw - 8.152rem - 26rem) / 2)) 50%}
+  8%{opacity:.294;scale:.9252}
+  16%{opacity:.538;scale:.953}
+  24%{opacity:.73;scale:.9783}
+  32%{opacity:.87;scale:.998}
+  40%{opacity:.96;scale:1.0111}
+  48%{opacity:.998;scale:1.0179}
+  54%{opacity:1;scale:1.0196}
+  60%{scale:1.019}
+  67%{scale:1.0164}
+  74%{scale:1.0126}
+  81%{scale:1.0085}
+  88%{scale:1.0046}
+  94%{scale:1.0019}
+  100%{opacity:1;scale:1;transform-origin:calc(50vw - 2.969rem - max(0px, (100vw - 8.152rem - 26rem) / 2)) 50%}
 }
 @media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
   html.mobile-toolbar-pending .book-search-form{opacity:0;visibility:hidden;pointer-events:none}
-  html:not(.mobile-toolbar-pending) .book-search-form{animation:book-search-bar-in .44s linear backwards;transform-origin:50% 50%}
+  html:not(.mobile-toolbar-pending) .book-search-form{animation:book-search-bar-in .44s linear backwards}
 }
 @media (prefers-reduced-motion:reduce){
   .book-search-form,.book-search-icon,.book-search-input,.book-search-context,.book-search-count,.book-search-snippet,.book-search-clear,.book-search-close,.book-search-results,.book-search-result,.book-search-scrollbar-thumb{transition:none}
@@ -1409,7 +1409,8 @@ main.book > :is(h2,h3,h4,h5,h6),body:has(> #book-title) > :is(h2,h3,h4,h5,h6){co
 /* While a touch reader is adjusting a selection, keep the surrounding flow
    fully laid out so revealing offscreen blocks cannot change their heights
    under the selection or its menu. */
-html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),html.has-reading-selection body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}
+html.has-reading-selection main.book > :is(p,aside,blockquote,figure,ul,ol,table),html.has-reading-selection body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table){content-visibility:visible;contain-intrinsic-size:auto 17.2em}
+html.has-reading-selection main.book > :is(h2,h3,h4,h5,h6),html.has-reading-selection body:has(> #book-title) > :is(h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:auto 2.8em}
 /* Desktop keeps a real document height: the custom scrollbar must map its
    thumb to the actual text, not to estimated placeholder heights. */
 @media (hover:hover) and (pointer:fine){main.book > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6),body:has(> #book-title) > :is(p,aside,blockquote,figure,ul,ol,table,h2,h3,h4,h5,h6){content-visibility:visible;contain-intrinsic-size:none}}
@@ -1447,17 +1448,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 #reading-settings.is-closing .reading-font{animation:text-menu-button-out .16s ease-in both}
 .reading-row{height:var(--reading-row-h)}
 .reading-fonts{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.45rem;width:1.804rem;height:auto}
-.reading-font{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:2.2em;height:2.2em;min-width:0;min-height:0;margin:0;padding:0;font:inherit;font-size:.82rem;line-height:1;white-space:nowrap;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:50%;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.reading-font{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:2.2em;height:2.2em;min-width:0;min-height:0;margin:0;padding:0;font:inherit;font-size:.82rem;line-height:1;white-space:nowrap;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:50%;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,background-color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 .reading-font-sample{display:block;font-size:1.25em;font-weight:400;font-style:normal;line-height:1;pointer-events:none;transform:translateY(var(--sample-dy,0em))}
-.reading-font[data-reading-font-option="hei"] .reading-font-sample{--sample-dy:.079em}
+.reading-font[data-reading-font-option="hei"] .reading-font-sample{--sample-dy:.057em;font-size:1.18em}
 .reading-font[data-reading-font-option="kai"] .reading-font-sample{--sample-dy:-.004em}
-.reading-font[data-reading-font-option="song"] .reading-font-sample{--sample-dy:-.030em}
-.reading-font[data-reading-font-option="old"] .reading-font-sample{--sample-dy:-.026em}
+.reading-font[data-reading-font-option="song"] .reading-font-sample{--sample-dy:-.051em;font-size:1.18em}
+.reading-font[data-reading-font-option="old"] .reading-font-sample{--sample-dy:.003em;font-size:1.18em}
 .reading-settings.is-open .reading-font[data-reading-font-option="hei"] .reading-font-sample{font-family:"Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 .reading-settings.is-open .reading-font[data-reading-font-option="kai"] .reading-font-sample{font-family:"Foliaroom Kai Preview","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
 .reading-settings.is-open .reading-font[data-reading-font-option="song"] .reading-font-sample{font-family:"Foliaroom Song Preview","Foliaroom Song","Noto Serif CJK SC",serif}
 .reading-settings.is-open .reading-font[data-reading-font-option="old"] .reading-font-sample{font-family:"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
-.reading-font[aria-checked="true"]{color:var(--ink);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
+.reading-font[aria-checked="true"]{color:var(--ink-soft);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
 @media (prefers-reduced-motion:no-preference){.reading-font.is-loading{animation:reading-font-wait .8s ease-in-out infinite alternate}}
 @keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
 .reading-sizes{--reading-track-active:var(--accent);position:relative;display:block;box-sizing:border-box;width:1.804rem;height:10.82rem;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1);will-change:transform,scale,opacity;backface-visibility:hidden}
