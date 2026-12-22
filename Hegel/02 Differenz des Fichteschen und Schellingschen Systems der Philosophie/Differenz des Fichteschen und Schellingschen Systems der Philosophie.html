@@ -503,11 +503,12 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
    pages search the books listed on that page.  The search bar, result
    drawer/flat sheet, scrollbar and press feedback borrow every rule from
    the in-book search stylesheet. */
-/* The root index has no back button: the bar sits at the same left inset as
-   the page's other edge-anchored controls instead of leaving a gap for it. */
-.book-search[data-search-kind="authors"] .book-search-form{left:.615rem}
+/* The root index has no back button: the bar keeps its left inset at the
+   page edge and stretches right to the same right edge as every other page's
+   search bar, so it ends at the same distance from the options card. */
+.book-search[data-search-kind="authors"] .book-search-form{left:.615rem;width:calc(clamp(12.5rem,16vw,17rem) + 1.804rem + .55rem)}
 @media (max-width:34em),(hover:none) and (pointer:coarse){
-  .book-search[data-search-kind="authors"] .book-search-form{left:calc(.615rem + max(0px, (100vw - 5.798rem - 26rem) / 2));width:min(26rem,calc(100vw - 8.012rem))}
+  .book-search[data-search-kind="authors"] .book-search-form{left:calc(.615rem + max(0px, (100vw - 5.798rem - 26rem) / 2));width:calc(min(26rem,calc(100vw - 5.938rem)) + 1.804rem + .55rem + max(0px, (100vw - 5.938rem - 26rem) / 2) - max(0px, (100vw - 5.798rem - 26rem) / 2))}
 }
 /* A result is a complete author name or book title, never a clipped snippet. */
 .book-search[data-search-kind] .book-search-snippet{display:block;overflow:visible;-webkit-line-clamp:unset}
