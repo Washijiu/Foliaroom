@@ -1258,6 +1258,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var progressRestoring = false;
   var progressRestoreToken = 0;
   var progressAtBottom = false;
+  var progressLoadingGate = false;
+  var progressLoadingStyle = null;
 
   function notifyReadingLayoutChange() {
     window.dispatchEvent(new Event('foliaroom-reading-layout-change'));
@@ -2173,22 +2175,57 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function cancelProgressRestore() {
+    if (progressLoadingGate && !progressReady) {
+      progressReady = true;
+      progressRestoreToken++;
+      releaseProgressLoadingGate();
+      return;
+    }
     if (!progressRestoring) return;
     progressRestoring = false;
     progressReady = true;
     progressRestoreToken++;
   }
 
+  function armProgressLoadingGate() {
+    if (location.hash) return;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch (e) { saved = null; }
+    if (!saved || typeof saved !== 'object') return;
+    var root = document.documentElement;
+    if (!root) return;
+    progressLoadingGate = true;
+    if (!progressLoadingStyle) {
+      progressLoadingStyle = document.createElement('style');
+      progressLoadingStyle.id = 'reading-progress-loading-style';
+      progressLoadingStyle.textContent = 'html.reading-progress-loading body{visibility:hidden!important}';
+      (document.head || root).appendChild(progressLoadingStyle);
+    }
+    root.classList.add('reading-progress-loading');
+  }
+
+  function releaseProgressLoadingGate() {
+    if (!progressLoadingGate) return;
+    progressLoadingGate = false;
+    document.documentElement.classList.remove('reading-progress-loading');
+  }
+
   function restoreReadingProgress() {
+    if (progressReady) {
+      releaseProgressLoadingGate();
+      return;
+    }
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null'); } catch (e) { saved = null; }
     if (!saved || typeof saved !== 'object') {
       progressReady = true;
+      releaseProgressLoadingGate();
       return;
     }
     var blocks = progressBlockList();
     if (!blocks.length) {
       progressReady = true;
+      releaseProgressLoadingGate();
       return;
     }
     var block = blocks[saved.block] || null;
@@ -2217,6 +2254,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       }, ms);
     }
     applyInstant();
+    releaseProgressLoadingGate();
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(applyInstant);
     });
@@ -2233,11 +2271,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       applyInstant();
       progressRestoring = false;
       progressReady = true;
+      releaseProgressLoadingGate();
     }, 1050);
   }
 
-  function initReadingProgress() {
-    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  function installReadingProgressGuards() {
     window.addEventListener('wheel', function (event) {
       cancelProgressRestore();
       if (event.deltaY < 0) progressAtBottom = false;
@@ -2257,6 +2295,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
           && event.target.closest('.page-scrollbar,.book-search-scrollbar')) cancelProgressRestore();
     }, true);
     window.addEventListener('hashchange', cancelProgressRestore);
+  }
+
+  function initReadingProgress() {
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
     window.addEventListener('scroll', function () {
       noteProgressScroll();
       scheduleProgressSave();
@@ -2274,6 +2316,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     });
     if (location.hash) {
       progressReady = true;
+      releaseProgressLoadingGate();
+      return;
+    }
+    if (progressReady) {
+      releaseProgressLoadingGate();
       return;
     }
     restoreReadingProgress();
@@ -2295,6 +2342,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var initial = readStored();
   applyFont(initial.font, false);
   applySize(initial.size, false);
+  installReadingProgressGuards();
+  armProgressLoadingGate();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReadingProgress);
   else initReadingProgress();
   if (document.readyState === 'complete') scheduleFontPreload();
