@@ -3394,6 +3394,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var noteEditorState = null;
   var noteEditorHideTimer = 0;
   var noteEditorAnimCleanup = 0;
+  var noteEditorBaseWidth = 0;
+  var noteEditorBaseHeight = 0;
   var noteConfirmState = null;
   var noteConfirmHideTimer = 0;
   var activeNoteHid = null;
@@ -3441,8 +3443,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var readingAnchorRange = null;
   var readingDragging = false;
 
-  function hideSelectionMenu() {
-    if (selectionMenu.classList.contains('is-closing')) return;
+  function hideSelectionMenu(immediate) {
+    if (!immediate && selectionMenu.classList.contains('is-closing')) return;
     selectionMenuPlacement = null;
     selectionMenu._pinned = null;
     if (!selectionMenu.classList.contains('is-edge-pinned')) {
@@ -3463,12 +3465,26 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       cleanup();
       return;
     }
+    if (immediate) {
+      if (selectionMenu._hideTimer) { clearTimeout(selectionMenu._hideTimer); selectionMenu._hideTimer = 0; }
+      selectionMenu._hideCleanup = null;
+      selectionMenu.hidden = true;
+      selectionMenu.classList.remove('is-closing', 'is-entering');
+      cleanup();
+      return;
+    }
     // Keep the pinned layer and locate button intact through the exit so the
     // visible menu fades in place instead of jumping to document coordinates.
     concealMenu(selectionMenu, cleanup);
   }
 
-  function hideInputMenu() {
+  function hideInputMenu(immediate) {
+    if (immediate) {
+      if (inputMenu._hideTimer) { clearTimeout(inputMenu._hideTimer); inputMenu._hideTimer = 0; }
+      inputMenu._hideCleanup = null;
+      inputMenu.hidden = true;
+      inputMenu.classList.remove('is-closing', 'is-entering');
+    }
     concealMenu(inputMenu);
     inputMenuTarget = null;
   }
@@ -5792,12 +5808,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }, 230);
   }
 
-  function dismissHighlightMenuForNote() {
+  function dismissHighlightMenuForNote(immediate) {
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     noteMenuState = null;
     highlightMenu.classList.remove('is-entering', 'is-closing');
     if (highlightMenu.hidden) return;
-    if (noteMotionOff()) {
+    if (immediate || noteMotionOff()) {
       highlightMenu.hidden = true;
       highlightMenu.classList.remove('is-note-leaving');
       resetHighlightMenuFloat();
@@ -6751,11 +6767,29 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     noteEditorCard.style.translate = '';
     noteEditorCard.style.width = '';
     noteEditorCard.style.height = '';
+    noteEditorBaseWidth = 0;
+    noteEditorBaseHeight = 0;
     document.documentElement.classList.remove('has-note-editor');
   }
 
   function syncNoteEditorGeometry() {
-    var vm = noteViewport();
+    var vm;
+    if (COARSE && COARSE.matches) {
+      // On touch devices the note panel is a full-height sheet. The on-screen
+      // keyboard shrinks the visual viewport (and may pan it); neither change
+      // should lift the sheet's bottom edge off the physical screen bottom.
+      var cw = window.innerWidth || (window.visualViewport ? window.visualViewport.width : 0);
+      var ch = window.innerHeight || (window.visualViewport ? window.visualViewport.height : 0);
+      if (!noteEditorOpen || !noteEditorBaseHeight || Math.abs(cw - noteEditorBaseWidth) > 1) {
+        noteEditorBaseWidth = cw;
+        noteEditorBaseHeight = ch;
+      } else if (ch > noteEditorBaseHeight) {
+        noteEditorBaseHeight = ch;
+      }
+      vm = {left: 0, top: 0, width: cw, height: noteEditorBaseHeight};
+    } else {
+      vm = noteViewport();
+    }
     noteEditorLayer.style.left = vm.left + 'px';
     noteEditorLayer.style.top = vm.top + 'px';
     noteEditorLayer.style.width = vm.width + 'px';
@@ -6770,8 +6804,15 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!mark || !mark.isConnected) return;
     cancelHoverPreview();
     hideNotePreview();
-    hideSelectionMenu();
-    hideInputMenu();
+    var openingCoarse = !!(COARSE && COARSE.matches);
+    if (openingCoarse) {
+      hideSelectionMenu(true);
+      hideInputMenu(true);
+      dismissHighlightMenuForNote(true);
+    } else {
+      hideSelectionMenu();
+      hideInputMenu();
+    }
     if (noteComposerOpen) {
       saveCurrentNote();
       cancelNoteComposerAnimations();
@@ -6802,7 +6843,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     syncNoteEditorGeometry();
     noteEditorLayer.hidden = false;
     document.documentElement.classList.add('has-note-editor');
-    var coarse = !!(COARSE && COARSE.matches);
+    var coarse = openingCoarse;
     if (coarse) {
       noteEditorBackdrop.hidden = false;
       // Flush the transparent top-bar backing first so it fades in with the panel.
@@ -8282,7 +8323,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       cancelHoverPreview();
       hideNotePreview();
       if (COARSE && COARSE.matches) {
-        dismissHighlightMenuForNote();
+        dismissHighlightMenuForNote(true);
         beginNote(st.hid);
         openNoteEditor(st.hid, st.mark, null);
       } else {
