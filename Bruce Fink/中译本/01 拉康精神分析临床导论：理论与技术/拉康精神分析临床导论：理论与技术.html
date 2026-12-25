@@ -602,6 +602,15 @@ html[data-reading-font="kai"]{--search-head-text-dy:.05em;--note-head-text-dy:.0
    dragged outside (desktop), and plain line again once released. */
 .highlight-menu .highlight-menu-note.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.94))}
 .highlight-menu .highlight-menu-note.is-pressing.is-press-outside{border-color:var(--line)}
+.highlight-menu .highlight-menu-note.is-releasing.is-press-outside{border-color:var(--line)}
+/* Once the pointer has left the note capsule, its hover accent must not keep
+   fading out on its own during the remaining press or dismissal window. */
+.highlight-menu .highlight-menu-note.is-press-outside .highlight-note-open:not(.is-note-part-pressing),
+.highlight-menu .highlight-menu-note.is-press-outside .highlight-note-trash:not(.is-note-part-pressing){color:var(--ink-soft);transition:none}
+/* While the note capsule unfolds into the editor card, the accent edge stays
+   on continuously and meets the focused editor's own accent border. Only the
+   pointer-following content colour is withdrawn on pointer leave. */
+.highlight-menu.is-note-leaving .highlight-menu-note{border-color:var(--accent)!important}
 @media (prefers-reduced-motion:no-preference){
   .highlight-menu .highlight-menu-note.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
 }
@@ -619,6 +628,34 @@ html[data-reading-font="kai"]{--search-head-text-dy:.05em;--note-head-text-dy:.0
 .reading-select-menu .selection-note-button .note-strip-text{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;font-size:1em;line-height:1.2;text-align:left}
 .highlight-menu.is-note-leaving{pointer-events:none}
 .highlight-menu.is-note-leaving button{animation:text-menu-button-out .16s ease-in both}
+/* The highlighter card's accent edge reports the state of the highlight
+   (selection already highlighted / highlight exists). Its icon colour is
+   ordinary hover feedback, not a selected-state indicator. This applies to
+   both the text-selection toolbar and the highlight menu. */
+.reading-select-menu > button[aria-pressed="true"]{color:var(--ink-soft);border-color:var(--accent)}
+@media (hover:hover) and (pointer:fine){
+  .reading-select-menu > button[aria-pressed="true"]:hover{color:var(--accent)}
+}
+.reading-select-menu > button[aria-pressed="true"]:focus-visible,
+.reading-select-menu > button[aria-pressed="true"]:active,
+.reading-select-menu > button[aria-pressed="true"].is-pressing{color:var(--accent)}
+/* A selected highlight card keeps its accent edge while it is being dragged,
+   even after the pointer leaves the card. The edge indicates that the
+   highlight exists; only an actual unhighlight removes it. */
+.reading-select-menu > button[aria-pressed="true"].is-pressing.is-press-outside{border-color:var(--accent)}
+/* Cancelling the highlight clears its edge while the highlight menu closes;
+   closing the menu for any other reason keeps that state through the exit. */
+.highlight-menu.is-closing > button[data-highlight-action="unhighlight"][aria-pressed="false"],
+.highlight-menu.is-note-leaving > button[data-highlight-action="unhighlight"][aria-pressed="false"]{color:var(--ink-soft);border-color:var(--line);transition:none}
+/* While the composer is retracting into the highlight menu the whole toolbar
+   is non-interactive and uses its ordinary text-menu-in entrance. */
+.highlight-menu.is-note-returning{pointer-events:none}
+
+/* Return-transition overlays: the note text is carried visibly without an
+   opacity handoff from the textarea layer to the capsule summary. */
+.note-return-ghost{position:fixed;top:0;left:0;z-index:98;box-sizing:border-box;margin:0;padding:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;-webkit-user-select:none;user-select:none}
+.note-return-mark{position:fixed;top:0;left:0;z-index:98;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--ink-soft)}
+.note-return-mark svg{display:block;width:100%;height:100%}
 
 /* Inserting or removing the note button between the highlighter and the
    remaining text-action cards uses one shared spring for the button's
@@ -3864,8 +3901,20 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }, true);
 
   document.addEventListener('pointermove', function (event) {
-    if (held && pressEl) {
+    if (noteOpenGhost && noteComposerInput) {
+      // Keep the visible preview text's colour in step with the textarea hover
+      // rule during the first move after clicking the note capsule.
+      noteOpenGhost.style.color = getComputedStyle(noteComposerInput).color;
+    }
+    // A press that has just been released can still be mid-press or mid-rise
+    // while the pointer leaves. Keep following the pointer so its edge
+    // emphasis withdraws as soon as it is no longer over the card, instead of
+    // continuing to grow toward the accent colour for the rest of the .12s
+    // press leg.
+    if (pressEl && (held || pressEl.classList.contains('is-pressing') || pressEl.classList.contains('is-releasing'))) {
       updatePressOutside(pressEl, event);
+    }
+    if (held && pressEl) {
       updateDragOffset(pressDrag, pressLimits, event);
     }
     if (containerHeld && containerEl) updateDragOffset(containerDrag, containerLimits, event);
@@ -4295,9 +4344,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var noteComposerPositionRaf = 0;
   var noteComposerInnerAnim = null;
   var noteComposerWidthSettleTimer = 0;
+  var noteComposerReturn = null;
+  var noteComposerReturnPointer = null;
   var noteComposerScrollGuard = {y: 0, armed: false, until: 0, intentAt: -1e9, userUntil: 0, raf1: 0, raf2: 0, t1: 0, t2: 0};
   var noteOpenGhost = null;
   var noteOpenGhostAnim = null;
+  var noteOpenGhostColorRaf = 0;
   var noteScrollDrag = null;
   var noteEditorOpen = false;
   var noteEditorState = null;
@@ -6479,6 +6531,29 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     return chars.length > 12 ? chars.slice(0, 12).join('') + '…' : collapsed;
   }
 
+  // The preview capsule and the editor are two views of the same note. Give
+  // the open transition the complete note rather than the shortened summary:
+  // as the ghost box widens with the card spring, CSS reveals more of the
+  // sentence and drops its trailing ellipsis only when the whole sentence
+  // fits. A summary squeezed by a narrow capsule (which clips without an
+  // ellipsis) keeps clipping the same way during the hand-over.
+  function notePreviewSeedFor(span, hid) {
+    if (!span || !span.isConnected) return null;
+    var rect = span.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    var style = getComputedStyle(span);
+    var full = (readingNotes[hid] || noteDraft || '').replace(/\s+/g, ' ').trim();
+    return {
+      text: full || span.textContent || '',
+      rect: {left: rect.left, top: rect.top, width: rect.width, height: rect.height},
+      clip: span.scrollWidth > span.clientWidth + 0.5,
+      fontFamily: style.fontFamily, fontSize: style.fontSize,
+      fontWeight: style.fontWeight, fontStyle: style.fontStyle,
+      letterSpacing: style.letterSpacing, lineHeight: style.lineHeight,
+      color: style.color
+    };
+  }
+
   function noteViewport() {
     var vv = window.visualViewport;
     return {
@@ -6842,6 +6917,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function updateHighlightMenuPin() {
+    if (noteComposerReturn) return;
     if (!noteMenuState || highlightMenu.hidden
         || highlightMenu.classList.contains('is-closing')
         || highlightMenu.classList.contains('is-note-leaving')) return;
@@ -7006,6 +7082,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function refreshNoteFloatingLayout() {
+    if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
     if (noteMenuState && !highlightMenu.hidden
         && !highlightMenu.classList.contains('is-closing')
         && !highlightMenu.classList.contains('is-note-leaving')) {
@@ -7049,6 +7126,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function closeHighlightMenu(immediate) {
+    if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
     noteMenuState = null;
@@ -7168,6 +7246,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     // Let the reading toolbar play its .2s exit while the highlight itself
     // disappears. Clearing noteMenuState first also lets a new click during
     // the exit reopen the menu cleanly.
+    highlightCancelButton.setAttribute('aria-pressed', 'false');
     closeHighlightMenu(false);
     readingHighlights = readingHighlights.filter(function (item) { return item.hid !== hid; });
     pruneReadingNotes(readingHighlights);
@@ -7588,6 +7667,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     resetNoteComposerInnerMorph();
     noteComposer.classList.remove('is-box-morphing');
     noteComposerInner.style.opacity = '';
+    noteComposerInner.style.visibility = '';
   }
 
   function resetNoteComposerInnerMorph() {
@@ -7604,6 +7684,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function removeNoteOpenGhost() {
+    if (noteOpenGhostColorRaf) {
+      cancelAnimationFrame(noteOpenGhostColorRaf);
+      noteOpenGhostColorRaf = 0;
+    }
     if (noteOpenGhostAnim) {
       var ga = noteOpenGhostAnim;
       noteOpenGhostAnim = null;
@@ -7627,7 +7711,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     return 1;
   }
 
-  function showNoteOpenGhost(seed, finalInfo) {
+  function showNoteOpenGhost(seed, finalInfo, continuous) {
     removeNoteOpenGhost();
     if (!seed || !finalInfo) return;
     var ghost = document.createElement('div');
@@ -7643,7 +7727,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     s.height = seed.rect.height + 'px';
     s.overflow = 'hidden';
     s.whiteSpace = 'nowrap';
-    s.textOverflow = 'ellipsis';
+    s.textOverflow = seed.clip ? 'clip' : 'ellipsis';
     s.pointerEvents = 'none';
     s.zIndex = '97';
     s.fontFamily = seed.fontFamily;
@@ -7652,28 +7736,66 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     s.fontStyle = seed.fontStyle;
     s.letterSpacing = seed.letterSpacing;
     s.lineHeight = seed.lineHeight;
-    s.color = seed.color;
+    // Use the textarea's current computed colour from the first painted frame
+    // (it knows whether the composer is under the pointer). The preview seed
+    // colour is only a fallback.
+    s.color = (window.getComputedStyle ? getComputedStyle(noteComposerInput).color : '') || seed.color;
     document.body.appendChild(ghost);
     noteOpenGhost = ghost;
+    // The preview capsule's hover accent belongs to the pointer, not to the
+    // ghost. Follow the real textarea's computed colour (which already
+    // implements the .note-composer hover rule and its .22s colour return)
+    // so moving the pointer away clears the visible text immediately through
+    // the same hover transition as the final editor text.
+    var syncGhostColor = function () {
+      if (noteOpenGhost !== ghost) return;
+      ghost.style.color = getComputedStyle(noteComposerInput).color;
+      noteOpenGhostColorRaf = window.requestAnimationFrame(syncGhostColor);
+    };
+    if (noteOpenGhostColorRaf) cancelAnimationFrame(noteOpenGhostColorRaf);
+    noteOpenGhostColorRaf = window.requestAnimationFrame(syncGhostColor);
     var startLeft = seed.rect.left, startTop = seed.rect.top, startWidth = seed.rect.width;
     var ghostLine = parseFloat(seed.lineHeight) || seed.rect.height;
-    var endTop = finalInfo.top + Math.max(0, (finalInfo.lineHeight - ghostLine) / 2);
-    var baseOffsets = NOTE_SPRING_STOPS.map(function (stop) { return stop[0] / 100; });
-    var offsets = baseOffsets.concat([.42, .62]).sort(function (a, b) { return a - b; });
-    offsets = offsets.filter(function (v, i, arr) { return i === 0 || Math.abs(v - arr[i - 1]) > 0.0001; });
-    var frames = offsets.map(function (u) {
-      var p = springProgressAt(u);
-      var opacity = u <= .42 ? 1 : u >= .62 ? 0 : 1 - (u - .42) / (.62 - .42);
-      return {
-        offset: u,
-        left: (startLeft + (finalInfo.left - startLeft) * p).toFixed(2) + 'px',
-        top: (startTop + (endTop - startTop) * p).toFixed(2) + 'px',
-        width: (startWidth + (finalInfo.width - startWidth) * p).toFixed(2) + 'px',
-        opacity: opacity
-      };
-    });
+    var frames;
+    if (continuous) {
+      // Single-line notes: the preview text and the editor text share the same
+      // font, size and colour. Let the same visible text widen straight into
+      // the textarea's content box, revealing more characters and dropping the
+      // ellipsis when it fits. It never fades to nothing: at the end the ghost
+      // occupies exactly the textarea's line box and is replaced by it.
+      frames = NOTE_SPRING_STOPS.map(function (stop) {
+        var p = stop[1];
+        return {
+          offset: stop[0] / 100,
+          left: (startLeft + (finalInfo.left - startLeft) * p).toFixed(2) + 'px',
+          top: (startTop + (finalInfo.top - startTop) * p).toFixed(2) + 'px',
+          width: (startWidth + (finalInfo.width - startWidth) * p).toFixed(2) + 'px',
+          height: (seed.rect.height + (finalInfo.lineHeight - seed.rect.height) * p).toFixed(2) + 'px',
+          lineHeight: (ghostLine + (finalInfo.lineHeight - ghostLine) * p).toFixed(2) + 'px'
+        };
+      });
+    } else {
+      // Multi-line editor cards: the preview line fades out while the wrapped
+      // editor text fades in over the same window, so the visible text never
+      // dips to an empty card between the two layers.
+      var endTop = finalInfo.top + Math.max(0, (finalInfo.lineHeight - ghostLine) / 2);
+      var offsets = NOTE_SPRING_STOPS.map(function (stop) { return stop[0] / 100; })
+        .concat([.42, .62]).sort(function (a, b) { return a - b; })
+        .filter(function (v, i, arr) { return i === 0 || Math.abs(v - arr[i - 1]) > 0.0001; });
+      frames = offsets.map(function (u) {
+        var p = springProgressAt(u);
+        var opacity = u <= .42 ? 1 : u >= .62 ? 0 : 1 - (u - .42) / (.62 - .42);
+        return {
+          offset: u,
+          left: (startLeft + (finalInfo.left - startLeft) * p).toFixed(2) + 'px',
+          top: (startTop + (endTop - startTop) * p).toFixed(2) + 'px',
+          width: (startWidth + (finalInfo.width - startWidth) * p).toFixed(2) + 'px',
+          opacity: opacity
+        };
+      });
+    }
     if (!ghost.animate) return;
-    var anim = ghost.animate(frames, {duration: 440, easing: 'linear'});
+    var anim = ghost.animate(frames, {duration: 440, easing: 'linear', fill: 'both'});
     noteOpenGhostAnim = anim;
     anim.onfinish = function () {
       if (noteOpenGhostAnim !== anim) return;
@@ -7690,6 +7812,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function openNoteComposer(hid, mark, startWidth, animate, fromCenter, fromRect, previewSeed) {
+    if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
+    noteComposerReturnPointer = null;
     if ((!mark || !mark.isConnected) && hid) mark = findReadingMark(hid);
     if (!mark || !mark.isConnected) return;
     cancelHoverPreview();
@@ -7741,6 +7865,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         lineHeight: parseFloat(ghostInputStyle.lineHeight) || 0
       };
     }
+    var previewContinuous = !!(previewSeed && previewGhostInfo && !st.multiline);
     if (animate && !noteMotionOff() && noteComposer.animate) {
       // The clicked note card in the menu is the seed. Its own centre stays
       // fixed and its own pill stretches horizontally to both sides into the
@@ -7758,7 +7883,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       if (st.scrollable) noteComposer.classList.remove('is-scrollbar-ready');
       noteComposer.style.width = seedWidth + 'px';
       noteComposer.style.height = seedHeight + 'px';
-      if (previewSeed && previewGhostInfo) showNoteOpenGhost(previewSeed, previewGhostInfo);
+      // Keep the textarea focusable while the identical visible ghost covers
+      // its text; hiding the text layer with visibility would drop keyboard
+      // focus for the whole opening spring.
+      if (previewContinuous) noteComposerInner.style.opacity = '0';
+      if (previewSeed && previewGhostInfo) showNoteOpenGhost(previewSeed, previewGhostInfo, previewContinuous);
       var frames = NOTE_SPRING_STOPS.map(function (stop) {
         var p = stop[1];
         var q = Math.min(1, p);
@@ -7776,6 +7905,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         if (stillCurrent) {
           noteComposerWidthAnimation = null;
           removeNoteOpenGhost();
+          noteComposerInner.style.opacity = '';
         }
         try { widthAnim.cancel(); } catch (e) {}
         if (!noteComposerOpen || noteComposerState !== st) return;
@@ -7790,11 +7920,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         if (noteComposerWidthAnimation === widthAnim) {
           noteComposerWidthAnimation = null;
           removeNoteOpenGhost();
+          noteComposerInner.style.opacity = '';
         }
       };
-      if (noteComposerInner.animate) {
+      if (noteComposerInner.animate && !previewContinuous) {
+        // A single-line note with a preview is carried by its continuous
+        // ghost; no opacity handoff is needed. Wrapped notes and empty cards
+        // use the shared .42–.62 fade so there is never a blank middle frame.
+        var contentInStart = .42;
+        var contentInEnd = .62;
         var contentAnim = noteComposerInner.animate(
-          [{opacity: 0, offset: 0}, {opacity: 0, offset: .42}, {opacity: 1, offset: .62}, {opacity: 1, offset: 1}],
+          [{opacity: 0, offset: 0}, {opacity: 0, offset: contentInStart}, {opacity: 1, offset: contentInEnd}, {opacity: 1, offset: 1}],
           {duration: 440, easing: 'linear', fill: 'both'}
         );
         noteComposerContentAnimation = contentAnim;
@@ -8029,6 +8165,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function finishNoteComposer(restoreFocus, animateOut) {
+    if (noteComposerReturn) return;
+    noteComposerReturnPointer = null;
     if (!noteComposerOpen && noteComposer.hidden) return;
     if (noteComposerOpen) saveCurrentNote();
     var st = noteComposerState;
@@ -8061,6 +8199,281 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (restoreFocus && st && st.mark && st.mark.isConnected) {
       try { st.mark.focus({preventScroll: true}); } catch (e) {}
     }
+  }
+
+  // Returning from the editor to the highlight menu keeps the note text on
+  // screen for the whole trip. The composer remains the morphing card and
+  // shrinks to the note capsule's final place in the menu; the preview text is
+  // not faded in after a blank gap. A single-line note uses one continuous
+  // text layer that starts exactly over the textarea text and ends exactly on
+  // the capsule's summary, letting the ellipsis form by clipping as the box
+  // narrows. A wrapped note keeps the textarea itself visible and clipped by
+  // the shrinking card while its first line slides onto the summary position.
+  // The menu uses its ordinary entrance, with only the target capsule waiting
+  // at zero opacity until the two shapes coincide.
+  function finishNoteComposerReturn(morph) {
+    if (!morph || noteComposerReturn !== morph) return;
+    noteComposerReturn = null;
+    for (var i = 0; i < morph.anims.length; i++) {
+      try { morph.anims[i].cancel(); } catch (e) {}
+    }
+    if (morph.ghost && morph.ghost.parentNode) morph.ghost.parentNode.removeChild(morph.ghost);
+    if (morph.mark && morph.mark.parentNode) morph.mark.parentNode.removeChild(morph.mark);
+    morph.ghost = null;
+    morph.mark = null;
+    noteComposer.hidden = true;
+    highlightMenu.classList.remove('is-note-returning');
+    highlightNoteCard.style.opacity = '';
+    noteComposer.classList.remove('is-box-morphing', 'is-closing', 'is-entering', 'is-pressing', 'is-field-pressing', 'is-expand-pressing', 'is-releasing', 'is-press-outside', 'is-edge-pinned', 'is-edge-releasing', 'is-multiline', 'is-scrollable', 'is-scrollbar-ready');
+    noteComposer.style.width = '';
+    noteComposer.style.height = '';
+    noteComposer.style.left = '';
+    noteComposer.style.top = '';
+    noteComposer.style.pointerEvents = '';
+    noteComposerInput.style.height = '';
+    noteComposerInner.style.opacity = '';
+    noteComposerInner.style.visibility = '';
+    noteComposerScroll.style.opacity = '';
+    noteComposerScroll.style.visibility = '';
+    resetNoteComposerInnerMorph();
+    if (noteMenuState && !highlightMenu.hidden) {
+      highlightMenu._w = highlightMenu.offsetWidth;
+      highlightMenu._h = highlightMenu.offsetHeight;
+      updateHighlightMenuPin();
+    }
+  }
+
+  function returnNoteComposerToMenu(mark) {
+    if (!noteComposerOpen || !noteComposerState || noteComposerReturn) return false;
+    var st = noteComposerState;
+    var hid = st.hid;
+    if (!mark || !mark.isConnected || !readingHighlightGroup(hid).length) return false;
+    if (noteComposerHideTimer) { clearTimeout(noteComposerHideTimer); noteComposerHideTimer = 0; }
+    cancelHoverPreview();
+    hideNotePreview();
+    saveCurrentNote();
+    // Snapshot the current rendered geometry before stopping a growth
+    // animation that may still be running from the opening gesture.
+    var fromRect = noteComposer.getBoundingClientRect();
+    var innerRect = noteComposerInner.getBoundingClientRect();
+    var inputRect = noteComposerInput.getBoundingClientRect();
+    var inputStyle = getComputedStyle(noteComposerInput);
+    var startBoxStyle = getComputedStyle(noteComposer);
+    var startRadius = parseFloat(startBoxStyle.borderTopLeftRadius);
+    if (!isFinite(startRadius)) startRadius = Math.min(999, fromRect.height / 2);
+    var startWidth = parseFloat(startBoxStyle.width);
+    var startHeight = parseFloat(startBoxStyle.height);
+    if (!isFinite(startWidth) || startWidth <= 0) startWidth = fromRect.width;
+    if (!isFinite(startHeight) || startHeight <= 0) startHeight = fromRect.height;
+    var startScale = startWidth > 0 ? fromRect.width / startWidth : 1;
+    var wasMultiline = noteComposer.classList.contains('is-multiline');
+    var flatText = (noteComposerInput.value || '').replace(/\s+/g, ' ').trim();
+    var hasGhostText = !wasMultiline && flatText !== '';
+    // Where the textarea currently draws its first line (before its layout
+    // styles change). Used to start the continuous text layer with no jump.
+    var inPadL = (parseFloat(inputStyle.borderLeftWidth) || 0) + (parseFloat(inputStyle.paddingLeft) || 0);
+    var inPadT = (parseFloat(inputStyle.borderTopWidth) || 0) + (parseFloat(inputStyle.paddingTop) || 0);
+    var inPadR = (parseFloat(inputStyle.borderRightWidth) || 0) + (parseFloat(inputStyle.paddingRight) || 0);
+    var inLine = parseFloat(inputStyle.lineHeight) || ((parseFloat(inputStyle.fontSize) || 14.76) * 1.75);
+    var textLeft = inputRect.left + inPadL * startScale - (noteComposerInput.scrollLeft || 0) * startScale;
+    var textTop = inputRect.top + inPadT * startScale - (noteComposerInput.scrollTop || 0) * startScale;
+    var textLineCenter = textTop + inLine * startScale / 2;
+    var textWidth = Math.max(20, inputRect.width - (inPadL + inPadR) * startScale);
+    var startFontSize = (parseFloat(inputStyle.fontSize) || 14.76) * startScale;
+    noteComposerOpen = false;
+    noteComposerState = null;
+    activeNoteHid = null;
+    noteDraft = '';
+    cancelNoteComposerAnimations();
+    noteComposerScrollGuard.armed = false;
+    noteScrollDrag = null;
+    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing');
+    // A collapsed selection is required for the highlight menu to open.
+    if (customSelectionRange && !customSelectionRange.collapsed) clearCustomSelection();
+    var openSel = window.getSelection();
+    if (openSel && !openSel.isCollapsed) openSel.removeAllRanges();
+    openHighlightMenu(hid, mark, false);
+    if (!noteMenuState || noteMenuState.hid !== hid || highlightMenu.hidden) {
+      highlightMenu.classList.remove('is-entering');
+      noteComposer.hidden = true;
+      noteComposer.classList.remove('is-multiline', 'is-scrollable', 'is-scrollbar-ready', 'is-edge-pinned', 'is-edge-releasing', 'is-box-morphing');
+      noteComposer.style.width = '';
+      noteComposer.style.height = '';
+      noteComposer.style.left = '';
+      noteComposer.style.top = '';
+      noteComposerInner.style.visibility = '';
+      resetNoteComposerInnerMorph();
+      return false;
+    }
+    // Measure the menu at its final layout. openHighlightMenu already started
+    // the normal toolbar entrance; cancel that show, measure, and restart it
+    // with the card morph so both run on the same beat.
+    highlightMenu.classList.remove('is-entering');
+    var targetRect = highlightNoteCard.getBoundingClientRect();
+    var targetSpan = highlightNoteButton.querySelector('.note-strip-text');
+    var targetSpanRect = targetSpan ? targetSpan.getBoundingClientRect() : null;
+    var targetMarkSvg = highlightNoteButton.querySelector('svg');
+    var targetMarkRect = targetMarkSvg ? targetMarkSvg.getBoundingClientRect() : null;
+    var targetSpanStyle = targetSpan ? getComputedStyle(targetSpan) : null;
+    if (noteMotionOff() || !noteComposer.animate || !highlightNoteCard.animate) {
+      var immediate = {anims: [], ghost: null, mark: null};
+      noteComposerReturn = immediate;
+      finishNoteComposerReturn(immediate);
+      return true;
+    }
+    var targetW = Math.max(1, targetRect.width);
+    var targetH = Math.max(1, targetRect.height);
+    var fromW = Math.max(1, startWidth);
+    var fromH = Math.max(1, startHeight);
+    var pinned = !!highlightMenu._pinned;
+    var sx = pinned ? 0 : (window.scrollX || window.pageXOffset || 0);
+    var sy = pinned ? 0 : (window.scrollY || window.pageYOffset || 0);
+    var fromCenterX = fromRect.left + fromRect.width / 2;
+    var fromTop = fromRect.top + fromRect.height / 2 - fromH / 2;
+    var toCenterX = targetRect.left + targetRect.width / 2;
+    var toTop = targetRect.top;
+    var targetRadius = Math.min(999, targetH / 2);
+    noteComposer.classList.toggle('is-edge-pinned', pinned);
+    // Base layout is the destination so cancelling the animation on finish
+    // lands on exactly the menu capsule's rectangle.
+    noteComposer.style.width = targetW.toFixed(2) + 'px';
+    noteComposer.style.height = targetH.toFixed(2) + 'px';
+    noteComposer.style.left = (toCenterX + sx).toFixed(2) + 'px';
+    noteComposer.style.top = (toTop + sy).toFixed(2) + 'px';
+    noteComposer.style.pointerEvents = 'none';
+    // Lock the textarea's layout width so a wrapped note does not reflow as
+    // the outer card clips it. Its first line is slid into the summary's text
+    // position; height clipping removes the lower lines.
+    noteComposerInner.style.width = innerRect.width.toFixed(2) + 'px';
+    noteComposerInner.style.flex = '0 0 auto';
+    noteComposerInner.style.minWidth = innerRect.width.toFixed(2) + 'px';
+    highlightNoteCard.style.opacity = '0';
+    highlightMenu.classList.add('is-note-returning');
+    var morph = {anims: [], hid: hid, ghost: null, mark: null};
+    if (hasGhostText && targetSpanRect) {
+      var ghost = document.createElement('div');
+      ghost.className = 'note-return-ghost';
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.textContent = flatText;
+      var gs = ghost.style;
+      gs.left = textLeft.toFixed(2) + 'px';
+      gs.top = textTop.toFixed(2) + 'px';
+      gs.width = textWidth.toFixed(2) + 'px';
+      gs.height = (inLine * startScale).toFixed(2) + 'px';
+      gs.fontFamily = inputStyle.fontFamily;
+      gs.fontSize = startFontSize.toFixed(2) + 'px';
+      gs.fontWeight = inputStyle.fontWeight;
+      gs.fontStyle = inputStyle.fontStyle;
+      gs.letterSpacing = inputStyle.letterSpacing;
+      gs.lineHeight = (inLine * startScale).toFixed(2) + 'px';
+      gs.color = targetSpanStyle.color || inputStyle.color;
+      gs.textOverflow = targetSpan.scrollWidth > targetSpan.clientWidth + .5 ? 'clip' : 'ellipsis';
+      document.body.appendChild(ghost);
+      morph.ghost = ghost;
+      // The real textarea layer is hidden (not faded) while the identical
+      // visible ghost carries its text; it returns only after the swap.
+      noteComposerInner.style.visibility = 'hidden';
+      noteComposerScroll.style.visibility = 'hidden';
+      var endFontSize = parseFloat(targetSpanStyle.fontSize) || startFontSize;
+      var endLine = targetSpanRect.height;
+      var ghostFrames = NOTE_SPRING_STOPS.map(function (stop) {
+        var p = stop[1];
+        // The card itself keeps the shared spring's overshoot. The text box
+        // must not narrow below the summary width on the rebound: CSS would
+        // drop one more character for a few frames and put it back when the
+        // spring returns, which is the tail jump this transition must avoid.
+        var q = Math.min(1, p);
+        return {
+          offset: stop[0] / 100,
+          left: (textLeft + (targetSpanRect.left - textLeft) * q).toFixed(2) + 'px',
+          top: (textTop + (targetSpanRect.top - textTop) * q).toFixed(2) + 'px',
+          width: (textWidth + (targetSpanRect.width - textWidth) * q).toFixed(2) + 'px',
+          height: (inLine * startScale + (endLine - inLine * startScale) * q).toFixed(2) + 'px',
+          lineHeight: (inLine * startScale + (endLine - inLine * startScale) * q).toFixed(2) + 'px',
+          fontSize: (startFontSize + (endFontSize - startFontSize) * q).toFixed(2) + 'px'
+        };
+      });
+      morph.anims.push(ghost.animate(ghostFrames, {duration: 440, easing: 'linear', fill: 'both'}));
+    } else if (wasMultiline) {
+      // Keep the actual editor text visible at full opacity for the whole
+      // shrink. Only the scrollbar, a control rather than note text, is hidden.
+      noteComposerScroll.style.visibility = 'hidden';
+      if (targetSpanRect) {
+        var dx = (targetSpanRect.left - targetRect.left) - (textLeft - fromRect.left);
+        var dy = (targetSpanRect.top + targetSpanRect.height / 2 - targetRect.top) - (textLineCenter - fromRect.top);
+        var shiftFrames = NOTE_SPRING_STOPS.map(function (stop) {
+          var p = stop[1];
+          return {offset: stop[0] / 100, transform: 'translate(' + (dx * p).toFixed(2) + 'px,' + (dy * p).toFixed(2) + 'px)'};
+        });
+        noteComposerInner.style.transformOrigin = '0 0';
+        morph.anims.push(noteComposerInner.animate(shiftFrames, {duration: 440, easing: 'linear', fill: 'both'}));
+      }
+    } else {
+      // Empty card: the placeholder stays visible while the pill narrows and
+      // is covered by the circular pencil capsule at the destination. Only
+      // this placeholder leaves with a short fade, so the empty circle does
+      // not keep a clipped fragment of text.
+      noteComposerScroll.style.visibility = 'hidden';
+      var placeholder = noteComposerInner.animate(
+        [{opacity: 1, offset: 0}, {opacity: 1, offset: .42}, {opacity: 0, offset: .8}, {opacity: 0, offset: 1}],
+        {duration: 440, easing: 'linear', fill: 'both'}
+      );
+      morph.anims.push(placeholder);
+    }
+    // The pencil that the destination capsule carries fades in at its final
+    // place; the capsule's background, border and radius are already supplied
+    // by the morphing composer until the last frame.
+    if (targetMarkRect) {
+      var markEl = document.createElement('span');
+      markEl.className = 'note-return-mark';
+      markEl.setAttribute('aria-hidden', 'true');
+      markEl.innerHTML = NOTE_ICONS.pencil;
+      markEl.style.left = targetMarkRect.left.toFixed(2) + 'px';
+      markEl.style.top = targetMarkRect.top.toFixed(2) + 'px';
+      markEl.style.width = targetMarkRect.width.toFixed(2) + 'px';
+      markEl.style.height = targetMarkRect.height.toFixed(2) + 'px';
+      document.body.appendChild(markEl);
+      morph.mark = markEl;
+      morph.anims.push(markEl.animate([{opacity: 0}, {opacity: 1}], {duration: 440, easing: 'linear', fill: 'both'}));
+    }
+    var frames = NOTE_SPRING_STOPS.map(function (stop) {
+      var p = stop[1];
+      var q = Math.min(1, p);
+      return {
+        offset: stop[0] / 100,
+        left: (fromCenterX + (toCenterX - fromCenterX) * p + sx).toFixed(2) + 'px',
+        top: (fromTop + (toTop - fromTop) * p + sy).toFixed(2) + 'px',
+        width: Math.max(1, fromW + (targetW - fromW) * p).toFixed(2) + 'px',
+        height: Math.max(1, fromH + (targetH - fromH) * p).toFixed(2) + 'px',
+        borderRadius: (startRadius + (targetRadius - startRadius) * q).toFixed(2) + 'px'
+      };
+    });
+    noteComposerReturn = morph;
+    var boxAnim = noteComposer.animate(frames, {duration: 440, easing: 'linear', fill: 'both'});
+    morph.anims.push(boxAnim);
+    // Restart the normal toolbar entrance (text-menu-in .44s) alongside the
+    // card morph. The target capsule stays hidden while the group scales, so
+    // finish only after both the box spring and the menu entrance have landed.
+    void highlightMenu.offsetWidth;
+    highlightMenu.classList.add('is-entering');
+    var menuAnim = null;
+    if (highlightMenu.getAnimations) {
+      var running = highlightMenu.getAnimations();
+      for (var k = 0; k < running.length; k++) {
+        if (running[k].animationName === 'text-menu-in') { menuAnim = running[k]; break; }
+      }
+    }
+    var remaining = menuAnim ? 2 : 1;
+    var oneDone = function () {
+      if (noteComposerReturn !== morph) return;
+      remaining -= 1;
+      if (remaining <= 0) finishNoteComposerReturn(morph);
+    };
+    boxAnim.onfinish = oneDone;
+    boxAnim.oncancel = function () { if (noteComposerReturn === morph) finishNoteComposerReturn(morph); };
+    if (menuAnim && menuAnim.finished && menuAnim.finished.then) menuAnim.finished.then(oneDone, oneDone);
+    else if (menuAnim) oneDone();
+    return true;
   }
 
   function hideNoteEditorLayer() {
@@ -8111,6 +8524,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function openNoteEditor(hid, mark, fromRect, caret) {
+    if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
     if ((!mark || !mark.isConnected) && hid) mark = findReadingMark(hid);
     if (!mark || !mark.isConnected) return;
     cancelHoverPreview();
@@ -8266,7 +8680,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function noteUiBusy() {
-    return !!(noteMenuState || highlightMenu.classList.contains('is-note-leaving')
+    return !!(noteComposerReturn || noteComposerReturnPointer
+      || noteMenuState || highlightMenu.classList.contains('is-note-leaving')
       || noteComposerOpen || !noteComposer.hidden
       || noteEditorOpen || !noteEditorLayer.hidden
       || noteConfirmState || !noteConfirmLayer.hidden);
@@ -8400,18 +8815,22 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function resetNoteUi() {
+    if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
+    noteComposerReturnPointer = null;
     cancelHoverPreview();
     hideNotePreview();
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
     noteMenuState = null;
     highlightMenu.hidden = true;
-    highlightMenu.classList.remove('is-entering', 'is-closing', 'is-note-leaving');
+    highlightMenu.classList.remove('is-entering', 'is-closing', 'is-note-leaving', 'is-note-returning');
+    highlightNoteCard.style.opacity = '';
     if (noteComposerHideTimer) { clearTimeout(noteComposerHideTimer); noteComposerHideTimer = 0; }
     noteComposerOpen = false;
     noteComposerState = null;
     cancelNoteComposerAnimations();
     noteComposer.hidden = true;
+    noteComposer.style.pointerEvents = '';
     noteComposer.classList.remove('is-entering', 'is-closing', 'is-pressing', 'is-field-pressing', 'is-expand-pressing', 'is-releasing');
     noteEditorOpen = false;
     noteEditorState = null;
@@ -9540,13 +9959,14 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var mark = findReadingMark(hid);
     if (!mark) return;
     var fromRect = selectionNoteButton.getBoundingClientRect();
+    var previewSeed = notePreviewSeedFor(selectionNoteButton.querySelector('.note-strip-text'), hid);
     if (COARSE && COARSE.matches) {
       hideSelectionMenu();
       beginNote(hid);
       openNoteEditor(hid, mark, fromRect);
     } else {
       hideSelectionMenu();
-      openNoteComposer(hid, mark, fromRect.width, true, fromRect.left + fromRect.width / 2, fromRect);
+      openNoteComposer(hid, mark, fromRect.width, true, fromRect.left + fromRect.width / 2, fromRect, previewSeed);
     }
   }
 
@@ -9643,20 +10063,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       deleteNoteFromHighlightMenu(st.hid);
     } else if (action === 'note') {
       var fromRect = highlightNoteCard.getBoundingClientRect();
-      var previewSeed = null;
-      var seedSpan = highlightNoteButton.querySelector('.note-strip-text');
-      if (seedSpan) {
-        var seedRect = seedSpan.getBoundingClientRect();
-        var seedStyle = getComputedStyle(seedSpan);
-        previewSeed = {
-          text: seedSpan.textContent,
-          rect: {left: seedRect.left, top: seedRect.top, width: seedRect.width, height: seedRect.height},
-          fontFamily: seedStyle.fontFamily, fontSize: seedStyle.fontSize,
-          fontWeight: seedStyle.fontWeight, fontStyle: seedStyle.fontStyle,
-          letterSpacing: seedStyle.letterSpacing, lineHeight: seedStyle.lineHeight,
-          color: seedStyle.color
-        };
-      }
+      var previewSeed = notePreviewSeedFor(highlightNoteButton.querySelector('.note-strip-text'), st.hid);
       cancelHoverPreview();
       hideNotePreview();
       if (COARSE && COARSE.matches) {
@@ -9854,10 +10261,13 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   });
   noteComposer.addEventListener('focusout', function (event) {
     if (!noteComposerOpen) return;
+    // A press on this note's own highlight is asking for the card to return
+    // to the highlight menu; the click that follows performs that hand-over.
+    if (noteComposerReturnPointer) return;
     var next = event.relatedTarget;
     if (next && noteComposer.contains(next)) return;
     window.setTimeout(function () {
-      if (!noteComposerOpen) return;
+      if (!noteComposerOpen || noteComposerReturnPointer) return;
       var active = document.activeElement;
       if (active && noteComposer.contains(active)) return;
       finishNoteComposer(false, true);
@@ -9921,6 +10331,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   document.addEventListener('pointerdown', function (event) {
+    if (noteComposerReturn) return;
     var downOnPreview = !!(event.target && event.target.closest && event.target.closest('.note-preview'));
     if (!downOnPreview) {
       cancelHoverPreview();
@@ -9947,6 +10358,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
     if (noteComposerOpen) {
       if (target.closest('.note-composer')) return;
+      var downHighlight = target.closest('mark.reading-highlight');
+      if (downHighlight && noteComposerState
+          && (downHighlight.getAttribute('data-highlight-id') || '') === noteComposerState.hid) {
+        // Do not finish the composer on pointerdown: the click on the same
+        // highlight will shrink this card back into the menu's note capsule.
+        noteComposerReturnPointer = {
+          pointerId: event.pointerId, hid: noteComposerState.hid,
+          x: event.clientX, y: event.clientY
+        };
+        return;
+      }
       finishNoteComposer(false, true);
       return;
     }
@@ -9969,6 +10391,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }, true);
 
   document.addEventListener('pointermove', function (event) {
+    if (noteComposerReturnPointer && event.pointerId === noteComposerReturnPointer.pointerId
+        && Math.abs(event.clientX - noteComposerReturnPointer.x) + Math.abs(event.clientY - noteComposerReturnPointer.y) > 6) {
+      noteComposerReturnPointer = null;
+      if (noteComposerOpen) finishNoteComposer(false, true);
+    }
     if (noteMenuDismissPointer && event.pointerId === noteMenuDismissPointer.pointerId
         && Math.abs(event.clientX - noteMenuDismissPointer.x) + Math.abs(event.clientY - noteMenuDismissPointer.y) > 8) {
       noteMenuDismissPointer.moved = true;
@@ -9981,6 +10408,18 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         scheduleSelectionMenu();
       }
     }
+  }, true);
+  document.addEventListener('pointerup', function (event) {
+    var returnPending = noteComposerReturnPointer;
+    if (!returnPending) return;
+    if (event.pointerId !== undefined && returnPending.pointerId !== undefined && event.pointerId !== returnPending.pointerId) return;
+    // The click event runs before this timer. If no click followed (for
+    // example the press ended on another element), finish the edit normally.
+    window.setTimeout(function () {
+      if (noteComposerReturnPointer !== returnPending) return;
+      noteComposerReturnPointer = null;
+      if (noteComposerOpen) finishNoteComposer(false, true);
+    }, 0);
   }, true);
   document.addEventListener('pointerup', function (event) {
     var pending = noteMenuDismissPointer;
@@ -9996,6 +10435,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     closeHighlightMenu(false);
   }, true);
   document.addEventListener('pointercancel', function (event) {
+    if (noteComposerReturnPointer && event.pointerId === noteComposerReturnPointer.pointerId) {
+      noteComposerReturnPointer = null;
+      if (noteComposerOpen) finishNoteComposer(false, true);
+    }
     noteMarkPointerDown = null;
     if (noteMenuDismissPointer && event.pointerId === noteMenuDismissPointer.pointerId) noteMenuDismissPointer = null;
     if (selectionMenuTapPending) {
@@ -10022,6 +10465,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (event.defaultPrevented) { if (handover) scheduleSelectionMenu(); return; }
     if (event.button !== undefined && event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (noteComposerReturn) return;
     var pointer = noteMarkPointerDown;
     noteMarkPointerDown = null;
     if (pointer && (pointer.moved
@@ -10029,11 +10473,28 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       if (handover) scheduleSelectionMenu();
       return; // This click ended a text-selection drag, not a card tap.
     }
+    var pendingReturn = noteComposerReturnPointer;
+    noteComposerReturnPointer = null;
     var mark = event.target && event.target.closest ? event.target.closest('mark.reading-highlight') : null;
-    if (!mark) { if (handover) scheduleSelectionMenu(); return; }
-    if (mark.closest('a,button')) return;
+    if (!mark) {
+      if (pendingReturn && noteComposerOpen) finishNoteComposer(false, true);
+      if (handover) scheduleSelectionMenu();
+      return;
+    }
+    if (mark.closest('a,button')) {
+      if (pendingReturn && noteComposerOpen) finishNoteComposer(false, true);
+      return;
+    }
     var hid = mark.getAttribute('data-highlight-id');
-    if (!hid) return;
+    if (!hid) {
+      if (pendingReturn && noteComposerOpen) finishNoteComposer(false, true);
+      return;
+    }
+    if (noteComposerOpen && noteComposerState && noteComposerState.hid === hid) {
+      returnNoteComposerToMenu(mark);
+      return;
+    }
+    if (pendingReturn && noteComposerOpen) { finishNoteComposer(false, true); return; }
     if (noteEditorOpen || noteConfirmState || noteComposerOpen) return;
     // When the press landed inside a selection that covers exactly this
     // highlight group, the two toolbars have the same cards in the same order.
@@ -10060,6 +10521,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   });
 
   document.addEventListener('keydown', function (event) {
+    if (noteComposerReturn) return;
     if (event.key === 'Escape') {
       if (noteConfirmState) {
         event.preventDefault();
