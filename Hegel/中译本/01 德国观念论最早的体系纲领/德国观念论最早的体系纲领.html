@@ -6220,15 +6220,50 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     } else {
       var uncovered = selectionUncoveredSegments(segments);
       if (uncovered.length) {
-        var runHid = '';
-        for (var g = 0; g < uncovered.length; g++) {
-          var gap = uncovered[g];
-          if (gap.full) {
-            if (!runHid) runHid = newHighlightId();
-            gap.hid = runHid;
-          } else {
-            gap.hid = newHighlightId();
-            runHid = '';
+        var selectedHighlights = [];
+        for (var h = 0; h < readingHighlights.length; h++) {
+          var highlight = readingHighlights[h];
+          for (var s = 0; s < segments.length; s++) {
+            var selectedSeg = segments[s];
+            if (highlight.block === selectedSeg.block
+                && highlight.end > selectedSeg.start && highlight.start < selectedSeg.end) {
+              selectedHighlights.push(highlight);
+              break;
+            }
+          }
+        }
+        if (selectedHighlights.length) {
+          // Mixed selection: an uncovered gap extends its adjacent highlighted
+          // group rather than creating a separate group. Prefer the left
+          // neighbour, so a gap between two different existing groups never
+          // bridges and merges those two groups into one.
+          for (var g = 0; g < uncovered.length; g++) {
+            var gap = uncovered[g];
+            var leftNeighbour = null, rightNeighbour = null;
+            for (var n = 0; n < selectedHighlights.length; n++) {
+              var near = selectedHighlights[n];
+              if (near.block !== gap.block) continue;
+              if (near.end === gap.start && !leftNeighbour) leftNeighbour = near;
+              if (near.start === gap.end && !rightNeighbour) rightNeighbour = near;
+            }
+            if (leftNeighbour) gap.hid = leftNeighbour.hid;
+            else if (rightNeighbour) gap.hid = rightNeighbour.hid;
+            else gap.hid = newHighlightId();
+          }
+        } else {
+          // No highlighted part is selected, so this is an ordinary new
+          // highlight: keep it separate even if it happens to touch an
+          // existing highlight outside the selection.
+          var runHid = '';
+          for (var g2 = 0; g2 < uncovered.length; g2++) {
+            var newGap = uncovered[g2];
+            if (newGap.full) {
+              if (!runHid) runHid = newHighlightId();
+              newGap.hid = runHid;
+            } else {
+              newGap.hid = newHighlightId();
+              runHid = '';
+            }
           }
         }
         readingHighlights = mergeReadingHighlights(readingHighlights.concat(uncovered));
