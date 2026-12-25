@@ -523,6 +523,11 @@ html[lang^="zh"] main.book :is(blockquote,li,td,th,figcaption) p{text-indent:0}
 mark.reading-highlight{cursor:pointer}
 mark.reading-highlight:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media print{mark.reading-highlight{cursor:auto}}
+/* Text-node fragments of one highlight (for example around an italic <em>)
+   meet without rounded notches; the outer ends and line-wrapped fragments
+   keep the shared 2px radius. */
+mark.reading-highlight.is-highlight-join-left{border-top-left-radius:0;border-bottom-left-radius:0}
+mark.reading-highlight.is-highlight-join-right{border-top-right-radius:0;border-bottom-right-radius:0}
 
 /* Note inputs share the rounded input-selection overlay used by the search
    field. The native textarea selection is hidden only while that overlay is
@@ -544,18 +549,75 @@ html[data-reading-font="kai"]{--search-head-text-dy:.05em;--note-head-text-dy:.0
 /* Menu opened by clicking a highlighted passage. It reuses the circular
    selection-menu cards and their entrance/exit rhythm. */
 .highlight-menu{z-index:96}
-.highlight-menu .highlight-menu-note{flex:none}
-.highlight-menu .highlight-menu-note.has-note{flex:0 1 auto;justify-content:flex-start;gap:.46em;min-width:0;width:auto;max-width:calc(100vw - 16px - 6 * (2.2em + .5rem) - 2px);padding:0 .88em 0 .78em;border-radius:999px}
-.highlight-menu .highlight-menu-note.has-note svg{flex:none;width:1em;height:1em}
+/* The note entry is one capsule: the summary button and, while the user is
+   deliberately removing the note, a trailing trash slot inside the same
+   border. The two parts highlight their own content separately; the capsule
+   edge follows the shared press rules below and is never held accent just
+   because the trash slot is open. The capsule never moves vertically. */
+.highlight-menu .highlight-menu-note{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;width:2.2em;height:2.2em;margin:0;padding:0;font-family:inherit;font-size:inherit;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);overflow:clip;transform-origin:center center;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+.highlight-menu .highlight-menu-note.has-note{flex:0 1 auto;justify-content:flex-start;gap:0;min-width:0;width:auto;max-width:calc(100vw - 16px - 6 * (2.2em + .5rem) - 2px);padding:0;border-radius:999px}
+.highlight-menu .highlight-note-open,.highlight-menu .highlight-note-trash{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;height:100%;margin:0;padding:0;font:inherit;line-height:1;color:inherit;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;-webkit-appearance:none;appearance:none;transition:color .22s ease}
+.highlight-menu .highlight-note-open{width:2.2em;min-width:0;overflow:hidden}
+.highlight-menu .highlight-menu-note.has-note .highlight-note-open{flex:0 1 auto;justify-content:flex-start;gap:.46em;width:auto;min-width:0;padding:0 .88em 0 .78em}
+.highlight-menu .highlight-menu-note.has-note .highlight-note-open{transition:color .22s ease,padding-right .44s cubic-bezier(.2,1.5,.32,1)}
+.highlight-menu .highlight-note-open svg{display:block;flex:none;width:1.25em;height:1.25em;pointer-events:none}
+.highlight-menu .highlight-menu-note.has-note .highlight-note-open svg{width:1em;height:1em}
+.highlight-menu .highlight-menu-note.has-note .highlight-note-trash svg{width:1.25em;height:1.25em}
+.highlight-menu .highlight-note-trash{width:0;min-width:0;overflow:hidden;opacity:0;pointer-events:none;transition:width .44s cubic-bezier(.2,1.5,.32,1),opacity .18s ease,color .22s ease}
+.highlight-menu .highlight-note-trash svg{display:block;flex:none;width:1.25em;height:1.25em;pointer-events:none}
+.highlight-menu.is-note-removing .highlight-note-trash{width:2.2em;opacity:1;pointer-events:auto}
+/* A compact note card has no note and therefore no trash action. Removing
+   the slot from layout (instead of letting its 2.2em -> 0 width transition
+   run) is essential: otherwise the flex container's centred pencil would be
+   pushed half that width to the left for the duration of the transition,
+   which showed up as the pencil jumping left at the end of the collapse. */
+.highlight-menu .highlight-menu-note:not(.has-note) .highlight-note-trash{display:none}
+/* The trash icon sits exactly as far from the preview text as the pencil
+   icon does on the left (.46em): the preview's trailing .88em padding is
+   given up while the slot opens, and the icon is centred in its 2.2em slot
+   ((2.2em - 1.25em) / 2 = .475em). */
+.highlight-menu.is-note-removing .highlight-menu-note.has-note .highlight-note-open{padding-right:0}
+.highlight-menu .highlight-note-open:focus-visible,.highlight-menu .highlight-note-trash:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:999px}
+/* While the note capsule collapses after the trash removed its note, the
+   preview text and trash fade out. The note pencil never disappears: the
+   same-size copy shown here starts exactly over the original pencil and is
+   carried (translate + scale, both from the shared baked shape spring) to
+   the compact button's centred 1.25em pencil, ending pixel-aligned with the
+   rebuilt card. JS drives width and the copy's transform; these rules only
+   place the copy and keep the old pencil hidden behind it. */
+.highlight-menu .highlight-menu-note.is-collapsing .highlight-note-open,
+.highlight-menu .highlight-menu-note.is-collapsing .highlight-note-trash{pointer-events:none}
+.highlight-menu .highlight-note-collapse-mark{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);opacity:1;pointer-events:none;transform-origin:center center}
+.highlight-menu .highlight-note-collapse-mark svg{display:block;width:100%;height:100%}
+/* Hover and press colour only the part actually under the pointer: the
+   pencil with its preview text, or the trash icon. The wrapper stays in the
+   resting content colour so the two parts never light up together. */
+.highlight-menu .highlight-menu-note.has-note:hover,
+.highlight-menu .highlight-menu-note.has-note:active,
+.highlight-menu .highlight-menu-note.has-note.is-pressing,
+.highlight-menu .highlight-menu-note.has-note.is-releasing{color:var(--ink-soft)}
+.highlight-menu .highlight-note-open.is-note-part-pressing,
+.highlight-menu .highlight-note-trash.is-note-part-pressing{color:var(--accent)}
+/* The capsule's own edge is the ordinary menu-card feedback: accent only
+   while pressed inside the card, plain line while pressed with the pointer
+   dragged outside (desktop), and plain line again once released. */
+.highlight-menu .highlight-menu-note.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.94))}
+.highlight-menu .highlight-menu-note.is-pressing.is-press-outside{border-color:var(--line)}
+@media (prefers-reduced-motion:no-preference){
+  .highlight-menu .highlight-menu-note.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+}
 .highlight-menu .highlight-menu-note .note-strip-text{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;font-size:1em;line-height:1.2;text-align:left}
 .highlight-menu .highlight-menu-note.has-note .note-strip-text{text-overflow:clip}
-.highlight-menu .highlight-menu-note.has-note:active,
-.highlight-menu .highlight-menu-note.has-note.is-pressing{color:var(--accent)}
 @media (hover:hover) and (pointer:fine){
   .highlight-menu button:hover{color:var(--accent)}
   .reading-select-menu .selection-note-button:hover{color:var(--accent)}
-  .highlight-menu .highlight-menu-note.has-note:hover{color:var(--accent)}
 }
+/* When the selected text is already a highlighted group, the selection
+   toolbar's note card shows the same preview pill as the highlight menu's
+   card: same height, paddings, gap and 1em pencil as the highlight pill. */
+.reading-select-menu .selection-note-button.has-note{flex:0 1 auto;justify-content:flex-start;gap:.46em;min-width:0;width:auto;max-width:calc(100vw - 16px - 6 * (2.2em + .5rem) - 2px);padding:0 .88em 0 .78em;border-radius:999px}
+.reading-select-menu .selection-note-button.has-note svg{flex:none;width:1em;height:1em}
+.reading-select-menu .selection-note-button .note-strip-text{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;font-size:1em;line-height:1.2;text-align:left}
 .highlight-menu.is-note-leaving{pointer-events:none}
 .highlight-menu.is-note-leaving button{animation:text-menu-button-out .16s ease-in both}
 
@@ -732,7 +794,8 @@ html.is-press-dragging .note-composer.is-press-dragging-target .note-composer-in
 }
 
 @media (prefers-reduced-motion:reduce){
-  .note-composer,.note-preview,.note-composer-input,.note-composer-scroll-thumb,.note-save-status,.note-editor-icon-button,.note-editor-done,.note-confirm-actions button,.note-editor > *,.note-confirm-card > *,.note-editor-backdrop{transition:none!important}
+  .note-composer,.note-preview,.note-composer-input,.note-composer-scroll-thumb,.note-save-status,.note-editor-icon-button,.note-editor-done,.note-confirm-actions button,.note-editor > *,.note-confirm-card > *,.note-editor-backdrop,.highlight-menu-note,.highlight-note-open,.highlight-note-trash,.highlight-note-trash svg{transition:none!important}
+  .highlight-menu.is-note-resizing{transition:none!important}
   .note-composer.is-closing,.highlight-menu.is-note-leaving button,.note-confirm-layer.is-closing .note-confirm-card,.note-editor-layer.is-entering .note-editor,.note-editor-layer.is-closing .note-editor,.note-editor-layer.is-open .note-editor,.note-editor-layer.is-open.is-closing .note-editor{animation:none!important}
   .note-preview{translate:none!important;scale:1!important}
 }
@@ -798,386 +861,6 @@ html[data-theme="dark"]{
   --line-strong:rgba(216,212,203,.3);
   --surface:#1d1c19;
   --card-shadow:0 2px 4px rgba(0,0,0,.5),0 4px 10px -2px rgba(0,0,0,.36),0 14px 30px -16px rgba(0,0,0,.7);
-}
-</style>
-<style id="mobile-search-sample-style">
-/* 正文搜索：顶部输入条、桌面左侧结果抽屉、触摸设备平铺结果列表。 */
-.book-search-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.book-search-form{position:fixed;top:.615rem;left:calc(.615rem + 1.804rem + .55rem);z-index:20;display:flex;align-items:center;box-sizing:border-box;width:clamp(12.5rem,16vw,17rem);height:1.804rem;margin:0;padding:0 .12rem 0 0;font-family:inherit;font-size:.82rem;line-height:1.2;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);transition:border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-.book-search-icon{position:absolute;top:50%;left:.82rem;display:block;width:1rem;height:1rem;color:var(--ink-soft);transform:translateY(-50%);pointer-events:auto;transition:color .22s ease}
-.book-search-icon *{pointer-events:none}
-.book-search-input{box-sizing:border-box;width:100%;height:100%;min-width:0;margin:0;padding:0 1.95rem 0 2.15rem;font:inherit;line-height:1.2;color:var(--ink-soft);caret-color:var(--ink-soft);-webkit-user-select:text;user-select:text;background:transparent;border:0;border-radius:999px;outline:0;-webkit-appearance:none;appearance:none;transition:color .22s ease,caret-color .22s ease}
-.book-search-input::placeholder{color:var(--ink-marker);opacity:1;text-overflow:ellipsis}
-.book-search-input::-webkit-search-decoration,.book-search-input::-webkit-search-cancel-button,.book-search-input::-webkit-search-results-button{-webkit-appearance:none;display:none}
-.book-search-form:has(.book-search-input:focus){border-color:var(--accent)}
-.book-search-form.is-pressing{border-color:var(--accent);transform:scale(var(--press-scale,.985))}
-.book-search-form.is-pressing.is-press-outside{border-color:var(--line)}
-.book-search-clear{position:absolute;top:0;right:.1rem;display:flex;align-items:center;justify-content:center;width:1.8rem;height:100%;margin:0;padding:0;font:inherit;line-height:1;color:var(--ink-soft);background:transparent;border:0;border-radius:999px;cursor:pointer;transition:color .22s ease}
-.book-search-clear[hidden]{display:none}
-.book-search-clear svg{display:block;width:.82rem;height:.82rem;pointer-events:none}
-.book-search-results{position:fixed;top:calc(.615rem + 1.804rem + .65rem);bottom:.615rem;left:.615rem;z-index:19;display:flex;flex-direction:column;box-sizing:border-box;width:calc(1.804rem + .55rem + clamp(12.5rem,16vw,17rem));margin:0;padding:0;font-family:inherit;font-size:.9rem;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow);overflow:hidden;animation:book-search-drawer-in .2s cubic-bezier(.2,.7,.2,1) both}
-.book-search-results[hidden]{display:none}
-.book-search-results.is-closing{animation:book-search-drawer-out .2s cubic-bezier(.2,.7,.2,1) both;pointer-events:none}
-@keyframes book-search-drawer-in{from{opacity:0;transform:translateX(-.6rem)}to{opacity:1;transform:translateX(0)}}
-@keyframes book-search-drawer-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-.6rem)}}
-@keyframes book-search-panel-in{from{opacity:0;transform:translateY(-.35rem)}to{opacity:1;transform:translateY(0)}}
-@keyframes book-search-panel-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-.35rem)}}
-.book-search-head{display:contents}
-.book-search-summary{display:block;min-width:0;margin:0 0 .35rem;padding:0 2.4rem 0 .65rem;color:var(--ink-soft);font-size:.78rem;line-height:1.5;letter-spacing:.01em;text-align:left}
-.book-search-close{position:absolute;top:calc(.615rem - 1px);right:calc(.615rem - 1px);z-index:2;display:none;align-items:center;justify-content:center;width:1.804rem;height:1.804rem;margin:0;padding:0;font:inherit;font-size:.82rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-.book-search-close svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
-.book-search-close:focus-visible,.book-search-result:focus-visible{outline-offset:-2px}
-.book-search-scroll{flex:1 1 auto;min-height:0;padding:.95rem .65rem .35rem;overflow-y:auto;overscroll-behavior:contain}
-.book-search-scrollbar{display:none;position:absolute;top:10px;right:2px;bottom:10px;z-index:1;width:10px;touch-action:none}
-.book-search-scrollbar[hidden]{display:none}
-.book-search-scrollbar-thumb{position:absolute;top:0;left:0;box-sizing:border-box;width:100%;min-height:28px;border:3px solid transparent;border-radius:999px;background-color:var(--line);background-clip:content-box;cursor:pointer;transition:background-color .22s ease,scale .12s cubic-bezier(.4,0,.2,1);touch-action:none}
-.book-search-scrollbar-thumb:hover,.book-search-scrollbar-thumb.is-dragging,.book-search-scrollbar-thumb.is-pressing{background-color:var(--accent)}
-.book-search-scrollbar-thumb.is-pressing{scale:.94}
-@media (hover:hover) and (pointer:fine){
-  .book-search-form:hover .book-search-icon{color:var(--accent)}
-  .book-search-form:hover .book-search-input{color:var(--accent);caret-color:var(--accent)}
-  .book-search-form:has(.book-search-clear:hover) .book-search-icon{color:var(--ink-soft)}
-  .book-search-form:has(.book-search-clear:hover) .book-search-input{color:var(--ink-soft);caret-color:var(--ink-soft)}
-  .book-search-clear:hover{color:var(--accent)}
-  .book-search-close:hover{color:var(--accent);border-color:var(--accent)}
-}
-.book-search-form.is-field-pressing .book-search-icon,
-.book-search-form.is-field-pressing:has(.book-search-clear:hover) .book-search-icon{color:var(--accent)}
-.book-search-form.is-field-pressing .book-search-input,
-.book-search-form.is-field-pressing:has(.book-search-clear:hover) .book-search-input{color:var(--accent);caret-color:var(--accent)}
-.book-search-form.is-clear-pressing .book-search-clear{color:var(--accent)}
-.book-search-form.is-clear-pressing .book-search-icon{color:var(--ink-soft)}
-.book-search-form.is-clear-pressing .book-search-input{color:var(--ink-soft);caret-color:var(--ink-soft)}
-.book-search-list{list-style:none;margin:0;padding:0}
-.book-search-item{margin:0;padding:.24rem 0}
-.book-search-result{display:block;box-sizing:border-box;width:100%;margin:0;padding:.55rem .65rem .6rem;font:inherit;color:inherit;text-align:left;background:transparent;border:1px solid transparent;border-radius:11px;cursor:pointer;transition:background-color .22s ease,border-color .22s ease,color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-@media (hover:hover) and (pointer:fine){
-  .book-search-result:hover,
-  .book-search-result:hover .book-search-context,
-  .book-search-result:hover .book-search-count,
-  .book-search-result:hover .book-search-snippet{color:var(--accent)}
-  .book-search-result:hover{background:var(--surface);border-color:var(--line);box-shadow:var(--card-shadow)}
-  .book-search-result.is-active{background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
-  .book-search-result.is-pressing,
-  .book-search-result.is-pressing .book-search-context,
-  .book-search-result.is-pressing .book-search-count,
-  .book-search-result.is-pressing .book-search-snippet{color:var(--accent)}
-  .book-search-result:active,
-  .book-search-result.is-pressing{background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow);transform:scale(var(--press-scale,.988))}
-  .book-search-result.is-pressing.is-press-outside:not(.is-active){border-color:transparent}
-}
-.book-search-context,.book-search-count,.book-search-snippet{transition:color .22s ease}
-.book-search-meta{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;margin:0 0 .18rem}
-.book-search-context{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink-soft);font-size:.71rem;line-height:1.5;letter-spacing:.015em}
-.book-search-count{flex:none;white-space:nowrap;color:var(--ink-soft);font-size:.69rem;line-height:1.5;font-variant-numeric:tabular-nums}
-.book-search-count[hidden],.book-search-context[hidden]{display:none}
-.book-search-snippet{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--ink);font-size:.88rem;line-height:1.62;overflow-wrap:anywhere}
-.book-search-snippet mark{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 26%,transparent);border-radius:2px;padding:0}
-.book-search-hit{color:inherit;background:rgba(180,140,90,.28);background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-@media (max-width:34em),(hover:none) and (pointer:coarse){
-  .book-search::before{content:"";position:fixed;top:var(--vv-top,0px);right:0;left:0;z-index:9;height:calc(.615rem + 1.804rem + .615rem);background:var(--paper);opacity:0;pointer-events:none;transition:opacity .18s ease-out}
-  .book-search.is-open::before{opacity:1}
-  .book-search.is-open.is-closing::before{opacity:0;transition-timing-function:ease-in}
-  .book-search-form,.book-search-input,.book-search-clear{touch-action:none}
-  .book-search-form{left:calc(.615rem + 1.804rem + .55rem + max(0px, (100vw - 5.938rem - 26rem) / 2));top:calc(.615rem + var(--vv-top,0px));width:min(26rem,calc(100vw - 5.938rem));height:1.804rem;padding-right:.12rem;font-size:.82rem;transform:none}
-  .book-search-results{top:calc(.615rem + 1.804rem + .615rem + var(--vv-top,0px));right:0;bottom:auto;left:0;width:auto;height:calc(var(--vv-height,100vh) - .615rem - 1.804rem - .615rem);max-height:none;padding:0;background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;animation:book-search-panel-in .18s ease-out both}
-  .book-search-results.is-closing{animation:book-search-panel-out .18s ease-in both;pointer-events:none}
-  .book-search-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;box-sizing:border-box;margin:0 -.5rem .35rem;padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:inset 0 12px 16px -10px rgba(70,58,36,.34),inset 0 3px 6px -2px rgba(70,58,36,.18)}
-  html[data-theme="dark"] .book-search-head{box-shadow:inset 0 12px 16px -10px rgba(0,0,0,.62),inset 0 3px 6px -2px rgba(0,0,0,.4)}
-  .book-search-summary{flex:1;margin:0;padding:0;translate:0 var(--search-head-text-dy,0px)}
-  .book-search-close,.book-search-close:hover{position:static;display:flex;width:1.804rem;height:1.804rem;color:var(--ink-soft);background:transparent;border-color:transparent;box-shadow:none}
-  .book-search-close:active,.book-search-close.is-close-pressed,.book-search-close.is-close-pressed:hover{color:var(--accent);background:transparent;border-color:transparent;box-shadow:none}
-  .book-search-close svg{width:1.25em;height:1.25em}
-  .book-search-scroll{box-sizing:border-box;width:100%;max-width:42rem;margin:0 auto;padding:0 .5rem .1rem;scrollbar-gutter:auto}
-  .book-search-item{padding:0}
-  .book-search-result:hover,.book-search-result.is-active,.book-search-result.is-active:hover,.book-search-result:active,.book-search-result.is-pressing{background:transparent;border-color:transparent;box-shadow:none;transform:none}
-}
-@media (hover:hover) and (pointer:fine){
-  .book-search-scroll{scrollbar-width:none;-ms-overflow-style:none}
-  .book-search-scroll::-webkit-scrollbar{display:none;width:0;height:0}
-  .book-search-scrollbar{display:block}
-}
-@media (hover:hover) and (pointer:fine) and (max-width:34em){
-  .book-search-scrollbar{top:calc(44px + .6rem + 1px + 2px);right:0;bottom:2px}
-  .book-search-close:hover{color:var(--accent)}
-}
-@media (hover:hover) and (pointer:fine) and (min-width:34.01em){
-  .book-search-results{transition:scale .12s cubic-bezier(.4,0,.2,1)}
-  .book-search-results.is-pressing{scale:var(--press-scale,.992)}
-}
-@keyframes book-search-bar-in{
-  0%{opacity:0;scale:.9;transform-origin:calc(50vw - 2.969rem - max(0px, (100vw - 8.152rem - 26rem) / 2)) 50%}
-  8%{opacity:.294;scale:.9252}
-  16%{opacity:.538;scale:.953}
-  24%{opacity:.73;scale:.9783}
-  32%{opacity:.87;scale:.998}
-  40%{opacity:.96;scale:1.0111}
-  48%{opacity:.998;scale:1.0179}
-  54%{opacity:1;scale:1.0196}
-  60%{scale:1.019}
-  67%{scale:1.0164}
-  74%{scale:1.0126}
-  81%{scale:1.0085}
-  88%{scale:1.0046}
-  94%{scale:1.0019}
-  100%{opacity:1;scale:1;transform-origin:calc(50vw - 2.969rem - max(0px, (100vw - 8.152rem - 26rem) / 2)) 50%}
-}
-@media (hover:none) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
-  html.mobile-toolbar-pending .book-search-form{opacity:0;visibility:hidden;pointer-events:none}
-  html:not(.mobile-toolbar-pending) .book-search-form{animation:book-search-bar-in .44s linear backwards}
-}
-@media (prefers-reduced-motion:reduce){
-  .book-search-form,.book-search-icon,.book-search-input,.book-search-context,.book-search-count,.book-search-snippet,.book-search-clear,.book-search-close,.book-search-results,.book-search-result,.book-search-scrollbar-thumb{transition:none}
-  .book-search::before{transition:none}
-  .book-search-results,.book-search-results.is-closing{animation:none}
-}
-@media print{
-  .book-search{display:none!important}
-  .book-search-hit{color:inherit!important;background:transparent!important}
-}
-
-@media (prefers-reduced-motion:no-preference){
-  .book-search-form.is-releasing{transition:border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-  .book-search-result.is-releasing{transition:background-color .22s ease,border-color .22s ease,color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-  .book-search-results.is-releasing{transition:scale .4s cubic-bezier(.2,1.8,.35,1)}
-}
-
-/* Index-page search: the library home page searches authors, author index
-   pages search the books listed on that page.  The search bar, result
-   drawer/flat sheet, scrollbar and press feedback borrow every rule from
-   the in-book search stylesheet. */
-/* The root index has no back button: the bar keeps its left inset at the
-   page edge and stretches right to the same right edge as every other page's
-   search bar, so it ends at the same distance from the options card. */
-.book-search[data-search-kind="authors"] .book-search-form{left:.615rem;width:calc(clamp(12.5rem,16vw,17rem) + 1.804rem + .55rem)}
-@media (max-width:34em),(hover:none) and (pointer:coarse){
-  .book-search[data-search-kind="authors"] .book-search-form{left:calc(.615rem + max(0px, (100vw - 5.798rem - 26rem) / 2));width:calc(min(26rem,calc(100vw - 5.938rem)) + 1.804rem + .55rem + max(0px, (100vw - 5.938rem - 26rem) / 2) - max(0px, (100vw - 5.798rem - 26rem) / 2))}
-}
-/* A result is a complete author name or book title, never a clipped snippet. */
-.book-search[data-search-kind] .book-search-snippet{display:block;overflow:visible;-webkit-line-clamp:unset}
-</style>
-<style id="mobile-note-sample-style">
-/* Reading notes: clickable highlights, the note entry, the composer, the
-   expanded editor, hover previews and a destructive confirmation. The colours,
-   radii, shadows and type scale come from the shared reading theme. */
-mark.reading-highlight{cursor:pointer}
-mark.reading-highlight:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media print{mark.reading-highlight{cursor:auto}}
-
-/* Note inputs share the rounded input-selection overlay used by the search
-   field. The native textarea selection is hidden only while that overlay is
-   active; the overlay lives inside the note card so it follows its transforms. */
-html.has-input-selection .note-composer-input::selection{background:transparent!important;color:inherit!important}
-html.has-input-selection .note-composer-input::-moz-selection{background:transparent!important;color:inherit!important}
-html.has-input-selection .note-editor-input::selection{background:transparent!important;color:inherit!important}
-html.has-input-selection .note-editor-input::-moz-selection{background:transparent!important;color:inherit!important}
-.note-composer .input-selection-overlay,.note-editor .input-selection-overlay{position:absolute;z-index:30}
-
-/* Optical vertical centring for the flat search/note header labels. Flex
-   centres the line boxes, but CJK ink sits a little high inside them; these
-   em offsets are calibrated per reading font (default Song; 黑 and 楷 differ).
-   Old uses the same offsets as Song. Only the flat mobile headers read them. */
-html{--search-head-text-dy:.07em;--note-head-text-dy:.142em}
-html[data-reading-font="hei"]{--note-head-text-dy:.07em}
-html[data-reading-font="kai"]{--search-head-text-dy:.05em;--note-head-text-dy:.05em}
-
-/* Menu opened by clicking a highlighted passage. It reuses the circular
-   selection-menu cards and their entrance/exit rhythm. */
-.highlight-menu{z-index:96}
-.highlight-menu .highlight-menu-note{flex:none}
-.highlight-menu .highlight-menu-note.has-note{flex:0 1 auto;justify-content:flex-start;gap:.46em;min-width:0;width:auto;max-width:calc(100vw - 16px - 6 * (2.2em + .5rem) - 2px);padding:0 .88em 0 .78em;border-radius:999px}
-.highlight-menu .highlight-menu-note.has-note svg{flex:none;width:1em;height:1em}
-.highlight-menu .highlight-menu-note .note-strip-text{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;font-size:1em;line-height:1.2;text-align:left}
-.highlight-menu .highlight-menu-note.has-note .note-strip-text{text-overflow:clip}
-.highlight-menu .highlight-menu-note.has-note:active,
-.highlight-menu .highlight-menu-note.has-note.is-pressing{color:var(--accent)}
-@media (hover:hover) and (pointer:fine){
-  .highlight-menu button:hover{color:var(--accent)}
-  .reading-select-menu .selection-note-button:hover{color:var(--accent)}
-  .highlight-menu .highlight-menu-note.has-note:hover{color:var(--accent)}
-}
-.highlight-menu.is-note-leaving{pointer-events:none}
-.highlight-menu.is-note-leaving button{animation:text-menu-button-out .16s ease-in both}
-
-/* Inserting or removing the note button between the highlighter and the
-   remaining text-action cards uses one shared spring for the button's
-   occupied width and the menu's compensating horizontal shift. The
-   highlighter and the following cards therefore travel symmetrically with a
-   visible overshoot and rebound, while the toolbar's centre stays fixed. */
-.reading-select-menu.is-note-resizing{transition:left .44s cubic-bezier(.2,1.5,.32,1),top .3s cubic-bezier(.2,.9,.3,1)}
-.reading-select-menu.is-note-resizing .selection-note-button{transition:width .44s cubic-bezier(.2,1.5,.32,1),margin-right .44s cubic-bezier(.2,1.5,.32,1),opacity .2s ease,scale .44s cubic-bezier(.2,1.5,.32,1),visibility 0s linear 0s}
-.reading-select-menu.is-note-resizing .selection-note-button.is-collapsed{transition:width .44s cubic-bezier(.2,1.5,.32,1),margin-right .44s cubic-bezier(.2,1.5,.32,1),opacity .2s ease,scale .44s cubic-bezier(.2,1.5,.32,1),visibility 0s linear .44s}
-.reading-select-menu.is-note-resizing.is-edge-pinned,.reading-select-menu.is-note-resizing.is-edge-releasing{transition:left .44s cubic-bezier(.2,1.5,.32,1),top 0s}
-
-/* The locate card joins and leaves the same toolbar with the same spring as
-   the note card: it collapses its width and cancelling margin symmetrically
-   instead of disappearing with display:none. The toolbar's left edge uses the
-   identical spring so every other card moves around the fixed centre. */
-.text-select-menu .selection-locate-button{transition:color .22s ease,border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1),width .44s cubic-bezier(.2,1.5,.32,1),margin-right .44s cubic-bezier(.2,1.5,.32,1),border-width .44s cubic-bezier(.2,1.5,.32,1),opacity .2s ease,scale .44s cubic-bezier(.2,1.5,.32,1),visibility 0s linear 0s}
-.text-select-menu .selection-locate-button.is-collapsed{transition:color .22s ease,border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1),width .44s cubic-bezier(.2,1.5,.32,1),margin-right .44s cubic-bezier(.2,1.5,.32,1),border-width .44s cubic-bezier(.2,1.5,.32,1),opacity .2s ease,scale .44s cubic-bezier(.2,1.5,.32,1),visibility 0s linear .44s}
-
-/* One note card on desktop. It starts as a short pill, widens with its text
-   to 30rem, then keeps its top/left anchor and grows downward line by line
-   inside that width. The same icon and the first text line keep their screen
-   positions through the change; only the card geometry and radius change.
-   Width growth uses .24s; height/mode changes use the shared .44s spring. */
-.note-composer{position:absolute;top:0;left:0;z-index:96;display:flex;align-items:flex-start;box-sizing:border-box;width:min(11rem,calc(100vw - 16px));height:2.2em;margin:0;padding:0;font-family:inherit;font-size:.82rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);translate:-50% 0;overflow:clip;transform-origin:center center;transition:width .24s cubic-bezier(.22,.8,.3,1),height .24s cubic-bezier(.22,.8,.3,1),left .34s cubic-bezier(.2,1.45,.35,1),top .24s cubic-bezier(.22,.8,.3,1),transform .12s cubic-bezier(.4,0,.2,1),border-radius .24s ease,border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-.note-composer.is-edge-pinned{position:fixed;transition:width .24s cubic-bezier(.22,.8,.3,1),height .24s cubic-bezier(.22,.8,.3,1),left .34s cubic-bezier(.2,1.45,.35,1),top 0s,transform .12s cubic-bezier(.4,0,.2,1),border-radius .24s ease,border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-.note-composer.is-edge-releasing{transition:width .24s cubic-bezier(.22,.8,.3,1),height .24s cubic-bezier(.22,.8,.3,1),left .34s cubic-bezier(.2,1.45,.35,1),top 0s,transform .12s cubic-bezier(.4,0,.2,1),border-radius .24s ease,border-color .22s ease,box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-.note-width-mirror{position:absolute!important;left:-9999px!important;top:-9999px!important;visibility:hidden!important;white-space:pre;pointer-events:none!important}
-.note-composer.is-box-morphing,.note-composer.is-box-morphing *{transition:none!important}
-.note-composer.is-multiline{border-radius:18px}
-.note-composer[hidden]{display:none}
-.note-composer-inner{display:flex;align-items:flex-start;box-sizing:border-box;flex:1 1 auto;width:100%;min-width:0;padding:0 .1rem 0 0}
-.note-composer-input{flex:1 1 auto;min-width:0;width:100%;height:calc(2.2em - 2px);box-sizing:border-box;margin:0;padding:calc(.225em - 1px) calc(.6em + 1px) calc(.225em - 1px) calc(.6em + .1rem + 1px);font:inherit;line-height:1.75;color:var(--ink-soft);caret-color:var(--ink-soft);background:transparent;border:0;border-radius:0;outline:0;resize:none;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-appearance:none;appearance:none;touch-action:none;transition:color .22s ease,caret-color .22s ease}
-.note-composer-input::-webkit-scrollbar{display:none;width:0;height:0}
-.note-composer-input::placeholder{color:var(--ink-marker);opacity:1;text-overflow:ellipsis}
-.note-composer.is-multiline .note-composer-input{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:hidden}
-.note-composer.is-scrollable .note-composer-input{overflow-y:auto}
-.note-composer-scrollbar{position:absolute;top:10px;right:2px;bottom:10px;z-index:1;width:10px;background:transparent;opacity:0;pointer-events:none;cursor:pointer;touch-action:none;transition:opacity .18s ease}
-.note-composer.is-scrollable.is-scrollbar-ready .note-composer-scrollbar{opacity:1;pointer-events:auto}
-.note-composer-scroll-thumb{position:absolute;left:0;top:0;box-sizing:border-box;width:100%;height:28px;min-height:28px;border:3px solid transparent;border-radius:999px;background-color:var(--line);background-clip:content-box;pointer-events:none;transition:background-color .22s ease,scale .12s cubic-bezier(.4,0,.2,1)}
-.note-composer-scrollbar:hover .note-composer-scroll-thumb,.note-composer-scroll-thumb.is-dragging,.note-composer-scroll-thumb.is-pressing{background-color:var(--accent)}
-.note-composer-scroll-thumb.is-pressing{scale:.94}
-.note-composer:focus-within{border-color:var(--accent)}
-.note-composer.is-field-pressing{border-color:var(--accent)}
-.note-composer.is-field-pressing .note-composer-input{color:var(--accent);caret-color:var(--accent)}
-.note-composer.is-pressing.is-press-outside{border-color:var(--line)}
-.note-composer.is-pressing.is-press-outside:focus-within{border-color:var(--accent)}
-.note-composer.is-closing{animation:note-pill-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
-@keyframes note-pill-out{0%{opacity:1;translate:-50% 0;scale:1}100%{opacity:0;translate:-50% -7px;scale:.86}}
-@media (hover:hover) and (pointer:fine){
-  .note-composer:hover .note-composer-input{color:var(--accent);caret-color:var(--accent)}
-}
-.note-composer.is-pressing{user-select:none;border-color:var(--accent);transform:scale(var(--press-scale,.985))}
-.note-composer.is-pressing .note-composer-input{-webkit-user-select:text;user-select:text}
-html.is-press-dragging .note-composer.is-press-dragging-target .note-composer-input{pointer-events:auto!important}
-@media (prefers-reduced-motion:no-preference){
-  .note-composer.is-releasing{transition:border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
-}
-
-/* Hover preview (fine pointers only). It is a quiet reading surface; the note
-   itself can be edited by clicking its highlight. */
-.note-preview{position:fixed;top:0;left:0;z-index:88;box-sizing:border-box;width:max-content;max-width:min(24rem,calc(100vw - 24px));margin:0;padding:.65rem .9rem .72rem;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.86rem;line-height:1.62;border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow);pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none;visibility:hidden;opacity:0;translate:0 4px;scale:.96;transition:opacity .2s cubic-bezier(.4,0,.8,.6),translate .2s cubic-bezier(.4,0,.8,.6),scale .2s cubic-bezier(.4,0,.8,.6),visibility 0s linear .2s}
-.note-preview[hidden]{display:none}
-.note-preview.is-visible{visibility:visible;opacity:1;translate:0 0;scale:1;pointer-events:auto;transition:opacity .18s ease,translate .22s cubic-bezier(.2,.9,.3,1),scale .22s cubic-bezier(.2,.9,.3,1),visibility 0s linear 0s}
-.note-preview.is-visible.is-pressing{transform:scale(var(--press-scale,.992));transition:transform .12s cubic-bezier(.4,0,.2,1),opacity .18s ease,translate .22s cubic-bezier(.2,.9,.3,1),scale .22s cubic-bezier(.2,.9,.3,1),visibility 0s linear 0s}
-.note-preview.is-visible.is-releasing{transform:none;transition:transform .4s cubic-bezier(.2,1.8,.35,1),opacity .18s ease,translate .22s cubic-bezier(.2,.9,.3,1),scale .22s cubic-bezier(.2,.9,.3,1),visibility 0s linear 0s}
-.note-preview-label{display:flex;align-items:center;gap:.38em;margin:0 0 .2rem;color:var(--ink-marker);font-size:.72rem;line-height:1.4;letter-spacing:.02em}
-.note-preview-label svg{display:block;width:1em;height:1em}
-.note-preview-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:10;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
-
-/* Destructive confirmation for removing a highlight that carries a note.
-   The menu itself widens in place into one horizontal strip: warning icon,
-   the note it would remove, then keep / delete icon cards. No dimming, no
-   full-screen layer, no sentence. */
-.note-confirm-layer{position:fixed;top:0;left:0;z-index:120;width:100%;height:100%;pointer-events:none}
-.note-confirm-layer[hidden]{display:none}
-.note-confirm-scrim{display:none}
-.note-confirm-layer.is-closing{pointer-events:none}
-.note-confirm-card{position:absolute;z-index:1;top:0;left:0;display:flex;align-items:center;gap:.5em;box-sizing:border-box;width:auto;max-width:calc(100vw - 16px);height:calc(2.2em + 2px);margin:0;padding:0 .12em 0 .72em;background:var(--surface);color:var(--ink-soft);font-family:inherit;font-size:.82rem;line-height:1;border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);pointer-events:auto;transform-origin:center center;overflow:hidden}
-.note-confirm-card > *{transition:opacity .2s ease}
-.note-confirm-card.is-morphing{pointer-events:none}
-.note-confirm-card.is-morphing > *{opacity:0!important;transition:none!important}
-.note-confirm-layer.is-closing .note-confirm-card{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both}
-.note-confirm-alert{display:flex;align-items:center;justify-content:center;flex:none;width:1.2em;height:1.2em;color:var(--ink-soft)}
-.note-confirm-alert svg{display:block;width:1.05em;height:1.05em}
-.note-confirm-note{display:flex;align-items:center;gap:.38em;min-width:0;flex:0 1 auto;color:var(--ink-marker);color:color-mix(in srgb,var(--ink-soft) 76%,var(--surface));font-size:1em;line-height:1.2}
-.note-confirm-note[hidden]{display:none}
-.note-confirm-note-icon{display:flex;align-items:center;flex:none}
-.note-confirm-note-icon svg{display:block;width:1em;height:1em}
-.note-confirm-snippet{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.note-confirm-actions{display:flex;align-items:center;gap:.5em;margin:0 0 0 .05em;flex:none}
-.note-confirm-actions button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:2.2em;height:2.2em;margin:0;padding:0;font-family:inherit;font-size:1em;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1)}
-.note-confirm-actions button svg{display:block;width:1.25em;height:1.25em;pointer-events:none}
-@media (hover:hover) and (pointer:fine){
-  .note-confirm-actions button:hover{color:var(--accent)}
-}
-
-/* Expanded editor. On desktop it is a non-modal, centred card with no dimming
-   surface; on touch it fills the visual viewport so the on-screen keyboard
-   never hides it. */
-.note-editor-layer{position:fixed;top:0;left:0;z-index:110;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:100%;padding:1.25rem;pointer-events:none}
-.note-editor-layer[hidden]{display:none}
-.note-editor-scrim{display:none}
-.note-editor-layer.is-closing{pointer-events:none}
-.note-editor{position:relative;z-index:1;display:flex;flex-direction:column;box-sizing:border-box;width:min(38rem,calc(100vw - 2rem));height:min(30rem,calc(100vh - 2rem));height:min(30rem,calc(100dvh - 2rem));max-width:100%;margin:0;padding:0;overflow:hidden;font-family:inherit;line-height:1.62;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-shadow);transform-origin:center center;pointer-events:auto}
-.note-editor > *{transition:opacity .2s ease}
-.note-editor.is-morphing{pointer-events:none;overflow:hidden}
-.note-editor.is-morphing > *{opacity:0!important;transition:none!important}
-.note-editor-layer.is-closing .note-editor{animation:text-menu-out .2s cubic-bezier(.4,0,.8,.6) both;pointer-events:none}
-.note-editor-head{flex:none;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;margin:0;padding:.72rem .85rem .65rem 1.2rem}
-.note-editor-mark{display:flex;align-items:center;justify-content:center;flex:none;width:1.75rem;height:1.75rem;color:var(--ink-soft)}
-.note-editor-mark svg{display:block;width:1.12rem;height:1.12rem}
-.note-editor-title{margin:0;font-size:.92rem;font-weight:700;line-height:1.4;letter-spacing:.03em;color:var(--ink-soft)}
-.note-editor-head-actions{display:flex;align-items:center;gap:.4rem;margin-left:auto}
-.note-editor-icon-button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.804rem;height:1.804rem;margin:0;padding:0;font-family:inherit;font-size:.82rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1)}
-.note-editor-icon-button svg{display:block;width:1em;height:1em;pointer-events:none}
-.note-editor-icon-button[hidden]{display:none}
-.note-editor-mobile-done{display:none!important}
-.note-editor-quote{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:.75rem 1.2rem .2rem;padding:.1em .35em;font-size:.82rem;line-height:1.62;color:var(--ink-soft);background:var(--reading-highlight);border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.note-editor-quote[hidden]{display:none}
-.note-editor-input{flex:1 1 auto;box-sizing:border-box;width:auto;min-height:6rem;margin:0;padding:.75rem 1.2rem .6rem;font:inherit;font-size:1rem;line-height:1.75;color:var(--ink);caret-color:var(--accent);background:transparent;border:0;border-radius:0;outline:0;resize:none;overflow-y:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
-.note-editor-input::placeholder{color:var(--ink-marker);opacity:1}
-.note-editor-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.75rem;box-sizing:border-box;margin:0;padding:.5rem .9rem .9rem 1.2rem}
-.note-editor-foot[hidden]{display:none}
-.note-save-status{min-width:0;margin:0;font-size:.74rem;line-height:1.4;color:var(--ink-marker);transition:color .22s ease}
-.note-save-status.is-error{color:var(--accent)}
-.note-editor-done{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:1.95rem;margin:0;padding:0 1.05rem;font-family:inherit;font-size:.82rem;line-height:1;color:var(--ink-soft);background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1)}
-@media (hover:hover) and (pointer:fine){
-  .note-editor-icon-button:hover{color:var(--accent)}
-  .note-editor-done:hover{color:var(--accent)}
-}
-.note-editor-icon-button:active,.note-editor-done:active,.note-confirm-actions button:active{color:var(--accent);border-color:var(--accent)}
-.note-editor-icon-button[hidden],.note-editor-done[hidden]{display:none}
-@media (prefers-reduced-motion:no-preference){
-  .note-editor-icon-button.is-releasing,.note-editor-done.is-releasing,.note-confirm-actions button.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1)}
-  .note-editor-icon-button.is-pressing,.note-editor-done.is-pressing,.note-confirm-actions button.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
-  .note-editor-icon-button.is-pressing.is-press-outside,.note-editor-done.is-pressing.is-press-outside,.note-confirm-actions button.is-pressing.is-press-outside{border-color:var(--line)}
-}
-.note-editor-input:focus-visible{outline:0}
-.note-editor-backdrop{display:none}
-
-/* Note editor on touch devices is a flat layer beneath the fixed top bar,
-   aligned with the in-book search results layer: the same top-bar paper
-   backing, the same header row with its inset top shadow and bottom line,
-   the same ghost close control, and the same .18s panel enter/exit. */
-@media (hover:none) and (pointer:coarse){
-  html.has-note-editor,html.has-note-editor body{overflow:hidden!important;overscroll-behavior:none}
-  html.has-note-editor .page-scrollbar{display:none}
-  .note-editor-backdrop{display:block;position:fixed;z-index:9;height:calc(.615rem + 1.804rem + .615rem);background:var(--paper);opacity:0;pointer-events:none;transition:opacity .18s ease-out}
-  .note-editor-backdrop.is-visible{opacity:1}
-  .note-editor-backdrop.is-visible.is-closing{opacity:0;transition-timing-function:ease-in}
-  .note-editor-backdrop[hidden]{display:none}
-  .note-editor-layer{display:block;padding:0;background:transparent}
-  .note-editor-scrim{display:none}
-  .note-editor{position:absolute;top:calc(.615rem + 1.804rem + .615rem);right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;max-height:none;min-height:0;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--paper);box-shadow:none;overflow:hidden}
-  .note-editor-layer.is-open .note-editor{animation:book-search-panel-in .18s ease-out both}
-  .note-editor-layer.is-open.is-closing .note-editor{animation:book-search-panel-out .18s ease-in both;pointer-events:none}
-  .note-editor-head{width:100%;max-width:42rem;margin:0 auto;min-height:calc(1.804rem + .6rem + 1px);padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:inset 0 12px 16px -10px rgba(70,58,36,.34),inset 0 3px 6px -2px rgba(70,58,36,.18)}
-  html[data-theme="dark"] .note-editor-head{box-shadow:inset 0 12px 16px -10px rgba(0,0,0,.62),inset 0 3px 6px -2px rgba(0,0,0,.4)}
-  .note-editor-title{font-size:.78rem;font-weight:400;line-height:1.5;letter-spacing:.01em;color:var(--ink-soft);translate:0 var(--note-head-text-dy,0px)}
-  .note-editor-head-actions{gap:0}
-  .note-editor-icon-button.note-editor-mobile-done{width:1.804rem;height:1.804rem;color:var(--ink-soft);background:transparent;border-color:transparent;box-shadow:none}
-  .note-editor-mobile-done svg{width:1.25em;height:1.25em}
-  .note-editor-icon-button.note-editor-mobile-done:active,.note-editor-icon-button.note-editor-mobile-done.is-pressing{color:var(--accent);border-color:transparent}
-  .note-editor-quote{box-sizing:border-box;width:calc(100% - 1rem);max-width:41rem;margin:.9rem auto .15rem;padding:.1em .65rem;font-size:.88rem}
-  .note-editor-input{width:100%;max-width:42rem;margin:0 auto;padding:.85rem 1.15rem calc(.8rem + env(safe-area-inset-bottom,0px));font-size:1.02rem}
-  .note-editor-foot{justify-content:flex-start;width:100%;max-width:42rem;margin:0 auto;padding:.35rem 1.15rem calc(.8rem + env(safe-area-inset-bottom,0px))}
-  .note-editor-minimize,.note-editor-done{display:none!important}
-  .note-editor-mobile-done{display:flex!important}
-}
-@media (hover:hover) and (pointer:fine){
-  .note-editor-mobile-done{display:none!important}
-}
-
-@media (prefers-reduced-motion:reduce){
-  .note-composer,.note-preview,.note-composer-input,.note-composer-scroll-thumb,.note-save-status,.note-editor-icon-button,.note-editor-done,.note-confirm-actions button,.note-editor > *,.note-confirm-card > *,.note-editor-backdrop{transition:none!important}
-  .note-composer.is-closing,.highlight-menu.is-note-leaving button,.note-confirm-layer.is-closing .note-confirm-card,.note-editor-layer.is-entering .note-editor,.note-editor-layer.is-closing .note-editor,.note-editor-layer.is-open .note-editor,.note-editor-layer.is-open.is-closing .note-editor{animation:none!important}
-  .note-preview{translate:none!important;scale:1!important}
-}
-@media print{
-  .highlight-menu,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview{display:none!important}
 }
 </style>
 <style id="reading-style">
@@ -2983,7 +2666,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var DESKTOP_CARD_MEDIA = window.matchMedia
     ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
     : null;
-  var TARGETS = '.book-search-form, .note-composer, .note-preview, #back-link, #options-toggle, #theme-toggle, #reading-toggle, #size-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button, .note-editor button, .note-confirm-card button';
+  var TARGETS = '.book-search-form, .note-composer, .note-preview, #back-link, #options-toggle, #theme-toggle, #reading-toggle, #size-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button:not(.highlight-note-open):not(.highlight-note-trash), .highlight-menu-note, .note-editor button, .note-confirm-card button';
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var pressEl = null;
   var held = false;
@@ -3489,21 +3172,21 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       noteInput: '笔记输入框', placeholder: '写点笔记…', expand: '展开笔记编辑', minimize: '收起到横条',
       done: '完成', saveFailed: '未能保存，请检查浏览器存储设置',
       quote: '高亮内容', confirmTitle: '取消这段高亮？', confirmBody: '高亮上的笔记也会一起删除。',
-      keep: '保留', delete: '删除', keepAction: '保留高亮和笔记', deleteAction: '取消高亮并删除笔记', stripEdit: '编辑笔记：'
+      keep: '保留', delete: '删除', keepAction: '保留高亮和笔记', deleteAction: '取消高亮并删除笔记', deleteNote: '删除笔记', stripEdit: '编辑笔记：'
     },
     en: {
       menuLabel: 'Highlight actions', unhighlight: 'Remove highlight', addNote: 'Add a note', editNote: 'Edit note', note: 'Note',
       noteInput: 'Note input', placeholder: 'Write a note…', expand: 'Expand note editor', minimize: 'Collapse to bar',
       done: 'Done', saveFailed: 'Not saved. Check browser storage settings.',
       quote: 'Highlighted text', confirmTitle: 'Remove this highlight?', confirmBody: 'The note on it will be deleted too.',
-      keep: 'Keep', delete: 'Delete', keepAction: 'Keep highlight and note', deleteAction: 'Remove highlight and delete note', stripEdit: 'Edit note: '
+      keep: 'Keep', delete: 'Delete', keepAction: 'Keep highlight and note', deleteAction: 'Remove highlight and delete note', deleteNote: 'Delete note', stripEdit: 'Edit note: '
     },
     de: {
       menuLabel: 'Markierungsaktionen', unhighlight: 'Markierung entfernen', addNote: 'Notiz hinzufügen', editNote: 'Notiz bearbeiten', note: 'Notiz',
       noteInput: 'Notizeingabe', placeholder: 'Notiz schreiben…', expand: 'Notizeditor vergrößern', minimize: 'Zur Leiste verkleinern',
       done: 'Fertig', saveFailed: 'Nicht gespeichert. Browserspeicher prüfen.',
       quote: 'Markierter Text', confirmTitle: 'Diese Markierung entfernen?', confirmBody: 'Die zugehörige Notiz wird ebenfalls gelöscht.',
-      keep: 'Behalten', delete: 'Löschen', keepAction: 'Markierung und Notiz behalten', deleteAction: 'Markierung entfernen und Notiz löschen', stripEdit: 'Notiz bearbeiten: '
+      keep: 'Behalten', delete: 'Löschen', keepAction: 'Markierung und Notiz behalten', deleteAction: 'Markierung entfernen und Notiz löschen', deleteNote: 'Notiz löschen', stripEdit: 'Notiz bearbeiten: '
     }
   };
   var noteText = NOTE_ACTIONS[LANG] || NOTE_ACTIONS.zh;
@@ -3594,15 +3277,29 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   highlightCancelButton.innerHTML = TEXT_ICONS.highlight;
   highlightCancelButton.setAttribute('aria-label', noteText.unhighlight);
   highlightCancelButton.title = noteText.unhighlight;
+  var highlightNoteCard = document.createElement('div');
+  highlightNoteCard.className = 'highlight-menu-note';
+  highlightNoteCard.setAttribute('role', 'group');
   var highlightNoteButton = document.createElement('button');
   highlightNoteButton.type = 'button';
   highlightNoteButton.setAttribute('data-highlight-action', 'note');
-  highlightNoteButton.className = 'highlight-menu-note';
+  highlightNoteButton.className = 'highlight-note-open';
   highlightNoteButton.innerHTML = NOTE_ICONS.pencil;
   highlightNoteButton.setAttribute('aria-label', noteText.addNote);
   highlightNoteButton.title = noteText.addNote;
+  var highlightNoteTrash = document.createElement('button');
+  highlightNoteTrash.type = 'button';
+  highlightNoteTrash.setAttribute('data-highlight-action', 'delete-note');
+  highlightNoteTrash.className = 'highlight-note-trash';
+  highlightNoteTrash.innerHTML = NOTE_ICONS.trash;
+  highlightNoteTrash.setAttribute('aria-label', noteText.deleteNote);
+  highlightNoteTrash.title = noteText.deleteNote;
+  highlightNoteTrash.tabIndex = -1;
+  highlightNoteTrash.setAttribute('aria-hidden', 'true');
+  highlightNoteCard.appendChild(highlightNoteButton);
+  highlightNoteCard.appendChild(highlightNoteTrash);
   highlightMenu.appendChild(highlightCancelButton);
-  highlightMenu.appendChild(highlightNoteButton);
+  highlightMenu.appendChild(highlightNoteCard);
   var highlightTextButtons = {};
   ['copy', 'all-block', 'all', 'search', 'web-search'].forEach(function (action) {
     var button = document.createElement('button');
@@ -3798,14 +3495,18 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var noteIdSeq = 0;
   var noteMenuState = null;
   var noteMenuHideTimer = 0;
+  var noteArmTimer = 0;
+  var noteCollapseAnim = null;
   var noteComposerState = null;
   var noteComposerOpen = false;
   var noteComposerHideTimer = 0;
   var noteComposerWidthAnimation = null;
   var noteComposerContentAnimation = null;
   var noteComposerExpandAnim = null;
+  var noteComposerPositionRaf = 0;
   var noteComposerInnerAnim = null;
   var noteComposerWidthSettleTimer = 0;
+  var noteComposerScrollGuard = {y: 0, armed: false, until: 0, intentAt: -1e9, userUntil: 0, raf1: 0, raf2: 0, t1: 0, t2: 0};
   var noteOpenGhost = null;
   var noteOpenGhostAnim = null;
   var noteScrollDrag = null;
@@ -3844,6 +3545,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var menuPressTimer = 0;
   var menuActionHandled = false;
   var keepSelectionMenuPosition = false;
+  var selectionMenuTapPending = null;
   var selectionOverlayRects = [];
   var selectionOverlayActive = false;
   var selectionDocBounds = null;
@@ -3989,20 +3691,28 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var mw = menu._w;
     var mh = menu._h;
     if (!mw || !mh) {
-      var visibleButtons = menu.querySelectorAll('button:not([hidden]):not(.is-collapsed)').length;
-      var menuStyle = window.getComputedStyle(menu);
-      var gapText = menuStyle.columnGap || menuStyle.gap || '0px';
-      var menuGap = parseFloat(gapText);
-      var firstVisible = menu.querySelector('button:not([hidden]):not(.is-collapsed)');
-      var buttonStyle = firstVisible ? window.getComputedStyle(firstVisible) : null;
-      var buttonW = buttonStyle ? parseFloat(buttonStyle.width) : NaN;
-      var buttonH = buttonStyle ? parseFloat(buttonStyle.height) : NaN;
-      if (visibleButtons && isFinite(menuGap) && isFinite(buttonW) && buttonW > 0 && isFinite(buttonH) && buttonH > 0) {
-        mw = visibleButtons * buttonW + (visibleButtons - 1) * menuGap;
-        mh = buttonH;
+      // Reading menus can contain a variable-width note preview pill, so
+      // measure each visible card instead of assuming every card is 2.2em.
+      var intrinsic = (menu === selectionMenu || menu === highlightMenu) ? menuButtonsIntrinsicSize(menu) : null;
+      if (intrinsic && intrinsic.width > 0 && intrinsic.height > 0) {
+        mw = intrinsic.width;
+        mh = intrinsic.height;
       } else {
-        mw = menu.offsetWidth;
-        mh = menu.offsetHeight;
+        var visibleButtons = menu.querySelectorAll('button:not([hidden]):not(.is-collapsed)').length;
+        var menuStyle = window.getComputedStyle(menu);
+        var gapText = menuStyle.columnGap || menuStyle.gap || '0px';
+        var menuGap = parseFloat(gapText);
+        var firstVisible = menu.querySelector('button:not([hidden]):not(.is-collapsed)');
+        var buttonStyle = firstVisible ? window.getComputedStyle(firstVisible) : null;
+        var buttonW = buttonStyle ? parseFloat(buttonStyle.width) : NaN;
+        var buttonH = buttonStyle ? parseFloat(buttonStyle.height) : NaN;
+        if (visibleButtons && isFinite(menuGap) && isFinite(buttonW) && buttonW > 0 && isFinite(buttonH) && buttonH > 0) {
+          mw = visibleButtons * buttonW + (visibleButtons - 1) * menuGap;
+          mh = buttonH;
+        } else {
+          mw = menu.offsetWidth;
+          mh = menu.offsetHeight;
+        }
       }
       menu._w = mw;
       menu._h = mh;
@@ -4096,7 +3806,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var gapStyle = window.getComputedStyle(menu);
     var gap = parseFloat(gapStyle.columnGap || gapStyle.gap || '0');
     if (!isFinite(gap)) gap = 0;
-    var buttons = menu.querySelectorAll('button:not([hidden]):not(.is-collapsed)');
+    var buttons = menu.querySelectorAll('.highlight-menu-note, button:not([hidden]):not(.is-collapsed):not(.highlight-note-open):not(.highlight-note-trash)');
     var standard = 2.2 * (parseFloat(gapStyle.fontSize) || 14.76);
     var total = 0;
     var count = 0;
@@ -4105,7 +3815,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       var button = buttons[i];
       var buttonW = standard;
       if (button.classList.contains('has-note')) {
-        buttonW = button.getBoundingClientRect().width || standard;
+        // offsetWidth is the layout width: an ancestor transform (for example
+        // the toolbar's is-entering scale animation) must not skew the measure.
+        buttonW = button.offsetWidth || button.getBoundingClientRect().width || standard;
       }
       total += buttonW;
       count++;
@@ -5188,6 +4900,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     selectionFrame = window.requestAnimationFrame(function () {
       selectionFrame = 0;
       if (menuPressActive) return;
+      // A press inside the currently selected highlight keeps the selection
+      // toolbar alive until the click can hand it over to the highlight menu.
+      if (selectionMenuTapPending) return;
       var activeInputNow = activeTextInput();
       updateInputSelectionOverlay(activeInputNow);
       if (COARSE && COARSE.matches) {
@@ -5427,7 +5142,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     for (var j = 0; j < sorted.length; j++) {
       var item = sorted[j];
       var prev = merged[merged.length - 1];
-      if (!(prev && prev.block === item.block && item.start <= prev.end + 1)) {
+      // Only overlapping or truly touching ranges can join. `prev.end + 1`
+      // would pull a single unselected character between two highlights into
+      // one merged range and paint that gap; any positive gap stays separate.
+      if (!(prev && prev.block === item.block && item.start <= prev.end)) {
         merged.push(item);
         continue;
       }
@@ -5437,7 +5155,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       }
       var prevText = hasReadingNote(prev.hid) ? readingNotes[prev.hid].trim() : '';
       var itemText = hasReadingNote(item.hid) ? readingNotes[item.hid].trim() : '';
-      if (prevText && itemText && prevText !== itemText && item.start > prev.end) {
+      if (prevText && itemText && prevText !== itemText && item.start >= prev.end) {
         merged.push(item);
         continue;
       }
@@ -5591,6 +5309,36 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     mark.appendChild(mid);
   }
 
+  // A single highlight range can contain inline elements such as <em> (the
+  // italic runs). Each text node gets its own <mark>, so two fragments of the
+  // same highlight can meet at a text-node boundary. Give the touching sides
+  // square corners so one continuous highlighted sentence does not look cut
+  // into separate chips at every italic boundary. Only fragments with the
+  // same highlight id and no text between them join; line wraps keep their
+  // rounded ends because a single <mark>'s line boxes are cloned.
+  function joinReadingHighlightFragments(block) {
+    if (!block || !block.querySelector || !block.querySelector('mark.reading-highlight')) return;
+    var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+    var pos = 0;
+    var previous = null;
+    var node;
+    while ((node = walker.nextNode())) {
+      var len = node.nodeValue ? node.nodeValue.length : 0;
+      if (!len) continue;
+      var host = node.parentElement && node.parentElement.closest ? node.parentElement.closest('mark.reading-highlight') : null;
+      var record = null;
+      if (host && block.contains(host) && host.firstChild === node) {
+        record = {mark: host, start: pos, end: pos + len, hid: host.getAttribute('data-highlight-id') || ''};
+      }
+      if (record && previous && previous.end === record.start && previous.hid === record.hid && record.hid) {
+        previous.mark.classList.add('is-highlight-join-right');
+        record.mark.classList.add('is-highlight-join-left');
+      }
+      previous = record;
+      pos += len;
+    }
+  }
+
   function renderReadingHighlights() {
     if (readingHighlightRenderFrame) {
       window.cancelAnimationFrame(readingHighlightRenderFrame);
@@ -5646,6 +5394,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
           try { wrapReadingHighlight(group.node, group.parts[p].start, group.parts[p].end, group.parts[p].hid); } catch (e) {}
         }
       }
+      for (var gb = 0; gb < blocks.length; gb++) joinReadingHighlightFragments(blocks[gb]);
     }
     if (readingHighlightObserver && main) {
       try { readingHighlightObserver.observe(main, {childList: true, subtree: true, characterData: true}); } catch (e) {}
@@ -5738,6 +5487,34 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     return null;
   }
 
+  // The selection toolbar's note card shows the same preview pill as the
+  // highlight menu when the selected text is already a highlighted group
+  // carrying a note. Without an applicable note it stays the plain pencil.
+  function updateSelectionNotePreview(hid, active) {
+    var text = active && hid ? (readingNotes[hid] || '') : '';
+    var hasNote = !!(text && text.trim());
+    var signature = hasNote ? hid + '|' + text : '';
+    if (selectionNoteButton._noteSignature === signature) return;
+    selectionNoteButton._noteSignature = signature;
+    selectionNoteButton.classList.toggle('has-note', hasNote);
+    selectionNoteButton.innerHTML = NOTE_ICONS.pencil;
+    if (hasNote) {
+      var snippet = noteSnippet(text);
+      var span = document.createElement('span');
+      span.className = 'note-strip-text';
+      span.textContent = snippet;
+      selectionNoteButton.appendChild(span);
+      selectionNoteButton.setAttribute('aria-label', noteText.stripEdit + snippet);
+      selectionNoteButton.title = noteText.editNote;
+    } else {
+      selectionNoteButton.setAttribute('aria-label', noteText.addNote);
+      selectionNoteButton.title = noteText.addNote;
+    }
+    selectionMenu._w = 0;
+    selectionMenu._h = 0;
+    if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
+  }
+
   function updateHighlightButtonState(range) {
     var button = selectionMenu.querySelector('button[data-selection-action="highlight"]');
     if (!button) return;
@@ -5758,6 +5535,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       }
     }
     selectionNoteButton._hid = active ? selectionNoteTargetHid(segments) : '';
+    updateSelectionNotePreview(selectionNoteButton._hid, active);
   }
 
   function selectionNoteTargetHid(segments) {
@@ -5768,6 +5546,34 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       if (item.block === seg.block && item.end > seg.start && item.start < seg.end) return item.hid;
     }
     return '';
+  }
+
+  // Called on pointerdown, before the native press collapses the selection.
+  // The selection toolbar is open, the selected text is already highlighted
+  // (so its highlight card is pressed and its note card, when applicable,
+  // shows the preview), and the press is on a marked character of the same
+  // highlight group that the selection toolbar's note card represents. Those
+  // are the conditions under which the selection toolbar and the highlight
+  // toolbar have the same cards in the same order, so the visible toolbar can
+  // be handed over in place.
+  function selectionMenuTapCandidate(target) {
+    if (!selectionMenu || selectionMenu.hidden || selectionMenu.classList.contains('is-closing')) return null;
+    var mark = target && target.closest ? target.closest('mark.reading-highlight') : null;
+    if (!mark || mark.closest('a,button')) return null;
+    var hid = mark.getAttribute('data-highlight-id') || '';
+    if (!hid) return null;
+    var range = customSelectionRange && !customSelectionRange.collapsed ? customSelectionRange : null;
+    if (!range) {
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && selectionIsReading(sel)) range = sel.getRangeAt(0);
+    }
+    if (!range) return null;
+    var segments = selectionReadingHighlightSegments(range);
+    if (!segments.length || !selectionIsHighlighted(segments)) return null;
+    var targetHid = selectionNoteTargetHid(segments);
+    if (!targetHid || targetHid !== hid) return null;
+    if (selectionNoteButton.getAttribute('aria-hidden') !== 'false') return null;
+    return {hid: hid, mark: mark};
   }
 
   function toggleReadingHighlight() {
@@ -5830,6 +5636,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     [44, 1.0062], [48, 1.0158], [52, 1.0196], [54, 1.0200], [56, 1.0196],
     [60, 1.0177], [64, 1.0147], [68, 1.0115], [72, 1.0086], [76, 1.0060],
     [80, 1.0040], [84, 1.0024], [88, 1.0013], [92, 1.0005], [96, 1.0001], [100, 1.0000]
+  ];
+  // Same .24s cubic-bezier(.22,.8,.3,1) as the horizontal composer resize.
+  // Already-multiline cards retarget from the currently rendered height on
+  // every Enter (or line deletion), so rapid newlines follow at the same pace
+  // as horizontal typing instead of restarting a slow spring from scratch.
+  var NOTE_EASE_OUT_STOPS = [
+    [0, 0], [4, .1438], [8, .2812], [12, .4074], [16, .5182], [20, .6117],
+    [24, .6884], [28, .7503], [32, .8], [36, .8399], [40, .8721], [44, .8981],
+    [48, .9192], [52, .9364], [56, .9504], [60, .9618], [64, .9711], [68, .9786],
+    [72, .9846], [76, .9893], [80, .993], [84, .9958], [88, .9977], [92, .999],
+    [96, .9998], [100, 1]
   ];
   var NOTE_HOVER_DELAY = 550;
   var NOTE_SAVE_DELAY = 240;
@@ -5905,11 +5722,81 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     return Math.min(max, Math.max(min, rect.left + rect.width / 2));
   }
 
+  // The highlight menu takes its anchor from the text-selection menu's rules
+  // for the same character range, not from the clicked text node. The default
+  // is what a top-to-bottom selection of the whole highlight shows: centred
+  // on the span from the first selected character to the last (start.left to
+  // end.right), just below the last selected character's line. If that would
+  // leave the safe viewport vertically, use the bottom-to-top selection
+  // position instead: the same centred span, above the first selected
+  // character. Horizontal is always clamped at the viewport edges, never
+  // left-aligned on the first or last glyph.
+  function highlightMenuAnchor(hid, menuW, menuH) {
+    var range = highlightGroupRange(hid);
+    if (!range) return null;
+    var startRect = selectionStartRect(range);
+    var endRect = selectionEndRect(range);
+    if (!startRect || !endRect) return null;
+    var vm = noteViewport();
+    var gap = 10;
+    var safeTop = Math.max(vm.top + 8, noteTopBarBottom() + 8);
+    var safeBottom = vm.top + vm.height - 10;
+    var minLeft = vm.left + 8;
+    var maxLeft = Math.max(minLeft, vm.left + vm.width - menuW - 8);
+    var centerX = selectionMenuCenterX(range, startRect, endRect, vm.left + vm.width / 2);
+    var left = Math.min(maxLeft, Math.max(minLeft, centerX - menuW / 2));
+    var below = Math.max(startRect.bottom, endRect.bottom) + gap;
+    if (below + menuH <= safeBottom) return {left: left, top: below, mode: 'end'};
+    var above = startRect.top - gap - menuH;
+    if (above >= safeTop) return {left: left, top: above, mode: 'start'};
+    return {left: left, top: Math.max(safeTop, safeTop + ((safeBottom - safeTop) - menuH) / 2), mode: 'start'};
+  }
+
+  function noteRemoveArmed() {
+    return !!(noteMenuState && highlightMenu.classList.contains('is-note-removing'));
+  }
+
+  function clearNoteRemoveTimer() {
+    if (noteArmTimer) { window.clearTimeout(noteArmTimer); noteArmTimer = 0; }
+  }
+
+  function stopNoteCollapseAnimation() {
+    var collapse = noteCollapseAnim;
+    noteCollapseAnim = null;
+    if (collapse) {
+      var anims = [collapse.primary].concat(collapse.parts || []);
+      for (var i = 0; i < anims.length; i++) {
+        if (!anims[i]) continue;
+        try { anims[i].cancel(); } catch (e) {}
+      }
+      if (collapse.pencil) collapse.pencil.style.visibility = '';
+      if (collapse.mark && collapse.mark.parentNode) collapse.mark.parentNode.removeChild(collapse.mark);
+    }
+    highlightNoteCard.style.width = '';
+  }
+
+  // Clear the remove-note confirmation without touching the stored note.
+  // Closing the highlight menu uses the immediate form; the animated form is
+  // the second click on the highlighter card.
+  function resetNoteRemoveState() {
+    clearNoteRemoveTimer();
+    stopNoteCollapseAnimation();
+    highlightMenu.classList.remove('is-note-removing');
+    highlightNoteCard.classList.remove('is-collapsing');
+    highlightNoteTrash.tabIndex = -1;
+    highlightNoteTrash.setAttribute('aria-hidden', 'true');
+    highlightNoteTrash.classList.remove('is-pressing', 'is-releasing', 'is-press-outside');
+    highlightNoteTrash.style.width = '';
+    highlightNoteTrash.style.opacity = '';
+    setNotePartPressing(null);
+  }
+
   function updateNoteMenuButton(hid) {
+    resetNoteRemoveState();
     var text = readingNotes[hid] || '';
     if (text.trim()) {
       var snippet = noteSnippet(text);
-      highlightNoteButton.className = 'highlight-menu-note has-note';
+      highlightNoteCard.className = 'highlight-menu-note has-note';
       highlightNoteButton.innerHTML = NOTE_ICONS.pencil;
       var span = document.createElement('span');
       span.className = 'note-strip-text';
@@ -5918,11 +5805,159 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       highlightNoteButton.setAttribute('aria-label', noteText.stripEdit + snippet);
       highlightNoteButton.title = noteText.editNote;
     } else {
-      highlightNoteButton.className = 'highlight-menu-note';
+      highlightNoteCard.className = 'highlight-menu-note';
       highlightNoteButton.innerHTML = NOTE_ICONS.pencil;
       highlightNoteButton.setAttribute('aria-label', noteText.addNote);
       highlightNoteButton.title = noteText.addNote;
     }
+  }
+
+  // First click on the highlighter card while the highlight carries a note:
+  // do not remove the highlight. Instead the note capsule takes the accent
+  // edge and opens one trailing slot for the trash icon. It stays level with
+  // the toolbar; the slot is part of the same capsule. If the card would cross
+  // the right safe edge the whole menu slides left just enough, using the
+  // shared width spring.
+  function armNoteRemove() {
+    if (!noteMenuState || !hasReadingNote(noteMenuState.hid)) return;
+    if (highlightMenu.classList.contains('is-note-removing')) return;
+    clearNoteRemoveTimer();
+    highlightNoteTrash.tabIndex = 0;
+    highlightNoteTrash.removeAttribute('aria-hidden');
+    highlightMenu.classList.add('is-note-removing');
+    var vm = noteViewport();
+    var pinned = !!highlightMenu._pinned;
+    var sx = pinned ? 0 : (window.scrollX || window.pageXOffset || 0);
+    var rect = highlightMenu.getBoundingClientRect();
+    var fs = parseFloat(window.getComputedStyle(highlightMenu).fontSize) || 14.76;
+    // The trash slot adds 2.2em while the preview's trailing .88em padding is
+    // given up, so the capsule's net growth is 1.32em.
+    var projected = rect.width + 1.32 * fs;
+    var maxLeft = vm.left + vm.width - 8 - projected;
+    var newLeft = Math.max(vm.left + 8, Math.min(rect.left, maxLeft));
+    if (Math.abs(newLeft - rect.left) > 0.5) {
+      beginReadingMenuResizeSpring(highlightMenu);
+      highlightMenu.style.left = Math.round(newLeft + sx) + 'px';
+      if (!pinned) highlightMenu._normalDocLeft = newLeft + sx;
+    }
+    noteArmTimer = window.setTimeout(function () {
+      noteArmTimer = 0;
+      if (!noteMenuState || !highlightMenu.classList.contains('is-note-removing')) return;
+      var vmn = noteViewport();
+      var r = highlightMenu.getBoundingClientRect();
+      if (r.right > vmn.left + vmn.width - 8 + 0.5) {
+        var pin = !!highlightMenu._pinned;
+        var sx2 = pin ? 0 : (window.scrollX || window.pageXOffset || 0);
+        var left2 = Math.max(vmn.left + 8, vmn.left + vmn.width - 8 - r.width);
+        beginReadingMenuResizeSpring(highlightMenu);
+        highlightMenu.style.left = Math.round(left2 + sx2) + 'px';
+        if (!pin) highlightMenu._normalDocLeft = left2 + sx2;
+      }
+      highlightMenu._w = highlightMenu.offsetWidth;
+      highlightMenu._h = highlightMenu.offsetHeight;
+    }, 470);
+  }
+
+  // The trash slot belongs to the note, not to the highlight. Clicking it
+  // removes only the note; the highlight stays, and the note capsule collapses
+  // into its compact pencil button. From then on a click on the highlighter
+  // card removes the highlight directly.
+  function deleteNoteFromHighlightMenu(hid) {
+    if (!noteMenuState || noteMenuState.hid !== hid || !noteRemoveArmed()) return;
+    if (!hasReadingNote(hid)) return;
+    // Use the layout width, not the visual one: at click time the capsule is
+    // still carrying the press scale (transform), so a visual rect would be
+    // 4-6% smaller than its layout width. Feeding that back into width would
+    // snap the capsule narrower the moment the animation starts.
+    var startWidth = parseFloat(window.getComputedStyle(highlightNoteCard).width);
+    var endWidth = parseFloat(window.getComputedStyle(highlightCancelButton).width);
+    if (!isFinite(startWidth) || startWidth <= 0) startWidth = highlightNoteCard.offsetWidth;
+    if (!isFinite(endWidth) || endWidth <= 0) endWidth = highlightCancelButton.offsetWidth;
+    delete readingNotes[hid];
+    persistReadingState();
+    updateReadingNoteMarks(hid);
+    if (noteMotionOff() || !highlightNoteCard.animate || endWidth <= 0
+        || Math.abs(startWidth - endWidth) < 0.5) {
+      updateNoteMenuButton(hid);
+      highlightMenu._w = highlightMenu.offsetWidth;
+      highlightMenu._h = highlightMenu.offsetHeight;
+      return;
+    }
+    stopNoteCollapseAnimation();
+    // The capsule keeps its armed markup while it collapses. The preview text
+    // and trash fade out, but the note pencil itself stays visible the whole
+    // time: the same glyph is carried (as a same-size copy positioned exactly
+    // over it) from its armed spot to the compact button's centred 1.25em
+    // pencil, using the same baked spring as the width. Nothing disappears
+    // and reappears.
+    var noteSvg = highlightNoteButton.querySelector('svg');
+    var wrapStyle = window.getComputedStyle(highlightNoteCard);
+    var wrapRect = highlightNoteCard.getBoundingClientRect();
+    var wrapLayoutH = parseFloat(wrapStyle.height) || endWidth;
+    var wrapScale = startWidth > 0 ? wrapRect.width / startWidth : 1;
+    var svgLocalW = 0, svgLocalH = 0, svgLocalX = 0, svgLocalY = 0;
+    if (wrapScale > 0 && noteSvg) {
+      var svgRect = noteSvg.getBoundingClientRect();
+      svgLocalX = (svgRect.left - wrapRect.left) / wrapScale;
+      svgLocalY = (svgRect.top - wrapRect.top) / wrapScale;
+      svgLocalW = svgRect.width / wrapScale;
+      svgLocalH = svgRect.height / wrapScale;
+    }
+    var moveDx = endWidth / 2 - (svgLocalX + svgLocalW / 2);
+    var moveDy = wrapLayoutH / 2 - (svgLocalY + svgLocalH / 2);
+    var mark = document.createElement('span');
+    mark.className = 'highlight-note-collapse-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.innerHTML = NOTE_ICONS.pencil;
+    var markBorder = parseFloat(wrapStyle.borderLeftWidth) || 0;
+    var markBorderTop = parseFloat(wrapStyle.borderTopWidth) || 0;
+    mark.style.left = (svgLocalX - markBorder).toFixed(2) + 'px';
+    mark.style.top = (svgLocalY - markBorderTop).toFixed(2) + 'px';
+    mark.style.width = svgLocalW.toFixed(2) + 'px';
+    mark.style.height = svgLocalH.toFixed(2) + 'px';
+    highlightNoteCard.appendChild(mark);
+    if (noteSvg) noteSvg.style.visibility = 'hidden';
+    highlightNoteCard.classList.add('is-collapsing');
+    highlightNoteCard.style.width = startWidth + 'px';
+    var frames = NOTE_SPRING_STOPS.map(function (stop) {
+      return {
+        offset: stop[0] / 100,
+        width: (startWidth + (endWidth - startWidth) * stop[1]).toFixed(2) + 'px'
+      };
+    });
+    var primary = highlightNoteCard.animate(frames, {duration: 440, easing: 'linear', fill: 'both'});
+    var flyFrames = NOTE_SPRING_STOPS.map(function (stop) {
+      var p = stop[1];
+      return {
+        offset: stop[0] / 100,
+        transform: 'translate(' + (moveDx * p).toFixed(2) + 'px,' + (moveDy * p).toFixed(2) + 'px) scale(' + (1 + 0.25 * p).toFixed(4) + ')'
+      };
+    });
+    var fly = mark.animate(flyFrames, {duration: 440, easing: 'linear', fill: 'both'});
+    var fadeOut = {duration: 150, easing: 'ease', fill: 'both'};
+    var textSpan = highlightNoteButton.querySelector('.note-strip-text');
+    var fadeText = textSpan ? textSpan.animate([{opacity: 1}, {opacity: 0}], fadeOut) : null;
+    var fadeTrash = highlightNoteTrash.animate([{opacity: 1}, {opacity: 0}], fadeOut);
+    var collapse = {primary: primary, parts: [fadeText, fadeTrash, fly], mark: mark, pencil: noteSvg};
+    noteCollapseAnim = collapse;
+    var finish = function () {
+      if (noteCollapseAnim !== collapse) return;
+      noteCollapseAnim = null;
+      for (var i = 0; i < collapse.parts.length; i++) {
+        try { collapse.parts[i].cancel(); } catch (e) {}
+      }
+      if (mark.parentNode) mark.parentNode.removeChild(mark);
+      // Rebuild the compact card while the finished width animation still
+      // holds the capsule at the compact width, then release that hold.
+      updateNoteMenuButton(hid);
+      try { primary.cancel(); } catch (e) {}
+      if (noteMenuState && !highlightMenu.hidden && !highlightMenu.classList.contains('is-closing')) {
+        highlightMenu._w = highlightMenu.offsetWidth;
+        highlightMenu._h = highlightMenu.offsetHeight;
+      }
+    };
+    primary.onfinish = finish;
+    primary.oncancel = finish;
   }
 
   // Above by default; below when above does not fit; above again when only it
@@ -5971,30 +6006,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     noteComposer.style.top = Math.round(top + sy) + 'px';
   }
 
-  function placeHighlightMenu(mark, center) {
-    var rect = mark.getBoundingClientRect();
-    var vm = noteViewport();
+  function placeHighlightMenu(hid) {
     var menuW = highlightMenu._w || highlightMenu.offsetWidth || 0;
     var menuH = highlightMenu._h || highlightMenu.offsetHeight || 0;
-    var gap = 10;
-    var safeTop = Math.max(vm.top + 8, noteTopBarBottom() + 8);
-    var safeBottom = vm.top + vm.height - 10;
-    var below = rect.bottom + gap;
-    var above = rect.top - gap - menuH;
-    var topVp;
-    if (below + menuH <= safeBottom) topVp = below;
-    else if (above >= safeTop) topVp = above;
-    else topVp = Math.max(safeTop, safeTop + ((safeBottom - safeTop) - menuH) / 2);
-    var left = center - menuW / 2;
-    var minLeft = vm.left + 8;
-    var maxLeft = Math.max(minLeft, vm.left + vm.width - menuW - 8);
-    left = Math.min(maxLeft, Math.max(minLeft, left));
+    var anchor = highlightMenuAnchor(hid, menuW, menuH);
+    if (!anchor) return;
     var sx = window.scrollX || window.pageXOffset || 0;
     var sy = window.scrollY || window.pageYOffset || 0;
-    highlightMenu.style.left = Math.round(left + sx) + 'px';
-    highlightMenu.style.top = Math.round(topVp + sy) + 'px';
-    highlightMenu._normalDocTop = topVp + sy;
-    highlightMenu._normalDocLeft = left + sx;
+    highlightMenu.style.left = Math.round(anchor.left + sx) + 'px';
+    highlightMenu.style.top = Math.round(anchor.top + sy) + 'px';
+    highlightMenu._normalDocTop = anchor.top + sy;
+    highlightMenu._normalDocLeft = anchor.left + sx;
   }
 
   function highlightMenuAnchorBounds() {
@@ -6021,9 +6043,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var size = menuButtonsIntrinsicSize(highlightMenu);
     highlightMenu._w = size.width;
     highlightMenu._h = size.height;
+    // Keep the anchored left edge: the highlight menu is not centred, so a
+    // width change (locate card appearing or leaving) only clamps at the
+    // viewport edges instead of shifting half the delta around the centre.
     var oldLeft = oldRect.left + sx;
-    var center = oldLeft + oldWidth / 2;
-    var newLeft = Math.min(sx + vw - highlightMenu._w - 8, Math.max(sx + 8, center - highlightMenu._w / 2));
+    var newLeft = Math.min(sx + vw - highlightMenu._w - 8, Math.max(sx + 8, oldLeft));
     beginReadingMenuResizeSpring(highlightMenu);
     highlightMenu.style.left = Math.round(newLeft) + 'px';
   }
@@ -6133,6 +6157,42 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     noteComposer.style.top = Math.round(st.pinned === 'top' ? m.safeTop : m.safeBottom - st.finalHeight) + 'px';
   }
 
+  // Position the composer for its currently rendered height and the live
+  // scroll offset. This is used while a growth/shrink animation is running:
+  // the height is animated by WAAPI, while the choice between normal
+  // document positioning, top pinning and bottom pinning is re-evaluated
+  // every frame. Scrolling the page mid-animation therefore transitions
+  // continuously between "moves with the text" and "stuck to the safe line"
+  // instead of waiting for the animation to finish and then teleporting.
+  function noteComposerPlaceAtLiveHeight() {
+    var st = noteComposerState;
+    if (!st || !noteComposerOpen || noteComposer.hidden) return;
+    var m = noteComposerSafeMetrics();
+    var hv = parseFloat(window.getComputedStyle(noteComposer).height);
+    if (!isFinite(hv) || hv <= 0) hv = st.finalHeight;
+    var normalTopVp = st.normalDocTop - m.sy;
+    var edge = null;
+    var topVp;
+    if (normalTopVp < m.safeTop - 0.5) {
+      edge = 'top';
+      topVp = m.safeTop;
+    } else if (normalTopVp + hv > m.safeBottom + 0.5) {
+      edge = 'bottom';
+      topVp = m.safeBottom - hv;
+    } else {
+      topVp = normalTopVp;
+    }
+    st.pinned = edge;
+    noteComposer.classList.toggle('is-edge-pinned', !!edge);
+    if (edge) {
+      noteComposer.style.left = Math.round(st.normalDocLeft - m.sx) + 'px';
+      noteComposer.style.top = topVp.toFixed(2) + 'px';
+    } else {
+      noteComposer.style.left = Math.round(st.normalDocLeft) + 'px';
+      noteComposer.style.top = st.normalDocTop + 'px';
+    }
+  }
+
   function updateNoteComposerPin() {
     var st = noteComposerState;
     if (!noteComposerOpen || !st || noteComposer.hidden) return;
@@ -6171,7 +6231,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         highlightLocateButton.classList.remove('is-locate-entering');
         highlightMenu._w = 0;
         highlightMenu._h = 0;
-        placeHighlightMenu(liveMenuMark, noteAnchorCenter(liveMenuMark));
+        placeHighlightMenu(noteMenuState.hid);
         highlightMenu._w = highlightMenu.offsetWidth;
         highlightMenu._h = highlightMenu.offsetHeight;
         updateHighlightMenuPin();
@@ -6201,6 +6261,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function closeHighlightMenu(immediate) {
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
+    resetNoteRemoveState();
     noteMenuState = null;
     highlightMenu.classList.remove('is-entering', 'is-note-leaving');
     if (highlightMenu.hidden) {
@@ -6229,6 +6290,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function dismissHighlightMenuForNote(immediate) {
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
+    resetNoteRemoveState();
     noteMenuState = null;
     highlightMenu.classList.remove('is-entering', 'is-closing');
     if (highlightMenu.hidden) return;
@@ -6250,13 +6312,14 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function hideHighlightMenuForConfirm() {
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
+    resetNoteRemoveState();
     noteMenuState = null;
     highlightMenu.hidden = true;
     highlightMenu.classList.remove('is-entering', 'is-closing', 'is-note-leaving');
     resetHighlightMenuFloat();
   }
 
-  function openHighlightMenu(hid, mark, focusMenu) {
+  function openHighlightMenu(hid, mark, focusMenu, mirror) {
     if (!mark || !mark.isConnected || !readingHighlightGroup(hid).length) return;
     if (noteMenuState && noteMenuState.hid === hid) {
       closeHighlightMenu(false);
@@ -6285,14 +6348,27 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     highlightMenu._w = 0;
     highlightMenu._h = 0;
     highlightMenu.classList.add('is-repositioning');
-    placeHighlightMenu(mark, noteAnchorCenter(mark));
+    if (mirror) {
+      // Hand-over from the selection toolbar: take the rect it is occupying
+      // right now, in the same frame, and do not replay the entrance spring.
+      var msx = window.scrollX || window.pageXOffset || 0;
+      var msy = window.scrollY || window.pageYOffset || 0;
+      highlightMenu.style.left = Math.round(mirror.left + msx) + 'px';
+      highlightMenu.style.top = Math.round(mirror.top + msy) + 'px';
+      highlightMenu._normalDocTop = mirror.top + msy;
+      highlightMenu._normalDocLeft = mirror.left + msx;
+    } else {
+      placeHighlightMenu(hid);
+    }
     highlightMenu._w = highlightMenu.offsetWidth;
     highlightMenu._h = highlightMenu.offsetHeight;
     updateHighlightMenuPin();
     void highlightMenu.offsetWidth;
     highlightMenu.classList.remove('is-repositioning', 'is-entering');
-    void highlightMenu.offsetWidth;
-    highlightMenu.classList.add('is-entering');
+    if (!mirror) {
+      void highlightMenu.offsetWidth;
+      highlightMenu.classList.add('is-entering');
+    }
     if (focusMenu) {
       var first = highlightMenu.querySelector('button:not([hidden])');
       if (first) try { first.focus({preventScroll: true}); } catch (e) { first.focus(); }
@@ -6715,6 +6791,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       try { b.cancel(); } catch (e) {}
     }
     if (noteComposerExpandAnim) {
+      if (noteComposerPositionRaf) { cancelAnimationFrame(noteComposerPositionRaf); noteComposerPositionRaf = 0; }
       var c = noteComposerExpandAnim;
       noteComposerExpandAnim = null;
       try { c.cancel(); } catch (e) {}
@@ -6966,7 +7043,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       // widening the card even after it already has two or more lines.
       targetW = widthInfo.width;
       var metrics = noteComposerMultilineMetrics(text, targetW);
-      var roomForCard = st.pinned ? noteComposerPinnedMaxHeight() : noteComposerMaxHeightForTop(prevRect.top);
+      // Height is not capped to the room below the current top. The card may
+      // grow down to the bottom safe line and then keep growing upward as a
+      // bottom-pinned card, up to the full safe-area height; only beyond that
+      // does it become scrollable.
+      var roomForCard = noteComposerPinnedMaxHeight();
       targetH = Math.min(roomForCard, metrics.fullHeight);
       scrollable = metrics.fullHeight > roomForCard + 0.5;
     } else {
@@ -6991,6 +7072,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         return;
       }
       noteComposerExpandAnim = null;
+      if (noteComposerPositionRaf) { cancelAnimationFrame(noteComposerPositionRaf); noteComposerPositionRaf = 0; }
       try { activeBox.cancel(); } catch (e) {}
       resetNoteComposerInnerMorph();
       noteComposer.classList.remove('is-box-morphing');
@@ -7007,25 +7089,23 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     noteComposerInput.style.height = wantMultiline ? Math.max(0, targetH - 2) + 'px' : '';
     if (wantMultiline) noteComposerInput.scrollLeft = 0;
     // Pure width changes (single-line and multi-line alike) use the original
-    // .24s cubic-bezier(.22,.8,.3,1) width transition. Height/mode changes use
-    // the .44s shape spring.
+    // .24s cubic-bezier(.22,.8,.3,1) width transition. The first line break
+    // (single → multiline) still performs the full .44s shape spring; once the
+    // card is already multiline, further Enter/deletions retarget both height
+    // and width with that same .24s ease-out, so holding Enter does not stack
+    // up the lag of a freshly restarted .44s spring on every keystroke.
     var pureWidthCss = !modeChanged && Math.abs(targetH - prevTargetH) <= 0.35 && Math.abs(targetW - prevTargetW) > 0.35;
     if (pureWidthCss) {
       if (noteComposerWidthSettleTimer) { clearTimeout(noteComposerWidthSettleTimer); noteComposerWidthSettleTimer = 0; }
       resetNoteComposerInnerMorph();
     }
     var shouldSpring = animate !== false && !noteMotionOff() && !!noteComposer.animate && !pureWidthCss;
+    var fastMultilineBox = shouldSpring && prevMultiline && wantMultiline;
     if (shouldSpring) {
       noteComposer.classList.add('is-box-morphing');
       noteComposer.classList.remove('is-scrollbar-ready');
       noteComposer.style.width = targetW + 'px';
       noteComposer.style.height = targetH + 'px';
-      var pinMetrics = null;
-      if (st.pinned) {
-        pinMetrics = noteComposerSafeMetrics();
-        noteComposer.style.left = Math.round(st.normalDocLeft - pinMetrics.sx) + 'px';
-        noteComposer.style.top = Math.round(st.pinned === 'top' ? pinMetrics.safeTop : pinMetrics.safeBottom - targetH) + 'px';
-      }
       var fromW = prevRect.width;
       var fromH = prevRect.height;
       var fromRadius = prevMultiline ? 18 : Math.min(999, fromH / 2);
@@ -7038,7 +7118,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       // guard the 2.6px floor made an unchanged two-line card bounce 2.6px
       // taller after horizontal growth, which looked like an extra line.
       var heightChanging = Math.abs(travelH) > 0.35;
-      var bounce = heightChanging ? Math.max(0.02 * Math.abs(travelH), 2.6) : 0;
+      var motionStops = fastMultilineBox ? NOTE_EASE_OUT_STOPS : NOTE_SPRING_STOPS;
+      var motionDuration = fastMultilineBox ? 240 : 440;
+      var bounce = !fastMultilineBox && heightChanging ? Math.max(0.02 * Math.abs(travelH), 2.6) : 0;
       var extraBounce = heightChanging ? Math.max(0, bounce - 0.02 * Math.abs(travelH)) : 0;
       // Single-line and multi-line width changes now share this exact spring:
       // old width -> target width -> outward overshoot -> settle.
@@ -7048,43 +7130,63 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       // spring, while the card itself keeps the complete, natural rebound.
       var innerTargetWidth = Math.max(10, targetW - 2);
       var useInnerFixed = wantMultiline && Math.abs(travelW) > 0.05;
-      var frames = NOTE_SPRING_STOPS.map(function (stop) {
-        var p = stop[1];
+      var noteComposerSpringFrame = function (offset, p) {
         var q = Math.min(1, p);
         var hv = fromH + travelH * p;
         if (p > 1) hv += (travelH >= 0 ? 1 : -1) * extraBounce * Math.min(1, (p - 1) / 0.02);
         var wv = fromW + (targetW - fromW) * p;
-        var frame = {
-          offset: stop[0] / 100,
+        return {
+          offset: offset,
           width: wv.toFixed(2) + 'px',
           height: hv.toFixed(2) + 'px',
           borderRadius: (fromRadius + (endRadius - fromRadius) * q).toFixed(2) + 'px'
         };
-        if (pinMetrics) {
-          frame.top = (st.pinned === 'top' ? pinMetrics.safeTop : pinMetrics.safeBottom - hv).toFixed(2) + 'px';
-        }
-        return frame;
+      };
+      var frames = motionStops.map(function (stop) {
+        return noteComposerSpringFrame(stop[0] / 100, stop[1]);
       });
-      var anim = noteComposer.animate(frames, {duration: 440, easing: 'linear'});
+      // Width, height and radius are animated here. The top / left anchoring is
+      // NOT baked into these frames: noteComposerPlaceAtLiveHeight() re-reads
+      // the rendered height and the live scroll position on every animation
+      // frame. That lets a growth animation started before a user scroll keep
+      // moving between document coordinates, bottom pinning and top pinning
+      // continuously while the page is being scrolled.
+      var anim = noteComposer.animate(frames, {duration: motionDuration, easing: 'linear', fill: 'both'});
       noteComposerExpandAnim = anim;
       if (useInnerFixed) {
         noteComposerInner.style.width = innerTargetWidth + 'px';
         noteComposerInner.style.flex = '0 0 auto';
         noteComposerInner.style.minWidth = innerTargetWidth + 'px';
       }
+      noteComposerPlaceAtLiveHeight();
+      if (noteComposerPositionRaf) cancelAnimationFrame(noteComposerPositionRaf);
+      var livePositionTick = function () {
+        if (noteComposerExpandAnim !== anim) {
+          return;
+        }
+        noteComposerPlaceAtLiveHeight();
+        noteComposerPositionRaf = window.requestAnimationFrame(livePositionTick);
+      };
+      noteComposerPositionRaf = window.requestAnimationFrame(livePositionTick);
       anim.onfinish = function () {
-        if (noteComposerExpandAnim === anim) noteComposerExpandAnim = null;
+        if (noteComposerExpandAnim !== anim) return;
+        if (noteComposerPositionRaf) { cancelAnimationFrame(noteComposerPositionRaf); noteComposerPositionRaf = 0; }
+        noteComposerExpandAnim = null;
         noteComposer.classList.remove('is-box-morphing');
         resetNoteComposerInnerMorph();
         if (noteComposerState && noteComposerState.scrollable) noteComposer.classList.add('is-scrollbar-ready');
         refreshNoteComposerScrollbar();
-        if (noteComposerOpen) updateNoteComposerPin();
+        if (noteComposerOpen) {
+          noteComposerPlaceAtLiveHeight();
+          updateNoteComposerPin();
+        }
+        try { anim.cancel(); } catch (e) {}
       };
       anim.oncancel = function () {
-        if (noteComposerExpandAnim === anim) {
-          noteComposerExpandAnim = null;
-          resetNoteComposerInnerMorph();
-        }
+        if (noteComposerExpandAnim !== anim) return;
+        if (noteComposerPositionRaf) { cancelAnimationFrame(noteComposerPositionRaf); noteComposerPositionRaf = 0; }
+        noteComposerExpandAnim = null;
+        resetNoteComposerInnerMorph();
       };
     } else {
       if (pureWidthCss) {
@@ -7142,6 +7244,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (noteComposerOpen) saveCurrentNote();
     var st = noteComposerState;
     noteComposerOpen = false;
+    noteComposerScrollGuard.armed = false;
     noteComposerState = null;
     activeNoteHid = null;
     noteDraft = '';
@@ -7511,6 +7614,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     cancelHoverPreview();
     hideNotePreview();
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
+    resetNoteRemoveState();
     noteMenuState = null;
     highlightMenu.hidden = true;
     highlightMenu.classList.remove('is-entering', 'is-closing', 'is-note-leaving');
@@ -8707,6 +8811,22 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   // ---- Reading note UI wiring ------------------------------------------
+  // Pressing either part of the note capsule colours only that part's
+  // content. The wrapper keeps the card's ordinary press feedback (scale and
+  // the edge that follows the pointer), so the two parts never light up
+  // together and the open trash slot alone never holds the edge accent.
+  function setNotePartPressing(part) {
+    highlightNoteButton.classList.toggle('is-note-part-pressing', part === highlightNoteButton);
+    highlightNoteTrash.classList.toggle('is-note-part-pressing', part === highlightNoteTrash);
+  }
+  highlightMenu.addEventListener('pointerdown', function (event) {
+    var target = event.target;
+    var part = target && target.closest ? target.closest('.highlight-note-open, .highlight-note-trash') : null;
+    setNotePartPressing(part);
+  });
+  document.addEventListener('pointerup', function () { setNotePartPressing(null); }, true);
+  document.addEventListener('pointercancel', function () { setNotePartPressing(null); }, true);
+  window.addEventListener('blur', function () { setNotePartPressing(null); });
   highlightMenu.addEventListener('click', function (event) {
     var button = event.target && event.target.closest ? event.target.closest('button[data-highlight-action]') : null;
     if (!button) return;
@@ -8718,13 +8838,22 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (liveMark) st.mark = liveMark;
     var action = button.getAttribute('data-highlight-action');
     if (action === 'unhighlight') {
-      // The accent edge means "still highlighted". Clicking extinguishes that
-      // state immediately; keeping the highlight after the confirmation
-      // restores it, deleting the highlight lets the toolbar exit normally.
+      // With a note on the highlight the first click never removes anything:
+      // it opens the note capsule's trash slot instead. Once that slot is
+      // open, further clicks on the highlighter card leave it open. Only after
+      // the note has been deleted with the trash slot (or when there never
+      // was a note) does this card remove the highlight and let the toolbar
+      // exit normally.
+      if (hasReadingNote(st.hid)) {
+        armNoteRemove();
+        return;
+      }
       highlightCancelButton.setAttribute('aria-pressed', 'false');
       cancelHighlightGroup(st.hid);
+    } else if (action === 'delete-note') {
+      deleteNoteFromHighlightMenu(st.hid);
     } else if (action === 'note') {
-      var fromRect = highlightNoteButton.getBoundingClientRect();
+      var fromRect = highlightNoteCard.getBoundingClientRect();
       var previewSeed = null;
       var seedSpan = highlightNoteButton.querySelector('.note-strip-text');
       if (seedSpan) {
@@ -8771,11 +8900,101 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
   });
 
+  // Chrome's caret-reveal scroll: when a typed newline makes the focused
+  // textarea's caret fall below the viewport (the textarea carries its final
+  // target height while the card is still growing / about to pin upward),
+  // Chrome scrolls the document too. That moved the body text down by a few
+  // pixels per Enter and left it there after the composer returned to its
+  // normal place. Remember the scroll position from before the keystroke,
+  // restore it before layout metrics are read, and re-check over the next
+  // couple of frames. Intentional user scrolling (wheel / touch / clicking
+  // outside the composer) cancels the guard for that action.
+  function captureNoteComposerScrollBaseline() {
+    if (!noteComposerOpen || noteComposer.hidden) return;
+    var g = noteComposerScrollGuard;
+    var now = performance.now();
+    // A wheel / touch / scrollbar gesture is in progress (or its smooth
+    // scrolling tail is still settling). That scroll belongs to the user:
+    // never arm the caret-scroll guard against it; the next keystroke after
+    // the gesture has been quiet will record a fresh baseline.
+    if (now < g.userUntil) {
+      g.until = 0;
+      g.armed = false;
+      return;
+    }
+    // Keep the original baseline while a previous caret-scroll restore is
+    // still pending; otherwise the browser's next-frame scroll could become
+    // the baseline of the next Enter and the drift accumulates.
+    if (!(g.armed && now < g.until)) g.y = window.scrollY || window.pageYOffset || 0;
+    g.armed = true;
+    g.until = now + 900;
+  }
+  function restoreNoteComposerScroll() {
+    var g = noteComposerScrollGuard;
+    if (!g.armed || !noteComposerOpen || noteComposer.hidden) return;
+    var now = performance.now();
+    if (now < g.userUntil || now > g.until) return;
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (Math.abs(y - g.y) > 0.5) {
+      window.scrollTo(window.scrollX || window.pageXOffset || 0, g.y);
+    }
+  }
+  function scheduleNoteComposerScrollGuard() {
+    var g = noteComposerScrollGuard;
+    var now = performance.now();
+    if (now < g.userUntil) return;
+    g.until = now + 900;
+    if (g.raf1) cancelAnimationFrame(g.raf1);
+    if (g.raf2) cancelAnimationFrame(g.raf2);
+    if (g.t1) clearTimeout(g.t1);
+    if (g.t2) clearTimeout(g.t2);
+    g.raf1 = window.requestAnimationFrame(function () {
+      g.raf1 = 0;
+      restoreNoteComposerScroll();
+      g.raf2 = window.requestAnimationFrame(function () { g.raf2 = 0; restoreNoteComposerScroll(); });
+    });
+    g.t1 = window.setTimeout(function () { g.t1 = 0; restoreNoteComposerScroll(); }, 70);
+    g.t2 = window.setTimeout(function () { g.t2 = 0; restoreNoteComposerScroll(); }, 220);
+  }
+  function noteComposerUserScrolled() {
+    var g = noteComposerScrollGuard;
+    var now = performance.now();
+    g.intentAt = now;
+    g.userUntil = now + 260;
+    g.until = 0;
+    g.armed = false;
+  }
+  document.addEventListener('wheel', noteComposerUserScrolled, {passive: true, capture: true});
+  document.addEventListener('touchmove', noteComposerUserScrolled, {passive: true, capture: true});
+  window.addEventListener('scroll', function () {
+    var g = noteComposerScrollGuard;
+    var now = performance.now();
+    if (noteComposerOpen && !noteComposer.hidden && now < g.userUntil) {
+      // Keep the gesture alive across its smooth-scroll / inertia tail:
+      // every scroll event that follows a user wheel or touch extends the
+      // window, so a trailing event is never mistaken for caret reveal.
+      g.userUntil = now + 260;
+      if (g.armed) g.y = window.scrollY || window.pageYOffset || 0;
+      return;
+    }
+    if (!g.armed || !noteComposerOpen || noteComposer.hidden) return;
+    if (now > g.until) return;
+    restoreNoteComposerScroll();
+  }, {passive: true});
+  document.addEventListener('pointerdown', function (event) {
+    if (noteComposerOpen && !noteComposer.contains(event.target)) noteComposerUserScrolled();
+  }, true);
+  noteComposerInput.addEventListener('beforeinput', captureNoteComposerScrollBaseline);
   noteComposerInput.addEventListener('input', function () {
+    if (!noteComposerScrollGuard.armed) captureNoteComposerScrollBaseline();
+    restoreNoteComposerScroll();
     onNoteInput(noteComposerInput.value, noteComposerInput);
     updateNoteComposerGrowth();
+    scheduleNoteComposerScrollGuard();
   });
   noteComposerInput.addEventListener('keydown', function (event) {
+    if (event.key === 'PageUp' || event.key === 'PageDown') { noteComposerUserScrolled(); return; }
+    captureNoteComposerScrollBaseline();
     if (event.isComposing || event.keyCode === 229) return;
     if (event.key !== 'Enter') return;
     // Plain Enter and Shift+Enter insert a newline in every state, including
@@ -8926,6 +9145,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       hid: downMark.getAttribute('data-highlight-id') || '',
       x: event.clientX, y: event.clientY, moved: false
     } : null;
+    selectionMenuTapPending = selectionMenuTapCandidate(target);
     if (noteConfirmState) {
       if (target.closest('.note-confirm-card')) return;
       closeNoteConfirm(false);
@@ -8967,6 +9187,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!noteMarkPointerDown || noteMarkPointerDown.moved) return;
     if (Math.abs(event.clientX - noteMarkPointerDown.x) + Math.abs(event.clientY - noteMarkPointerDown.y) > 6) {
       noteMarkPointerDown.moved = true;
+      if (selectionMenuTapPending) {
+        selectionMenuTapPending = null;
+        scheduleSelectionMenu();
+      }
     }
   }, true);
   document.addEventListener('pointerup', function (event) {
@@ -8985,28 +9209,60 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   document.addEventListener('pointercancel', function (event) {
     noteMarkPointerDown = null;
     if (noteMenuDismissPointer && event.pointerId === noteMenuDismissPointer.pointerId) noteMenuDismissPointer = null;
+    if (selectionMenuTapPending) {
+      selectionMenuTapPending = null;
+      scheduleSelectionMenu();
+    }
+  }, true);
+  document.addEventListener('pointerup', function () {
+    var pending = selectionMenuTapPending;
+    if (!pending) return;
+    // Let the click that follows this pointerup consume the pending hand-over
+    // first; a release without a click simply reconciles the selection menu.
+    window.setTimeout(function () {
+      if (selectionMenuTapPending === pending) {
+        selectionMenuTapPending = null;
+        scheduleSelectionMenu();
+      }
+    }, 0);
   }, true);
 
   document.addEventListener('click', function (event) {
-    if (event.defaultPrevented) return;
+    var handover = selectionMenuTapPending;
+    selectionMenuTapPending = null;
+    if (event.defaultPrevented) { if (handover) scheduleSelectionMenu(); return; }
     if (event.button !== undefined && event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     var pointer = noteMarkPointerDown;
     noteMarkPointerDown = null;
     if (pointer && (pointer.moved
         || Math.abs(event.clientX - pointer.x) + Math.abs(event.clientY - pointer.y) > 6)) {
+      if (handover) scheduleSelectionMenu();
       return; // This click ended a text-selection drag, not a card tap.
     }
     var mark = event.target && event.target.closest ? event.target.closest('mark.reading-highlight') : null;
-    if (!mark) return;
+    if (!mark) { if (handover) scheduleSelectionMenu(); return; }
     if (mark.closest('a,button')) return;
     var hid = mark.getAttribute('data-highlight-id');
     if (!hid) return;
     if (noteEditorOpen || noteConfirmState || noteComposerOpen) return;
-    // A plain click on a highlighted passage is an action on that card, even
-    // when the text was still selected after just highlighting it. Clear the
-    // selection, let the text toolbar withdraw alongside, and open the
-    // highlight menu in the same click.
+    // When the press landed inside a selection that covers exactly this
+    // highlight group, the two toolbars have the same cards in the same order.
+    // Hand the visible toolbar over in place: hide the selection one without
+    // its exit, show the highlight one at the same rect without its entrance,
+    // then clear the selection. No collapse-then-reopen flicker.
+    if (handover && handover.hid === hid && !selectionMenu.hidden && !selectionMenu.classList.contains('is-closing')) {
+      var mirror = selectionMenu.getBoundingClientRect();
+      hideSelectionMenu(true);
+      if (customSelectionRange && !customSelectionRange.collapsed) clearCustomSelection();
+      var handoverSel = window.getSelection();
+      if (handoverSel && !handoverSel.isCollapsed) handoverSel.removeAllRanges();
+      openHighlightMenu(hid, mark, false, {left: mirror.left, top: mirror.top});
+      return;
+    }
+    // A plain click on a highlighted passage is an action on that card.
+    // Clear the selection, let the text toolbar withdraw alongside, and open
+    // the highlight menu in the same click.
     if (customSelectionRange && !customSelectionRange.collapsed) clearCustomSelection();
     var sel = window.getSelection();
     if (sel && !sel.isCollapsed) sel.removeAllRanges();
@@ -9190,6 +9446,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     cancelHoverPreview();
     hideNotePreview();
     updateHighlightMenuPin();
+    if (noteComposerOpen && noteComposerExpandAnim) noteComposerPlaceAtLiveHeight();
     updateNoteComposerPin();
   }, {passive: true});
 
@@ -9207,6 +9464,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       cancelHoverPreview();
       hideNotePreview();
       updateHighlightMenuPin();
+      if (noteComposerOpen && noteComposerExpandAnim) noteComposerPlaceAtLiveHeight();
       updateNoteComposerPin();
     });
   }
