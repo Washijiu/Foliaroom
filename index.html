@@ -276,6 +276,7 @@ html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-thu
 
 .text-select-menu{position:fixed;z-index:90;display:flex;align-items:center;gap:.5rem;box-sizing:border-box;max-width:calc(100vw - 16px);padding:0;color:var(--ink-soft);font-family:inherit;font-size:.82rem;line-height:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .text-select-menu[hidden]{display:none}
+.text-select-menu.input-select-menu{z-index:115}
 .text-select-menu{transform-origin:center center;transition:left .34s cubic-bezier(.2,1.45,.35,1),top .3s cubic-bezier(.2,.9,.3,1)}
 .text-select-menu.reading-select-menu{position:absolute;z-index:5}
 .text-select-menu.is-resizing{transition:left .24s cubic-bezier(.22,.8,.3,1),top .3s cubic-bezier(.2,.9,.3,1)}
@@ -1987,6 +1988,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       options.classList.add('is-entering');
       optionsEntryTimer = window.setTimeout(finishOptionsEntry, 700);
     }
+    if (window.foliaroomPageBack) window.foliaroomPageBack.push('reading-options', function () { closeOptions(false); });
   }
 
   // Closing the options closes its children in the same frame. Every open
@@ -1996,6 +1998,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   // shared .2s/.16s text-menu exit and hand off together at 200ms.
   function closeOptions(returnFocus) {
     if (!optionsIsOpen() || optionsIsClosing()) return;
+    if (window.foliaroomPageBack) window.foliaroomPageBack.release('reading-options');
     var animated = !(reducedMotion && reducedMotion.matches);
     if (isOpen(panel) && !isClosing(panel)) closePanel(false);
     if (isOpen(panel) && isClosing(panel)) {
@@ -3359,6 +3362,11 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
   };
   var noteText = NOTE_ACTIONS[LANG] || NOTE_ACTIONS.zh;
+  function readingNoteCountLabel(count) {
+    if (LANG === 'en') return count + (count === 1 ? ' note' : ' notes');
+    if (LANG === 'de') return count + (count === 1 ? ' Notiz' : ' Notizen');
+    return count + '条笔记';
+  }
   var NOTE_ICONS = {
     note: '<svg class="lucide lucide-notebook-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg>',
     pencil: '<svg class="lucide lucide-pencil" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>',
@@ -3425,6 +3433,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   selectionMenu.appendChild(selectionLocateButton);
   document.body.appendChild(selectionMenu);
   var inputMenu = buildTextMenu(inputActions, ['cut', 'copy', 'paste', 'all']);
+  inputMenu.classList.add('input-select-menu');
   document.body.appendChild(inputMenu);
   var inputMenuButtons = {};
   Array.prototype.forEach.call(inputMenu.querySelectorAll('button'), function (button) {
@@ -3751,6 +3760,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function hideSelectionMenu(immediate) {
     if (!immediate && selectionMenu.classList.contains('is-closing')) return;
+    pageBackRelease('selection-menu');
     cancelSelectionNoteCollapse();
     finishSelectionNoteBarAnimation();
     clearSelectionNoteExitSpacer();
@@ -3789,6 +3799,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function hideInputMenu(immediate) {
+    pageBackRelease('input-menu');
     if (immediate) {
       if (inputMenu._hideTimer) { clearTimeout(inputMenu._hideTimer); inputMenu._hideTimer = 0; }
       inputMenu._hideCleanup = null;
@@ -3811,7 +3822,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     function allowed(el) {
       if (!el.closest) return false;
       if (el.closest('input,textarea,select,[contenteditable="true"],.text-select-menu')) return false;
-      if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
+      var link = el.closest('a');
+      if (link && !link.classList.contains('noteref')) return false;
+      if (el.closest('button,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
       return !!el.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
     }
     return allowed(startEl) && allowed(endEl);
@@ -4370,8 +4383,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     revealMenu(selectionMenu);
     var snapFresh = !!selectionMenu._fresh;
     var anchor = selectionMenuAnchor(range);
-    if (anchor) positionTextMenu(selectionMenu, anchor, snapFresh);
-    else hideSelectionMenu();
+    if (anchor) {
+      positionTextMenu(selectionMenu, anchor, snapFresh);
+      pageBackPush('selection-menu', dismissReadingSelectionForPageBack);
+    } else hideSelectionMenu();
   }
 
   function clearSelectionOverlay() {
@@ -4515,11 +4530,39 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       if (!range.intersectsNode(el)) continue;
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
       var node;
+      var lineBands = [];
+      var selectedRuns = [];
       while ((node = walker.nextNode())) {
         if (!node.nodeValue || !node.nodeValue.trim()) continue;
         if (seen) {
           if (seen.has(node)) continue;
           seen.add(node);
+        }
+        // A note reference has a smaller inline box than the prose around it.
+        // Measure the whole node, selected or not, to learn the full band of
+        // each visual line before fitting selected runs into that band.
+        var whole = document.createRange();
+        try {
+          whole.selectNodeContents(node);
+        } catch (e) { continue; }
+        var wholePieces = whole.getClientRects();
+        for (var wi = 0; wi < wholePieces.length; wi++) {
+          var wp = wholePieces[wi];
+          if (wp.width <= 0 || wp.height <= 0) continue;
+          var wl = wp.left + sx, wr = wp.right + sx, wt = wp.top + sy, wb = wp.bottom + sy;
+          var lineBand = null;
+          for (var bl = 0; bl < lineBands.length; bl++) {
+            var band = lineBands[bl];
+            var bandOverlap = Math.min(band.bottom, wb) - Math.max(band.top, wt);
+            var shorter = Math.min(band.bottom - band.top, wb - wt);
+            if (bandOverlap > 0 && bandOverlap >= shorter * 0.5) { lineBand = band; break; }
+          }
+          if (lineBand) {
+            lineBand.top = Math.min(lineBand.top, wt);
+            lineBand.bottom = Math.max(lineBand.bottom, wb);
+          } else {
+            lineBands.push({top: wt, bottom: wb});
+          }
         }
         try {
           if (!range.intersectsNode(node)) continue;
@@ -4541,22 +4584,42 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         for (var i = 0; i < pieces.length; i++) {
           var r = pieces[i];
           if (r.width <= 0 || r.height <= 0) continue;
-          rects.push({left: Math.round(r.left + sx), top: Math.round(r.top + sy),
-                      width: Math.round(r.width), height: Math.round(r.height)});
+          selectedRuns.push({left: r.left + sx, right: r.right + sx,
+                             top: r.top + sy, bottom: r.bottom + sy});
         }
       }
+      for (var si = 0; si < selectedRuns.length; si++) {
+        var run = selectedRuns[si];
+        var bestBand = null, bestOverlap = 0;
+        for (var bj = 0; bj < lineBands.length; bj++) {
+          var candidate = lineBands[bj];
+          var overlap = Math.min(candidate.bottom, run.bottom) - Math.max(candidate.top, run.top);
+          if (overlap > bestOverlap) { bestBand = candidate; bestOverlap = overlap; }
+        }
+        if (!bestBand) continue;
+        var runLeft = Math.round(run.left), runTop = Math.round(bestBand.top);
+        rects.push({left: runLeft, right: runLeft + Math.round(run.right - run.left),
+                    top: runTop, bottom: runTop + Math.round(bestBand.bottom - bestBand.top),
+                    block: bi});
+      }
     }
+    if (!rects.length) return [];
     rects.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
     var merged = [];
     for (var j = 0; j < rects.length; j++) {
       var rect = rects[j];
       var prev = merged[merged.length - 1];
-      if (prev && Math.abs(prev.top - rect.top) < 1 && Math.abs(prev.height - rect.height) < 1
-          && rect.left <= prev.left + prev.width + 2) {
-        var right = Math.max(prev.left + prev.width, rect.left + rect.width);
+      // Runs of one block on one line share the same band. Bridge the small
+      // gap left by a trimmed space at the boundary of an inline element.
+      var gap = prev ? rect.left - (prev.left + prev.width) : 0;
+      var bridge = prev ? Math.max(2, Math.round(prev.height * 0.5)) : 0;
+      if (prev && prev.block === rect.block && Math.abs(prev.top - rect.top) <= 1
+          && Math.abs(prev.top + prev.height - rect.bottom) <= 1 && gap <= bridge) {
+        var right = Math.max(prev.left + prev.width, rect.right);
         prev.width = right - prev.left;
       } else {
-        merged.push({left: rect.left, top: rect.top, width: rect.width, height: rect.height});
+        merged.push({left: rect.left, top: rect.top, width: rect.right - rect.left,
+                     height: rect.bottom - rect.top, block: rect.block});
       }
     }
     return merged;
@@ -4821,6 +4884,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     inputMenuCaretEnd = typeof target.selectionEnd === 'number' ? target.selectionEnd : inputMenuCaretStart;
     updateInputMenuButtons();
     positionTextMenu(inputMenu, inputMenuAnchorRect(target), !wasOpen);
+    pageBackPush('input-menu', dismissInputSelectionForPageBack);
   }
 
   function refreshInputMenuPosition() {
@@ -4952,7 +5016,32 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       rects = caret ? [caret] : [];
     }
     if (!rects.length) return target.getBoundingClientRect();
-    return rects[rects.length - 1];
+    // Use the same anchoring idea as the reading menu: centre horizontally
+    // over the whole selected span, put the toolbar 10px below the last
+    // selected line when it fits, otherwise 10px above the first line, and
+    // fall back to the middle of the safe viewport when neither side fits.
+    var ir = target.getBoundingClientRect();
+    var visible = [];
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (r.bottom <= ir.top + 1 || r.top >= ir.bottom - 1) continue;
+      visible.push(r);
+    }
+    if (!visible.length) return ir;
+    var first = visible[0], last = visible[visible.length - 1];
+    var vv = window.visualViewport;
+    var vy = vv ? vv.offsetTop : 0;
+    var vh = vv ? vv.height : window.innerHeight;
+    var mh = inputMenu._h || inputMenu.offsetHeight || 32.5;
+    var safeTop = selectionMenuSafeTop();
+    var safeBottom = vy + vh - 8;
+    var below = last.bottom + 10;
+    var above = first.top - mh - 10;
+    var top;
+    if (below + mh <= safeBottom) top = below;
+    else if (above >= safeTop) top = above;
+    else top = Math.max(safeTop, safeTop + ((safeBottom - safeTop) - mh) / 2);
+    return {left: (first.left + last.right) / 2, width: 0, forceTop: top, minTop: safeTop};
   }
   function drawTextareaSelectionOverlay(input, start, end) {
     var host = input.closest ? input.closest('.note-composer, .note-editor') : null;
@@ -5517,11 +5606,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     return lost;
   }
 
-  function wrapReadingHighlight(node, start, end, hid) {
-    var raw = node.nodeValue || '';
-    if (start < 0 || end > raw.length || start >= end) return;
-    var mid = node.splitText(start);
-    if (end - start < mid.nodeValue.length) mid.splitText(end - start);
+  function readingHighlightMark(hid) {
     var mark = document.createElement('mark');
     mark.className = 'reading-highlight';
     mark.setAttribute('data-highlight-id', hid || '');
@@ -5531,8 +5616,29 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     }
     mark.setAttribute('tabindex', '0');
     mark.setAttribute('aria-haspopup', 'true');
+    return mark;
+  }
+
+  function wrapReadingHighlight(node, start, end, hid) {
+    var raw = node.nodeValue || '';
+    if (start < 0 || end > raw.length || start >= end) return;
+    var mid = node.splitText(start);
+    if (end - start < mid.nodeValue.length) mid.splitText(end - start);
+    var mark = readingHighlightMark(hid);
     mid.parentNode.insertBefore(mark, mid);
     mark.appendChild(mid);
+  }
+
+  // A note reference is a smaller inline link inside prose. Wrapping only its
+  // text would keep the mark on the link's smaller font box. Wrapping the whole
+  // link lets the mark use the prose box, while the link keeps its own type
+  // size, colour and destination.
+  function wrapReadingHighlightAnchor(anchor, hid) {
+    if (!anchor || !anchor.parentNode) return;
+    var mark = readingHighlightMark(hid);
+    mark.classList.add('is-inline-anchor');
+    anchor.parentNode.insertBefore(mark, anchor);
+    mark.appendChild(anchor);
   }
 
   // A single highlight range can contain inline elements such as <em> (the
@@ -5547,20 +5653,25 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
     var pos = 0;
     var previous = null;
+    var activeMark = null;
     var node;
     while ((node = walker.nextNode())) {
       var len = node.nodeValue ? node.nodeValue.length : 0;
       if (!len) continue;
       var host = node.parentElement && node.parentElement.closest ? node.parentElement.closest('mark.reading-highlight') : null;
-      var record = null;
-      if (host && block.contains(host) && host.firstChild === node) {
-        record = {mark: host, start: pos, end: pos + len, hid: host.getAttribute('data-highlight-id') || ''};
+      if (!host || !block.contains(host)) {
+        activeMark = null;
+        previous = null;
+      } else if (host !== activeMark) {
+        activeMark = host;
+        var record = {mark: host, start: pos, end: pos + (host.textContent || '').length,
+                      hid: host.getAttribute('data-highlight-id') || ''};
+        if (previous && previous.end === record.start && previous.hid === record.hid && record.hid) {
+          previous.mark.classList.add('is-highlight-join-right');
+          record.mark.classList.add('is-highlight-join-left');
+        }
+        previous = record;
       }
-      if (record && previous && previous.end === record.start && previous.hid === record.hid && record.hid) {
-        previous.mark.classList.add('is-highlight-join-right');
-        record.mark.classList.add('is-highlight-join-left');
-      }
-      previous = record;
       pos += len;
     }
   }
@@ -5587,6 +5698,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       var blocks = readingHighlightBlockList();
       var groups = [];
       var groupByNode = new Map();
+      var anchorGroups = [];
       for (var i = 0; i < readingHighlights.length; i++) {
         var item = readingHighlights[i];
         var block = blocks[item.block];
@@ -5599,7 +5711,19 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
           var len = node.nodeValue ? node.nodeValue.length : 0;
           var localStart = Math.max(item.start, pos) - pos;
           var localEnd = Math.min(item.end, pos + len) - pos;
-          if (localEnd > localStart) parts.push({node: node, start: localStart, end: localEnd});
+          if (localEnd > localStart) {
+            var link = node.parentElement && node.parentElement.closest ? node.parentElement.closest('a.noteref') : null;
+            if (link && block.contains(link) && localStart === 0 && localEnd === len
+                && link.textContent === node.nodeValue) {
+              var anchorGrouped = false;
+              for (var ai = 0; ai < anchorGroups.length; ai++) {
+                if (anchorGroups[ai].node === link) { anchorGrouped = true; break; }
+              }
+              if (!anchorGrouped) anchorGroups.push({node: link, hid: item.hid});
+            } else {
+              parts.push({node: node, start: localStart, end: localEnd});
+            }
+          }
           pos += len;
         }
         for (var pi = 0; pi < parts.length; pi++) {
@@ -5619,6 +5743,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         for (var p = 0; p < group.parts.length; p++) {
           try { wrapReadingHighlight(group.node, group.parts[p].start, group.parts[p].end, group.parts[p].hid); } catch (e) {}
         }
+      }
+      for (var ag = 0; ag < anchorGroups.length; ag++) {
+        try { wrapReadingHighlightAnchor(anchorGroups[ag].node, anchorGroups[ag].hid); } catch (e) {}
       }
       for (var gb = 0; gb < blocks.length; gb++) joinReadingHighlightFragments(blocks[gb]);
     }
@@ -5713,7 +5840,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     return null;
   }
 
-  var selectionNoteRemoveHid = '';
+  var selectionNoteRemoveHids = [];
   var selectionNoteCollapse = null;
 
   function finishSelectionNoteCollapse() {
@@ -5721,7 +5848,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!state) return;
     selectionNoteCollapse = null;
     if (state.timer) window.clearTimeout(state.timer);
-    updateSelectionNotePreview('', false);
+    if (state.release) { state.release(true); return; }
+    updateSelectionNotePreview([], false);
     selectionNoteCard.style.width = '';
   }
 
@@ -5730,6 +5858,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!state) return;
     selectionNoteCollapse = null;
     if (state.timer) window.clearTimeout(state.timer);
+    if (state.release) { state.release(false); return; }
     selectionNoteCard.style.width = '';
   }
 
@@ -5747,6 +5876,32 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var selectionNoteBarAnim = null;
   var SELECTION_NOTE_CIRCLE_MS = 440;
   var SELECTION_NOTE_BAR_MS_FACTOR = 0.65;
+  var SELECTION_NOTE_BAR_LINEAR_REFERENCE = 3;
+  var SELECTION_NOTE_BAR_GROWTH_EXPONENT = 0.35;
+  var SELECTION_NOTE_BAR_OVERSHOOT_RATIO = 0.7;
+
+  // Short bars keep the original linear rhythm up to three compact-button
+  // spans of travel. Beyond that, extra distance only adds time as a .35
+  // power, so a wide multi-note pill still settles with the same perceived
+  // rhythm instead of taking seconds longer. The live card width is measured
+  // on every run, and pop and collapse share this length-aware duration.
+  function selectionNoteBarDuration(distance, baseDistance) {
+    if (!(distance > 0) || !(baseDistance > 0)) return SELECTION_NOTE_CIRCLE_MS;
+    var travel = distance / baseDistance;
+    var compressed = SELECTION_NOTE_BAR_LINEAR_REFERENCE *
+      Math.pow(travel / SELECTION_NOTE_BAR_LINEAR_REFERENCE, SELECTION_NOTE_BAR_GROWTH_EXPONENT);
+    return Math.max(240, Math.round(SELECTION_NOTE_CIRCLE_MS * SELECTION_NOTE_BAR_MS_FACTOR *
+      Math.min(travel, compressed)));
+  }
+
+  // Keep the visual overshoot roughly constant in pixels: short bars retain
+  // the calibrated 1.6 control point, while a bar whose travel is r times the
+  // short reference lowers its normalized overshoot by sqrt(3/r). That removes
+  // the long, slow rebound of a 600px+ capsule without changing short cards.
+  function selectionNoteBarOvershootY(travel) {
+    if (!(travel > SELECTION_NOTE_BAR_LINEAR_REFERENCE)) return 1.6;
+    return 1 + SELECTION_NOTE_BAR_OVERSHOOT_RATIO * Math.sqrt(SELECTION_NOTE_BAR_LINEAR_REFERENCE / travel);
+  }
 
   // Evaluate the y(x) of the card spring families used here
   // (cubic-bezier(.2, y1, .32, 1)). The bounce below zero width is carried by
@@ -5792,7 +5947,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       selectionNoteCard.classList.add('is-collapsed');
       selectionNoteCard.setAttribute('aria-hidden', 'true');
       selectionNoteCard._hid = '';
-      updateSelectionNotePreview('', false);
+      updateSelectionNotePreview([], false);
     } else {
       selectionNoteCard.classList.remove('is-collapsed');
       selectionNoteCard.setAttribute('aria-hidden', 'false');
@@ -5802,13 +5957,15 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
   }
 
-  // The selection toolbar's note preview is a long bar here, not the compact
-  // pencil circle. Keep the neighbours' horizontal avoidance speed equal to
-  // the compact card's pop/collapse: scale the spring's duration by the travel
-  // distance rather than reusing the same 440ms for a much wider bar.
+  // The selection toolbar's note preview is a bar here, not the compact pencil
+  // circle. Its duration comes from the live width: short bars keep the
+  // calibrated linear timing, while long bars use the compressed growth above
+  // so a six-times-wider multi-note pill does not feel six times slower.
   function startSelectionNoteBarAnimation(kind, range, targetHid) {
     var show = kind === 'pop';
     var isBar = selectionNoteCard.classList.contains('has-note');
+    var previewHids = show && range ? selectionNoteHids(selectionReadingHighlightSegments(range)) : [];
+    var previewKey = previewHids.join('|');
     var menuStyle = window.getComputedStyle(selectionMenu);
     var gap = parseFloat(menuStyle.columnGap || menuStyle.gap || '0') || 0;
     var compactW = parseFloat(window.getComputedStyle(highlightCancelButton).width) || 0;
@@ -5826,7 +5983,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       selectionNoteCard.classList.remove('is-collapsed');
       selectionNoteCard.setAttribute('aria-hidden', 'false');
       selectionNoteCard._hid = targetHid;
-      updateSelectionNotePreview(targetHid, true);
+      updateSelectionNotePreview(previewHids, true);
       endW = parseFloat(window.getComputedStyle(selectionNoteCard).width) || selectionNoteCard.offsetWidth || compactW;
       endMr = 0;
       distance = endW + gap;
@@ -5839,19 +5996,20 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       finalMenuW = Math.max(0, currentMenuW - startW - gap);
     }
     var baseDistance = compactW + gap;
+    var travel = baseDistance > 0 ? distance / baseDistance : 1;
     var duration = (show || isBar) && baseDistance > 0
-      ? Math.max(240, Math.round(SELECTION_NOTE_CIRCLE_MS * SELECTION_NOTE_BAR_MS_FACTOR * distance / baseDistance))
+      ? selectionNoteBarDuration(distance, baseDistance)
       : SELECTION_NOTE_CIRCLE_MS;
     var opacityDuration = Math.max(140, Math.round(duration * 200 / 440));
     selectionMenu._w = finalMenuW;
     selectionMenu._h = selectionMenu.offsetHeight || 0;
     var anchor = selectionMenuAnchor(range);
     if (anchor) positionTextMenu(selectionMenu, anchor, false);
-    // Keep the reference spring's continuous width overshoot and rebound.
-    // Do not magnify the scale overshoot as well: on the long bar, the width
-    // spring alone gives the same rebound speed as the compact card's net
-    // (width + scale) overshoot, without an extra bump at the end.
-    var moveEase = 'cubic-bezier(.2,1.6,.32,1)';
+    // The width overshoot control point follows the live travel, so a long
+    // multi-note bar overshoots by about the same pixel amount as a short one
+    // and settles quickly instead of oscillating through tens of pixels.
+    var barOvershootY = selectionNoteBarOvershootY(travel);
+    var moveEase = 'cubic-bezier(.2,' + barOvershootY.toFixed(3) + ',.32,1)';
     var collapseEase = isBar ? moveEase : 'cubic-bezier(.2,1.5,.32,1)';
     var scaleEase = 'cubic-bezier(.22,.8,.3,1)';
     var animations = [];
@@ -5880,7 +6038,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         {width: endW + 'px'}
       ], {duration: duration, easing: collapseEase, fill: 'both'}));
       animations.push(selectionNoteCard.animate(
-        selectionNoteCollapseMarginFrames(startW, gap, isBar ? 1.6 : 1.5),
+        selectionNoteCollapseMarginFrames(startW, gap, isBar ? barOvershootY : 1.5),
         {duration: duration, fill: 'both'}
       ));
       animations.push(selectionNoteCard.animate([
@@ -5895,7 +6053,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var state = {
       kind: kind,
       active: show,
-      targetHid: show ? targetHid : '',
+      targetHid: show ? previewKey : '',
       animations: animations,
       timer: 0,
       raf: 0
@@ -5933,67 +6091,107 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     selectionNoteTrash.setAttribute('aria-hidden', 'true');
     selectionNoteTrash.classList.remove('is-pressing', 'is-releasing', 'is-press-outside', 'is-note-part-pressing');
     selectionNoteButton.classList.remove('is-note-part-pressing');
-    selectionNoteRemoveHid = '';
+    selectionNoteRemoveHids = [];
   }
 
-  // Only an exact whole-highlight selection may ask to cancel the highlight.
-  // This returns the one highlight id whose complete set of blocks is selected,
-  // and nothing when the selection is partial or spans more than one group.
-  function selectionWholeHighlightHid(range) {
-    if (!range) return '';
+  function selectionHighlightHids(segments) {
+    var hids = [];
+    if (!segments || !segments.length) return hids;
+    for (var i = 0; i < readingHighlights.length; i++) {
+      var item = readingHighlights[i];
+      for (var j = 0; j < segments.length; j++) {
+        var seg = segments[j];
+        if (item.block === seg.block && item.end > seg.start && item.start < seg.end) {
+          if (hids.indexOf(item.hid) < 0) hids.push(item.hid);
+          break;
+        }
+      }
+    }
+    return hids;
+  }
+
+  function selectionNoteHids(segments) {
+    var hids = selectionHighlightHids(segments);
+    var noted = [];
+    for (var i = 0; i < hids.length; i++) {
+      if (hasReadingNote(hids[i])) noted.push(hids[i]);
+    }
+    return noted;
+  }
+
+  function sameSelectionHids(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  // Only an exact union of whole highlight groups may ask to cancel them.
+  // Returns every group id in reading order; a partial group or any
+  // unhighlighted text in the selection returns no groups.
+  function selectionWholeHighlightHids(range) {
+    if (!range) return [];
     var segments = selectionReadingHighlightSegments(range);
-    if (!segments.length) return '';
-    var hid = '';
+    if (!segments.length) return [];
+    var hids = [], matched = [];
     for (var i = 0; i < segments.length; i++) {
       var seg = segments[i], cursor = seg.start;
       for (var j = 0; j < readingHighlights.length; j++) {
         var item = readingHighlights[j];
         if (item.block !== seg.block || item.end <= cursor) continue;
-        if (item.start > cursor) break;
-        if (!hid) hid = item.hid;
-        else if (hid !== item.hid) return '';
-        cursor = Math.max(cursor, item.end);
+        if (item.start !== cursor || item.end > seg.end) return [];
+        if (hids.indexOf(item.hid) < 0) hids.push(item.hid);
+        matched.push(item);
+        cursor = item.end;
         if (cursor >= seg.end) break;
       }
-      if (cursor < seg.end) return '';
+      if (cursor < seg.end) return [];
     }
-    if (!hid) return '';
-    var group = readingHighlights.filter(function (item) { return item.hid === hid; });
-    var consumed = 0;
-    for (var k = 0; k < segments.length; k++) {
-      var s = segments[k], found = false;
-      for (var g = 0; g < group.length; g++) {
-        if (group[g].block === s.block && group[g].start === s.start && group[g].end === s.end) {
-          found = true;
-          consumed++;
-          break;
-        }
-      }
-      if (!found) return '';
+    var expected = 0;
+    for (var h = 0; h < hids.length; h++) {
+      var group = readingHighlights.filter(function (entry) { return entry.hid === hids[h]; });
+      expected += group.length;
+      for (var g = 0; g < group.length; g++) if (matched.indexOf(group[g]) < 0) return [];
     }
-    return consumed === group.length && consumed === segments.length ? hid : '';
+    return matched.length === expected ? hids : [];
   }
 
   // The selection toolbar's note card shows the same preview pill as the
-  // highlight menu when the selected text is already a highlighted group
-  // carrying a note. Without an applicable note it stays the plain pencil.
-  function updateSelectionNotePreview(hid, active) {
+  // highlight menu. When the selection touches several highlighted groups,
+  // every group carrying a note contributes its own snippet to the pill.
+  // Narrow layouts and touch devices show only how many notes are included.
+  function selectionNoteCountOnly() {
+    if (COARSE && COARSE.matches) return true;
+    return !!(window.matchMedia && window.matchMedia('(max-width:34em)').matches);
+  }
+
+  function updateSelectionNotePreview(hids, active) {
     if (selectionNoteCollapse) return;
-    var text = active && hid ? (readingNotes[hid] || '') : '';
-    var hasNote = !!(text && text.trim());
-    var signature = (active ? '1|' : '0|') + (hasNote ? hid + '|' + text : '');
+    var snippets = [], ids = [], rawNotes = [];
+    if (active && hids && hids.length) {
+      for (var i = 0; i < hids.length; i++) {
+        var note = readingNotes[hids[i]] || '';
+        if (!note.trim()) continue;
+        ids.push(hids[i]);
+        rawNotes.push(note);
+        snippets.push(noteSnippet(note));
+      }
+    }
+    var hasNote = snippets.length > 0;
+    var countOnly = selectionNoteCountOnly();
+    var text = hasNote ? (countOnly ? readingNoteCountLabel(snippets.length) : snippets.join(' | ')) : '';
+    var signature = (active ? '1|' : '0|')
+      + (hasNote ? (countOnly ? 'count|' : 'full|') + ids.join('|') + '|' + rawNotes.join('\n') : '');
     if (selectionNoteCard._noteSignature === signature) return;
     selectionNoteCard._noteSignature = signature;
     if (selectionMenu.classList.contains('is-note-removing')) resetSelectionNoteRemoveState();
     selectionNoteCard.classList.toggle('has-note', hasNote);
     selectionNoteButton.innerHTML = NOTE_ICONS.pencil;
     if (hasNote) {
-      var snippet = noteSnippet(text);
       var span = document.createElement('span');
       span.className = 'note-strip-text';
-      span.textContent = snippet;
+      span.textContent = text;
       selectionNoteButton.appendChild(span);
-      selectionNoteButton.setAttribute('aria-label', noteText.stripEdit + snippet);
+      selectionNoteButton.setAttribute('aria-label', noteText.stripEdit + text);
       selectionNoteButton.title = noteText.editNote;
     } else {
       selectionNoteButton.setAttribute('aria-label', noteText.addNote);
@@ -6010,7 +6208,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var segments = range ? selectionReadingHighlightSegments(range) : [];
     var active = !!(segments.length && selectionIsHighlighted(segments));
     if (selectionNoteBarAnim) {
-      var barStateHid = active ? selectionNoteTargetHid(segments) : '';
+      var barStateHid = active ? selectionNoteHids(segments).join('|') : '';
       if (selectionNoteBarAnim.active === active && (selectionNoteBarAnim.targetHid || '') === barStateHid) {
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
         var barStateLabel = active ? textActions.unhighlight : textActions.highlight;
@@ -6023,8 +6221,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (selectionNoteCollapse && (active || selectionMenu.hidden || !menuOpen(selectionMenu))) {
       cancelSelectionNoteCollapse();
     }
-    var wholeHid = active ? selectionWholeHighlightHid(range) : '';
-    if (selectionNoteRemoveHid && (wholeHid !== selectionNoteRemoveHid || !hasReadingNote(selectionNoteRemoveHid))) {
+    var wholeHids = active ? selectionWholeHighlightHids(range) : [];
+    var removeHasNote = false;
+    for (var rh = 0; rh < selectionNoteRemoveHids.length; rh++) {
+      if (hasReadingNote(selectionNoteRemoveHids[rh])) { removeHasNote = true; break; }
+    }
+    if (selectionNoteRemoveHids.length && (!sameSelectionHids(wholeHids, selectionNoteRemoveHids) || !removeHasNote)) {
       resetSelectionNoteRemoveState();
       selectionMenu._w = 0;
       selectionMenu._h = 0;
@@ -6034,7 +6236,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     button.setAttribute('aria-label', label);
     button.title = label;
     var targetHid = active ? selectionNoteTargetHid(segments) : '';
-    var targetHasNote = !!(targetHid && hasReadingNote(targetHid));
+    var targetHasNote = active && selectionNoteHids(segments).length > 0;
     var collapsedNow = selectionNoteCard.classList.contains('is-collapsed');
     if (!noteMotionOff() && !selectionMenu.hidden && menuOpen(selectionMenu) && typeof selectionNoteCard.animate === 'function') {
       if (!active && !collapsedNow && selectionNoteCard.getBoundingClientRect().width > .5) {
@@ -6069,7 +6271,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       } else {
         clearSelectionNoteExitSpacer();
         if (active && noteCollapsed && !noteMotionOff() && !selectionMenu.hidden && menuOpen(selectionMenu)
-            && !(selectionNoteTargetHid(segments) && hasReadingNote(selectionNoteTargetHid(segments)))) {
+            && !selectionNoteHids(segments).length) {
           // Kick off this pop as a fresh transition from the card's currently
           // painted values. Without this freeze, reversing the collapse's
           // overshooting spring can take CSS's reversed-transition shortcut and
@@ -6099,12 +6301,15 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       }
     }
     selectionNoteCard._hid = active ? selectionNoteTargetHid(segments) : '';
-    if (!selectionNoteCollapse) updateSelectionNotePreview(selectionNoteCard._hid, active);
+    if (!selectionNoteCollapse) updateSelectionNotePreview(active ? selectionNoteHids(segments) : [], active);
   }
 
-  function armSelectionNoteRemove(range, hid) {
-    if (!range || !hid || !hasReadingNote(hid) || selectionMenu.classList.contains('is-note-removing')) return;
-    selectionNoteRemoveHid = hid;
+  function armSelectionNoteRemove(range, hids) {
+    if (!range || !hids || !hids.length || selectionMenu.classList.contains('is-note-removing')) return;
+    var hasAnyNote = false;
+    for (var i = 0; i < hids.length; i++) if (hasReadingNote(hids[i])) { hasAnyNote = true; break; }
+    if (!hasAnyNote) return;
+    selectionNoteRemoveHids = hids.slice();
     selectionNoteTrash.tabIndex = 0;
     selectionNoteTrash.removeAttribute('aria-hidden');
     // Same trailing trash slot as the highlight menu: giving up the preview's
@@ -6119,17 +6324,21 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (anchor) positionTextMenu(selectionMenu, anchor, false);
   }
 
-  // Confirming the trash slot removes the note but keeps the highlight, just
-  // like the highlight menu. A further click on the highlighter can then
-  // cancel the highlight without silently discarding a note.
+  // Confirming the trash slot removes the note of every selected group but
+  // keeps the highlights, just like the highlight menu. A further click on
+  // the highlighter can then cancel them without silently discarding a note.
   function deleteSelectionNoteFromMenu() {
-    if (!selectionMenu.classList.contains('is-note-removing') || !selectionNoteRemoveHid) return;
+    if (!selectionMenu.classList.contains('is-note-removing') || !selectionNoteRemoveHids.length) return;
     var range = readingSelectionRange();
-    var hid = selectionNoteRemoveHid;
-    if (!range || !hasReadingNote(hid) || selectionWholeHighlightHid(range) !== hid) {
+    var hids = selectionNoteRemoveHids.slice();
+    var current = range ? selectionWholeHighlightHids(range) : [];
+    if (!range || !sameSelectionHids(current, hids)) {
       resetSelectionNoteRemoveState();
       return;
     }
+    var hasAnyNote = false;
+    for (var nh = 0; nh < hids.length; nh++) if (hasReadingNote(hids[nh])) { hasAnyNote = true; break; }
+    if (!hasAnyNote) { resetSelectionNoteRemoveState(); return; }
     var fs = parseFloat(window.getComputedStyle(selectionMenu).fontSize) || 14.76;
     var startW = parseFloat(window.getComputedStyle(selectionNoteCard).width);
     if (!isFinite(startW) || startW <= 0) startW = selectionNoteCard.offsetWidth;
@@ -6137,25 +6346,103 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!isFinite(endW) || endW <= 0) endW = 2.2 * fs;
     var finalMenuW = Math.max(Math.round(endW), Math.round(selectionMenu.offsetWidth - (startW - endW)));
     if (selectionNoteCollapse) cancelSelectionNoteCollapse();
-    beginReadingMenuResizeSpring(selectionMenu);
-    // Keep the armed preview pill's content while it shrinks to the compact
-    // pencil width; both the capsule width and the menu's left use the same
-    // .44s spring so the toolbar centre stays over the selection.
-    selectionNoteCard.style.width = startW + 'px';
-    void selectionNoteCard.offsetWidth;
-    selectionNoteCard.style.width = endW + 'px';
-    selectionNoteCollapse = { timer: window.setTimeout(finishSelectionNoteCollapse, 500) };
-    delete readingNotes[hid];
+    for (var di = 0; di < hids.length; di++) delete readingNotes[hids[di]];
     persistReadingState();
-    updateReadingNoteMarks(hid);
-    resetSelectionNoteRemoveState();
-    // Do not rebuild the compact note markup here: updateSelectionNotePreview
-    // waits for this shrink to finish so the preview stays visible while the
-    // capsule closes (the pressed highlighter itself stays unchanged).
+    for (var mi = 0; mi < hids.length; mi++) updateReadingNoteMarks(hids[mi]);
+    if (noteMotionOff() || !selectionNoteCard.animate || endW <= 0 || Math.abs(startW - endW) < 0.5) {
+      resetSelectionNoteRemoveState();
+      updateSelectionNotePreview([], false);
+      selectionNoteCard.style.width = '';
+      selectionMenu._w = finalMenuW;
+      selectionMenu._h = selectionMenu.offsetHeight || 0;
+      var stillAnchor = selectionMenuAnchor(range);
+      if (stillAnchor) positionTextMenu(selectionMenu, stillAnchor, false);
+      return;
+    }
+    // Keep the armed capsule's markup while it shrinks. The original pencil
+    // stays hidden behind a same-size copy that is carried from its current
+    // spot to the compact button's centred pencil on the shared 440ms
+    // ease-out shape, without undershooting the final circle. Unlike a plain
+    // width transition, this never squeezes the icon through the shrinking
+    // flex row or lets it pop outside the rounded capsule.
+    var noteSvg = selectionNoteButton.querySelector('svg');
+    var wrapStyle = window.getComputedStyle(selectionNoteCard);
+    var wrapRect = selectionNoteCard.getBoundingClientRect();
+    var wrapLayoutH = parseFloat(wrapStyle.height) || endW;
+    var wrapScale = startW > 0 ? wrapRect.width / startW : 1;
+    var svgLocalW = 0, svgLocalH = 0, svgLocalX = 0, svgLocalY = 0;
+    if (wrapScale > 0 && noteSvg) {
+      var svgRect = noteSvg.getBoundingClientRect();
+      svgLocalX = (svgRect.left - wrapRect.left) / wrapScale;
+      svgLocalY = (svgRect.top - wrapRect.top) / wrapScale;
+      svgLocalW = svgRect.width / wrapScale;
+      svgLocalH = svgRect.height / wrapScale;
+    }
+    var moveDx = endW / 2 - (svgLocalX + svgLocalW / 2);
+    var moveDy = wrapLayoutH / 2 - (svgLocalY + svgLocalH / 2);
+    var mark = document.createElement('span');
+    mark.className = 'highlight-note-collapse-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.innerHTML = NOTE_ICONS.pencil;
+    var markBorder = parseFloat(wrapStyle.borderLeftWidth) || 0;
+    var markBorderTop = parseFloat(wrapStyle.borderTopWidth) || 0;
+    mark.style.left = (svgLocalX - markBorder).toFixed(2) + 'px';
+    mark.style.top = (svgLocalY - markBorderTop).toFixed(2) + 'px';
+    mark.style.width = svgLocalW.toFixed(2) + 'px';
+    mark.style.height = svgLocalH.toFixed(2) + 'px';
+    selectionNoteCard.appendChild(mark);
+    if (noteSvg) noteSvg.style.visibility = 'hidden';
+    selectionNoteCard.classList.add('is-collapsing');
+    selectionNoteCard.style.width = startW + 'px';
+    var widthFrames = NOTE_EASE_OUT_STOPS.map(function (stop) {
+      return {offset: stop[0] / 100, width: (startW + (endW - startW) * stop[1]).toFixed(2) + 'px'};
+    });
+    var primary = selectionNoteCard.animate(widthFrames, {duration: 440, easing: 'linear', fill: 'both'});
+    var flyFrames = NOTE_EASE_OUT_STOPS.map(function (stop) {
+      var p = stop[1];
+      return {
+        offset: stop[0] / 100,
+        transform: 'translate(' + (moveDx * p).toFixed(2) + 'px,' + (moveDy * p).toFixed(2) + 'px) scale(' + (1 + 0.25 * p).toFixed(4) + ')'
+      };
+    });
+    var fly = mark.animate(flyFrames, {duration: 440, easing: 'linear', fill: 'both'});
+    var textSpan = selectionNoteButton.querySelector('.note-strip-text');
+    var fadeOut = {duration: 150, easing: 'ease', fill: 'both'};
+    var fadeText = textSpan ? textSpan.animate([{opacity: 1}, {opacity: 0}], fadeOut) : null;
+    var fadeTrash = selectionNoteTrash.animate([{opacity: 1}, {opacity: 0}], fadeOut);
+    beginReadingMenuResizeSpring(selectionMenu);
     selectionMenu._w = finalMenuW;
     selectionMenu._h = selectionMenu.offsetHeight || 0;
     var anchor = selectionMenuAnchor(range);
     if (anchor) positionTextMenu(selectionMenu, anchor, false);
+    var motionParts = [fly, fadeTrash];
+    if (fadeText) motionParts.push(fadeText);
+    var settled = false;
+    function settleDelete() {
+      if (settled) return;
+      settled = true;
+      for (var ci = 0; ci < motionParts.length; ci++) { try { motionParts[ci].cancel(); } catch (e) {} }
+      try { primary.cancel(); } catch (e) {}
+      if (mark.parentNode) mark.parentNode.removeChild(mark);
+      if (noteSvg) noteSvg.style.visibility = '';
+      selectionNoteCard.classList.remove('is-collapsing');
+      selectionNoteCard.style.width = '';
+      resetSelectionNoteRemoveState();
+      updateSelectionNotePreview([], false);
+      selectionMenu._w = selectionMenu.offsetWidth || 0;
+      selectionMenu._h = selectionMenu.offsetHeight || 0;
+      if (menuOpen(selectionMenu)) scheduleSelectionMenuPositionRefresh();
+    }
+    var collapseState = {release: settleDelete};
+    selectionNoteCollapse = collapseState;
+    primary.onfinish = function () {
+      if (selectionNoteCollapse === collapseState) finishSelectionNoteCollapse();
+    };
+    primary.oncancel = function () {
+      if (selectionNoteCollapse === collapseState) finishSelectionNoteCollapse();
+    };
+    selectionMenu._w = finalMenuW;
+    selectionMenu._h = selectionMenu.offsetHeight || 0;
   }
 
   function selectionNoteTargetHid(segments) {
@@ -6190,6 +6477,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (!range) return null;
     var segments = selectionReadingHighlightSegments(range);
     if (!segments.length || !selectionIsHighlighted(segments)) return null;
+    // The selection preview can combine notes from several adjacent groups,
+    // so it only matches a single group's highlight menu for a seamless handover.
+    if (selectionHighlightHids(segments).length !== 1) return null;
     var targetHid = selectionNoteTargetHid(segments);
     if (!targetHid || targetHid !== hid) return null;
     if (selectionNoteCard.getAttribute('aria-hidden') !== 'false') return null;
@@ -6986,6 +7276,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function closeHighlightMenu(immediate) {
+    pageBackRelease('highlight-menu');
     if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
@@ -7016,6 +7307,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function dismissHighlightMenuForNote(immediate) {
+    pageBackRelease('highlight-menu');
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
     noteMenuState = null;
@@ -7038,6 +7330,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function hideHighlightMenuForConfirm() {
+    pageBackRelease('highlight-menu');
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
     noteMenuState = null;
@@ -7100,6 +7393,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       var first = highlightMenu.querySelector('button:not([hidden])');
       if (first) try { first.focus({preventScroll: true}); } catch (e) { first.focus(); }
     }
+    pageBackPush('highlight-menu', function () { closeHighlightMenu(false); });
   }
 
   function cancelHighlightGroup(hid) {
@@ -7699,7 +7993,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     noteComposerScrollThumb.style.height = '';
     noteComposerScrollThumb.style.translate = '';
     noteComposer.hidden = false;
-    noteComposerState = {hid: hid, mark: mark, finalWidth: 0, finalHeight: 0, multiline: false, scrollable: false, normalDocTop: 0, normalDocLeft: 0, pinned: null, anchorDoc: null};
+    noteComposerState = {hid: hid, mark: mark, finalWidth: 0, finalHeight: 0, multiline: false, scrollable: false, normalDocTop: 0, normalDocLeft: 0, pinned: null, anchorDoc: null, growthPending: false};
     var openAnchor = (fromRect && isFinite(fromRect.left) && isFinite(fromRect.top))
       ? {centerX: fromRect.left + fromRect.width / 2, top: fromRect.top} : null;
     // Reading the final text origin must not see the styles still settling
@@ -7777,6 +8071,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         if (st.scrollable) noteComposer.classList.add('is-scrollbar-ready');
         refreshNoteComposerScrollbar();
         updateNoteComposerPin();
+        if (st.growthPending) {
+          st.growthPending = false;
+          updateNoteComposerGrowth();
+        }
       };
       widthAnim.oncancel = function () {
         if (noteComposerWidthAnimation === widthAnim) {
@@ -7806,11 +8104,25 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       noteComposerInner.style.opacity = '';
     }
     focusNoteInput(noteComposerInput);
+    pageBackPush('note-composer', function () { finishNoteComposer(false, true); });
   }
 
   function updateNoteComposerGrowth(animate) {
     if (!noteComposerOpen || !noteComposerState || noteComposer.hidden) return;
     var st = noteComposerState;
+    // Typing early must not cancel the seed-to-editor unfolding spring. Keep
+    // the draft and caret live here, and let the opening animation's onfinish
+    // handler fit the edited text once that first morph has landed.
+    if (noteComposerWidthAnimation) {
+      st.growthPending = true;
+      // A typed edit takes precedence over the preview ghost: show the live
+      // input immediately while the same opening shape spring keeps running.
+      if (noteComposerInner.style.opacity === '0') {
+        removeNoteOpenGhost();
+        noteComposerInner.style.opacity = '';
+      }
+      return;
+    }
     var text = noteDraft;
     var maxW = noteComposerMaxWidth();
     var widthInfo = noteComposerWidthFor(text);
@@ -8030,6 +8342,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (noteComposerReturn) return;
     noteComposerReturnPointer = null;
     if (!noteComposerOpen && noteComposer.hidden) return;
+    pageBackRelease('note-composer');
     if (noteComposerOpen) saveCurrentNote();
     var st = noteComposerState;
     noteComposerOpen = false;
@@ -8076,6 +8389,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   function finishNoteComposerReturn(morph) {
     if (!morph || noteComposerReturn !== morph) return;
     noteComposerReturn = null;
+    pageBackRelease('note-composer');
     for (var i = 0; i < morph.anims.length; i++) {
       try { morph.anims[i].cancel(); } catch (e) {}
     }
@@ -8339,6 +8653,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function hideNoteEditorLayer() {
+    pageBackRelease('note-editor');
     if (noteEditorHideTimer) { clearTimeout(noteEditorHideTimer); noteEditorHideTimer = 0; }
     if (noteEditorAnimCleanup) { clearTimeout(noteEditorAnimCleanup); noteEditorAnimCleanup = 0; }
     cancelNoteMorph(noteEditorCard);
@@ -8404,6 +8719,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       saveCurrentNote();
       cancelNoteComposerAnimations();
       noteComposerOpen = false;
+      pageBackRelease('note-composer');
       noteComposerState = null;
       noteComposer.hidden = true;
       noteComposer.classList.remove('is-closing', 'is-entering');
@@ -8441,10 +8757,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       startNoteMorph(noteEditorCard, fromRect);
     }
     focusNoteInput(noteEditorInput, caret);
+    pageBackPush('note-editor', function () { finishNoteEditor(false); });
   }
 
   function finishNoteEditor(restoreFocus) {
     if (!noteEditorOpen && noteEditorLayer.hidden) return;
+    pageBackRelease('note-editor');
     var st = noteEditorState;
     if (noteEditorOpen) saveCurrentNote();
     noteEditorOpen = false;
@@ -8637,10 +8955,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     placeNoteConfirmCard(fromRect);
     if (fromRect && !noteMotionOff()) startNoteMorph(noteConfirmCard, fromRect);
     try { noteConfirmCancel.focus({preventScroll: true}); } catch (e) { noteConfirmCancel.focus(); }
+    pageBackPush('note-confirm', function () { closeNoteConfirm(false); });
   }
 
   function closeNoteConfirm(confirmed) {
     if (!noteConfirmState || noteConfirmState.closing) return;
+    pageBackRelease('note-confirm');
     var st = noteConfirmState;
     st.closing = true;
     cancelNoteMorph(noteConfirmCard);
@@ -8677,6 +8997,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function resetNoteUi() {
+    pageBackRelease('note-confirm');
+    pageBackRelease('note-editor');
+    pageBackRelease('note-composer');
+    pageBackRelease('highlight-menu');
     if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
     noteComposerReturnPointer = null;
     cancelHoverPreview();
@@ -8759,11 +9083,16 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       hideSelectionMenu();
     } else if (action === 'highlight') {
       var range = readingSelectionRange();
-      var wholeHid = range ? selectionWholeHighlightHid(range) : '';
-      if (wholeHid && hasReadingNote(wholeHid)) {
-        // First click only arms the note's delete slot (and later clicks stay
-        // on it while the note exists), matching the highlight menu exactly.
-        if (!selectionMenu.classList.contains('is-note-removing')) armSelectionNoteRemove(range, wholeHid);
+      var wholeHids = range ? selectionWholeHighlightHids(range) : [];
+      var wholeHasNote = false;
+      for (var wh = 0; wh < wholeHids.length; wh++) {
+        if (hasReadingNote(wholeHids[wh])) { wholeHasNote = true; break; }
+      }
+      if (wholeHasNote) {
+        // First click only arms every selected group's note in the delete
+        // slot (and later clicks stay on it while notes exist), matching the
+        // highlight menu exactly.
+        if (!selectionMenu.classList.contains('is-note-removing')) armSelectionNoteRemove(range, wholeHids);
         return;
       }
       if (selectionMenu.classList.contains('is-note-removing')) return;
@@ -9827,7 +10156,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   function openNoteFromSelectionMenu() {
     var range = readingSelectionRange();
     var segments = range ? selectionReadingHighlightSegments(range) : [];
-    var hid = selectionNoteTargetHid(segments) || selectionNoteCard._hid;
+    var notedHids = selectionNoteHids(segments);
+    var hid = (notedHids.length ? notedHids[0] : selectionNoteTargetHid(segments)) || selectionNoteCard._hid;
     if (!hid) return;
     var mark = findReadingMark(hid);
     if (!mark) return;
@@ -10228,12 +10558,12 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       return;
     }
     if (noteEditorOpen) {
-      if (target.closest('.note-editor')) return;
+      if (target.closest('.note-editor') || target.closest('.input-select-menu')) return;
       finishNoteEditor(false);
       return;
     }
     if (noteComposerOpen) {
-      if (target.closest('.note-composer')) return;
+      if (target.closest('.note-composer') || target.closest('.input-select-menu')) return;
       var downHighlight = target.closest('mark.reading-highlight');
       if (downHighlight && noteComposerState
           && (downHighlight.getAttribute('data-highlight-id') || '') === noteComposerState.hid) {
@@ -10357,7 +10687,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       if (handover) scheduleSelectionMenu();
       return;
     }
-    if (mark.closest('a,button')) {
+    if (mark.closest('a,button') || mark.classList.contains('is-inline-anchor')) {
       if (pendingReturn && noteComposerOpen) finishNoteComposer(false, true);
       return;
     }
@@ -10648,6 +10978,111 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   window.addEventListener('pointerdown', function () {
     window.setTimeout(restoreNoteOptionsGuard, 0);
   }, true);
+
+  // Mobile hardware/system Back is an in-page action while a page-like layer
+  // is open. One history guard entry represents the top of our overlay stack;
+  // nested layers keep the same entry, and closing by button silently consumes
+  // it so the next Back still leaves the page normally.
+  var pageBackLayers = [];
+  var pageBackGuard = null;
+  var pageBackConsume = false;
+  var pageBackSeq = 0;
+
+  function pageBackEnabled() {
+    return !!(COARSE && COARSE.matches && window.history && typeof history.pushState === 'function');
+  }
+  function pageBackArm() {
+    if (!pageBackEnabled() || pageBackGuard || pageBackConsume) return;
+    pageBackSeq++;
+    var token = 'fb' + pageBackSeq + '_' + Date.now().toString(36);
+    var next = {};
+    try {
+      if (history.state && typeof history.state === 'object') {
+        for (var k in history.state) {
+          if (Object.prototype.hasOwnProperty.call(history.state, k)) next[k] = history.state[k];
+        }
+      }
+    } catch (e) {}
+    next.__foliaroomPageBack = token;
+    try {
+      history.pushState(next, '', location.href);
+      pageBackGuard = token;
+    } catch (e) { pageBackGuard = null; }
+  }
+  function pageBackPush(key, close) {
+    if (!key || typeof close !== 'function' || !pageBackEnabled()) return;
+    for (var i = 0; i < pageBackLayers.length; i++) {
+      if (pageBackLayers[i].key === key) {
+        pageBackLayers[i].close = close;
+        if (!pageBackGuard && !pageBackConsume) pageBackArm();
+        return;
+      }
+    }
+    pageBackLayers.push({key: key, close: close});
+    if (!pageBackGuard && !pageBackConsume) pageBackArm();
+  }
+  function pageBackRelease(key) {
+    if (!key) return;
+    var removed = false;
+    for (var i = 0; i < pageBackLayers.length; i++) {
+      if (pageBackLayers[i].key === key) { pageBackLayers.splice(i, 1); removed = true; break; }
+    }
+    if (!removed) return;
+    if (!pageBackLayers.length && pageBackGuard && !pageBackConsume) {
+      pageBackConsume = true;
+      pageBackGuard = null;
+      try { history.back(); } catch (e) { pageBackConsume = false; }
+    } else if (pageBackLayers.length && !pageBackGuard && !pageBackConsume) {
+      pageBackArm();
+    }
+  }
+  window.addEventListener('popstate', function (event) {
+    if (!pageBackEnabled()) return;
+    if (pageBackConsume) {
+      pageBackConsume = false;
+      pageBackGuard = null;
+      if (pageBackLayers.length) pageBackArm();
+      return;
+    }
+    var state = event.state;
+    if (state && state.__foliaroomPageBack) {
+      if (pageBackLayers.length) { pageBackGuard = state.__foliaroomPageBack; return; }
+      pageBackConsume = true;
+      pageBackGuard = null;
+      try { history.back(); } catch (e) { pageBackConsume = false; }
+      return;
+    }
+    if (!pageBackGuard) return;
+    pageBackGuard = null;
+    var layer = pageBackLayers.pop();
+    if (!layer) return;
+    try { layer.close(); } catch (e) {}
+    if (pageBackLayers.length && !pageBackGuard && !pageBackConsume) pageBackArm();
+  });
+  window.foliaroomPageBack = {push: pageBackPush, release: pageBackRelease};
+
+  function dismissReadingSelectionForPageBack() {
+    var sel = window.getSelection();
+    if (sel && !sel.isCollapsed) sel.removeAllRanges();
+    if (customSelectionRange && !customSelectionRange.collapsed) clearCustomSelection();
+    hideSelectionMenu(true);
+  }
+  function dismissInputSelectionForPageBack() {
+    var target = inputSelectTarget || inputMenuTarget || activeTextInput();
+    if (inputSelectTouchId !== null) {
+      inputSelectCancelTimer();
+      inputSelectTouchId = null;
+    }
+    inputSelectActive = false;
+    inputSelectTarget = null;
+    inputSelectTapPending = false;
+    hideInputMenu(true);
+    clearInputVirtualSelection();
+    if (target) {
+      try { target.setSelectionRange(target.selectionEnd, target.selectionEnd); } catch (e) {}
+      updateInputSelectionOverlay(target);
+    }
+  }
 
   // Enter exits search input (and closes the on-screen keyboard on touch).
   function armReadingNoteSearchEnter() {
@@ -10948,9 +11383,14 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     root.classList.remove('is-closing');
     if (panel.hidden) panel.hidden = false;
     root.classList.add('is-open');
+    if (window.foliaroomPageBack) window.foliaroomPageBack.push('book-search', function () {
+      closePanel();
+      try { if (document.activeElement === input) input.blur(); } catch (e) {}
+    });
   }
 
   function closePanel() {
+    if (window.foliaroomPageBack) window.foliaroomPageBack.release('book-search');
     state.active = -1;
     var active = list.querySelectorAll('.book-search-result.is-active');
     for (var i = 0; i < active.length; i++) {
