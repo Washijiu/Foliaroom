@@ -896,6 +896,48 @@ html.is-press-dragging .note-composer.is-press-dragging-target .note-composer-in
   .reading-select-menu .highlight-note-open:has(.note-strip-text.is-multi-preview) > svg{transition:none!important}
 }
 
+/* Touch note editor: align typography and rhythm with the in-book search
+   results sheet. The quote is the context row and the note body is the
+   snippet row: same sizes, line heights, colors, text column and gaps. */
+@media (hover:none) and (pointer:coarse){
+  .note-editor-quote{
+    box-sizing:border-box;
+    width:auto;
+    max-width:none;
+    margin:calc(.9rem + 1px) .5rem .18rem;
+    padding:0 calc(.65rem + 1px);
+    font-size:.71rem;
+    line-height:1.5;
+    letter-spacing:.015em;
+    color:var(--ink-soft);
+  }
+  .note-editor > .note-editor-quote{margin-bottom:.18rem}
+  .note-editor > .note-editor-input{
+    padding:0 calc(1.15rem + 1px) calc(.6rem + env(safe-area-inset-bottom,0px));
+    font-size:.88rem;
+    line-height:1.62;
+  }
+  .note-editor > .note-editor-quote[hidden] + .note-editor-input{padding-top:calc(.9rem + 1px)}
+  .note-editor-list{padding:0 0 .1rem}
+  .note-editor-item .note-editor-quote{
+    width:auto;
+    max-width:none;
+    margin:.55rem .5rem .18rem;
+    padding:0 calc(.65rem + 1px);
+    font-size:.71rem;
+    line-height:1.5;
+    letter-spacing:.015em;
+    color:var(--ink-soft);
+  }
+  .note-editor-item:first-child .note-editor-quote{margin-top:calc(.9rem + 1px)}
+  .note-editor-item + .note-editor-item .note-editor-quote{margin-top:calc(.55rem + 2px)}
+  .note-editor-item .note-editor-input{
+    padding:0 calc(1.15rem + 1px) .6rem;
+    font-size:.88rem;
+    line-height:1.62;
+  }
+}
+
 /* figures, scans and minor additions for the English EPUB edition */
 figure{margin:1.3em 0;text-align:center}
 figure svg{display:block;max-width:100%;height:auto;margin:0 auto}
