@@ -1717,6 +1717,8 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 @font-face{font-family:"Foliaroom Georgia";src:url("../../../fonts/foliaroom-georgia-italic.woff2") format("woff2");font-weight:400 700;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Foliaroom Kai Preview";src:url("../../../fonts/foliaroom-kai-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+6977}
 @font-face{font-family:"Foliaroom Song Preview";src:url("../../../fonts/foliaroom-song-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+5B8B}
+@font-face{font-family:"Foliaroom Hei Preview";src:url("../../../fonts/foliaroom-hei-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+9ED1}
+@font-face{font-family:"Foliaroom Old Preview";src:url("../../../fonts/foliaroom-old-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+660E}
 html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Noto Serif CJK SC",serif}
 html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
@@ -1812,10 +1814,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 .reading-font[data-reading-font-option="kai"] .reading-font-sample{--sample-dy:-.004em}
 .reading-font[data-reading-font-option="song"] .reading-font-sample{--sample-dy:-.051em;font-size:1.18em}
 .reading-font[data-reading-font-option="old"] .reading-font-sample{--sample-dy:.003em;font-size:1.18em}
-.reading-settings.is-open .reading-font[data-reading-font-option="hei"] .reading-font-sample{font-family:"Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.reading-settings.is-open .reading-font[data-reading-font-option="hei"] .reading-font-sample{font-family:"Foliaroom Hei Preview","Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 .reading-settings.is-open .reading-font[data-reading-font-option="kai"] .reading-font-sample{font-family:"Foliaroom Kai Preview","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
 .reading-settings.is-open .reading-font[data-reading-font-option="song"] .reading-font-sample{font-family:"Foliaroom Song Preview","Foliaroom Song","Noto Serif CJK SC",serif}
-.reading-settings.is-open .reading-font[data-reading-font-option="old"] .reading-font-sample{font-family:"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
+.reading-settings.is-open .reading-font[data-reading-font-option="old"] .reading-font-sample{font-family:"Foliaroom Old Preview","Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
 .reading-font[aria-checked="true"]{color:var(--ink-soft);background:var(--surface);border-color:var(--accent);box-shadow:var(--card-shadow)}
 @media (prefers-reduced-motion:no-preference){.reading-font.is-loading{animation:reading-font-wait .8s ease-in-out infinite alternate}}
 @keyframes reading-font-wait{from{opacity:.68}to{opacity:1}}
@@ -2264,6 +2266,10 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var thumbReleaseTimer = null;
   var pendingCommitTimer = null;
   var fontsPreloaded = false;
+  var fontSamplesReady = false;
+  var fontSamplesPromise = null;
+  var fontPanelPending = false;
+  var fontPanelPendingKeyboard = false;
   var anchorSettleTimer = null;
   var searchSettleTimer = null;
   var searchSettleTimers = [];
@@ -2392,6 +2398,34 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     song: [['Foliaroom Song', '汉A'], ['Foliaroom Georgia', 'Aa'], ['Foliaroom EmDash Song', '—']],
     old: [['Foliaroom Old Han', '汉'], ['Foliaroom Old', '，。'], ['Foliaroom Georgia', 'Aa'], ['Foliaroom EmDash Old', '—']]
   };
+  function ensureFontSamplesReady() {
+    if (fontSamplesReady) return Promise.resolve();
+    if (fontSamplesPromise) return fontSamplesPromise;
+    if (!document.fonts || typeof document.fonts.load !== 'function') {
+      fontSamplesReady = true;
+      return Promise.resolve();
+    }
+    var jobs = [
+      ['Foliaroom Hei Preview', '黑'],
+      ['Foliaroom Kai Preview', '楷'],
+      ['Foliaroom Song Preview', '宋'],
+      ['Foliaroom Old Preview', '明']
+    ];
+    var pending = jobs.map(function (job) {
+      try {
+        var request = document.fonts.load('16px "' + job[0] + '"', job[1]);
+        return request && request.catch ? request.catch(function () {}) : Promise.resolve();
+      } catch (e) {
+        return Promise.resolve();
+      }
+    });
+    fontSamplesPromise = Promise.all(pending).then(function () {
+      fontSamplesReady = true;
+    }, function () {
+      fontSamplesReady = true;
+    });
+    return fontSamplesPromise;
+  }
   var READING_FONT_FILES = {
     hei: 'foliaroom-hei.woff2',
     kai: 'foliaroom-kai.woff2',
@@ -2641,6 +2675,20 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function openPanel(fromKeyboard) {
+    if (!fontSamplesReady) {
+      if (!fontPanelPending) {
+        fontPanelPending = true;
+        fontPanelPendingKeyboard = !!fromKeyboard;
+        ensureFontSamplesReady().then(function () {
+          if (!fontPanelPending) return;
+          var keyboard = fontPanelPendingKeyboard;
+          fontPanelPending = false;
+          if (optionsIsOpen() && !optionsIsClosing()) openPanel(keyboard);
+        });
+      }
+      return;
+    }
+    fontPanelPending = false;
     if (closeTimer) {
       window.clearTimeout(closeTimer);
       closeTimer = null;
@@ -2662,6 +2710,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function closePanel(returnFocus) {
+    fontPanelPending = false;
     if (!isOpen(panel) || isClosing(panel)) return;
     btn.setAttribute('aria-expanded', 'false');
     panel.setAttribute('aria-hidden', 'true');
@@ -2791,6 +2840,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   // shared .2s/.16s text-menu exit and hand off together at 200ms.
   function closeOptions(returnFocus) {
     if (!optionsIsOpen() || optionsIsClosing()) return;
+    fontPanelPending = false;
     var animated = !(reducedMotion && reducedMotion.matches);
     if (isOpen(panel) && !isClosing(panel)) closePanel(false);
     if (isOpen(panel) && isClosing(panel)) {
@@ -2842,6 +2892,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   });
 
   btn.addEventListener('click', function (event) {
+    if (fontPanelPending) { fontPanelPending = false; return; }
     if (isOpen(panel) && !isClosing(panel)) closePanel(false);
     else openPanel(event.detail === 0);
   });
@@ -3358,6 +3409,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var initial = readStored();
   applyFont(initial.font, false);
   applySize(initial.size, false);
+  ensureFontSamplesReady();
   installReadingProgressGuards();
   armProgressLoadingGate();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReadingProgress);
