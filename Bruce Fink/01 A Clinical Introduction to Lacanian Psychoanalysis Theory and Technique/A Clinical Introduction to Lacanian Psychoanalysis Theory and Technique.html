@@ -5521,7 +5521,53 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     return block;
   }
 
-  function wordRangeAtPoint(x, y) {
+  function textGraphemeBounds(text, index) {
+    if (!text || !text.length) return null;
+    index = Math.max(0, Math.min(text.length - 1, index));
+    if (window.Intl && Intl.Segmenter) {
+      try {
+        if (!graphemeSegmenter) graphemeSegmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'grapheme'});
+        var it = graphemeSegmenter.segment(text)[Symbol.iterator](), item;
+        while (!(item = it.next()).done) {
+          var part = item.value;
+          if (index >= part.index && index < part.index + part.segment.length) {
+            return [part.index, part.index + part.segment.length];
+          }
+        }
+      } catch (e) {}
+    }
+    var start = index;
+    if (/[\uDC00-\uDFFF]/.test(text.charAt(start)) && start > 0 && /[\uD800-\uDBFF]/.test(text.charAt(start - 1))) start--;
+    var cp = text.codePointAt(start);
+    var end = Math.min(text.length, start + (cp > 0xFFFF ? 2 : 1));
+    while (end < text.length) {
+      var next = text.codePointAt(end);
+      if (!/^\p{M}$/u.test(String.fromCodePoint(next))) break;
+      end += next > 0xFFFF ? 2 : 1;
+    }
+    return [start, end];
+  }
+  function selectableGraphemeBounds(text, index) {
+    var bounds = textGraphemeBounds(text, index);
+    if (!bounds) return null;
+    if (text.slice(bounds[0], bounds[1]).trim()) return bounds;
+    var back = bounds[0];
+    while (back > 0) {
+      var prev = textGraphemeBounds(text, back - 1);
+      if (!prev) break;
+      if (text.slice(prev[0], prev[1]).trim()) return prev;
+      back = prev[0];
+    }
+    var forward = bounds[1];
+    while (forward < text.length) {
+      var next = textGraphemeBounds(text, forward);
+      if (!next) break;
+      if (text.slice(next[0], next[1]).trim()) return next;
+      forward = next[1];
+    }
+    return bounds;
+  }
+  function characterRangeAtPoint(x, y) {
     var caret = caretRangeAtPoint(x, y);
     if (!caret) return null;
     var node = caret.startContainer;
@@ -5533,44 +5579,31 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       offset = 0;
     }
     var text = node.textContent || '';
-    if (!text) return null;
-    var start = offset;
-    var end = offset;
-    if (window.Intl && Intl.Segmenter) {
-      try {
-        if (!wordSegmenter) wordSegmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
-        var segmenter = wordSegmenter;
-        var segFrom = Math.max(0, offset - 64);
-        var segTo = Math.min(text.length, offset + 64);
-        var segments = segmenter.segment(text.slice(segFrom, segTo))[Symbol.iterator]();
-        var item;
-        while (!(item = segments.next()).done) {
-          var part = item.value;
-          var partStart = part.index + segFrom;
-          if (offset >= partStart && offset < partStart + part.segment.length) {
-            if (part.isWordLike) {
-              start = partStart;
-              end = partStart + part.segment.length;
-            }
-            break;
-          }
-        }
-      } catch (e) {}
+    if (!text.length) return null;
+    var first = textGraphemeBounds(text, Math.min(text.length - 1, offset));
+    if (!first) return null;
+    var candidates = [first];
+    if (first[0] > 0) candidates.push(textGraphemeBounds(text, first[0] - 1));
+    if (first[1] < text.length) candidates.push(textGraphemeBounds(text, first[1]));
+    var chosen = first, best = Infinity;
+    for (var ci = 0; ci < candidates.length; ci++) {
+      var cb = candidates[ci];
+      if (!cb) continue;
+      var cr = document.createRange();
+      cr.setStart(node, cb[0]);
+      cr.setEnd(node, cb[1]);
+      var rect = cr.getBoundingClientRect();
+      var dx = x < rect.left ? rect.left - x : (x > rect.right ? x - rect.right : 0);
+      var dy = y < rect.top ? rect.top - y : (y > rect.bottom ? y - rect.bottom : 0);
+      var dist = dx + dy;
+      if (dist < best) { best = dist; chosen = cb; }
     }
-    if (start === end) {
-      var wordChar = /[\p{L}\p{N}_'-]/u;
-      while (start > 0 && wordChar.test(text.charAt(start - 1))) start--;
-      while (end < text.length && wordChar.test(text.charAt(end))) end++;
-      if (start === end && text.length) {
-        if (offset > 0) start = offset - 1;
-        end = Math.min(text.length, start + 1);
-      }
-    }
-    if (start === end) return null;
-    var word = document.createRange();
-    word.setStart(node, start);
-    word.setEnd(node, end);
-    return word;
+    var bounds = selectableGraphemeBounds(text, chosen[0]);
+    if (!bounds || bounds[0] === bounds[1]) return null;
+    var range = document.createRange();
+    range.setStart(node, bounds[0]);
+    range.setEnd(node, bounds[1]);
+    return range;
   }
 
   var TEXT_INPUT_TYPES = /^(text|search|email|url|tel|password|number)$/i;
@@ -10032,10 +10065,9 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       inputPressTarget = null;
       if (held) {
         if (held.value && !inputHasSelection(held)) {
-          var pressIndex = inputHitIndexAt(held, inputPressX, inputPressY);
-          var pressWord = pressIndex >= 0 ? inputWordIndices(held, pressIndex) : null;
-          if (pressWord) {
-            setInputVirtualSelection(held, pressWord[0], pressWord[1]);
+          var pressCharacter = inputCharacterAtPoint(held, inputPressX, inputPressY);
+          if (pressCharacter) {
+            setInputVirtualSelection(held, pressCharacter[0], pressCharacter[1]);
             updateInputSelectionOverlay(held);
           }
         }
@@ -10060,7 +10092,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var readingAutoTime = 0, readingAutoFrame = 0, readingSelectionFrame = 0;
   var readingLastUpdateAt = 0;
   var readingTapId = null, readingTapX = 0, readingTapY = 0, readingTapAt = 0;
-  var wordSegmenter = null;
+  var graphemeSegmenter = null;
 
   function readingCancelPressTimer() {
     if (readingPressTimer) { clearTimeout(readingPressTimer); readingPressTimer = 0; }
@@ -10194,8 +10226,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     });
   }
   function beginReadingSelection(x, y) {
-    var word = wordRangeAtPoint(x, y);
-    if (!word || word.collapsed) { readingEndTouch(null); return; }
+    var selection = characterRangeAtPoint(x, y);
+    if (!selection || selection.collapsed) { readingEndTouch(null); return; }
     if (menuOpen(selectionMenu) && selectionMenuFullyOutsideViewport()) {
       // The old selection and its menu are entirely off-screen.  Open the new
       // selection's menu as a fresh entrance at its own place instead of
@@ -10208,7 +10240,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       selectionMenu._h = 0;
     }
     selectionMenuPlacement = null;
-    readingAnchorRange = word.cloneRange();
+    readingAnchorRange = selection.cloneRange();
     customSelectionFocusAtStart = false;
     readingGestureActive = true;
     readingDragging = true;
@@ -10216,7 +10248,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     readingTapId = null;
     readingLastUpdateAt = performance.now();
     document.documentElement.classList.add('is-reading-selecting');
-    applyCustomSelection(word);
+    applyCustomSelection(selection);
     readingAutoTime = performance.now();
     if (!readingAutoFrame) readingAutoFrame = requestAnimationFrame(readingAutoScrollTick);
   }
@@ -10414,36 +10446,42 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (x < 0 || x >= inputMirrorWidth(input, value)) return -1;
     return inputCaretIndexAt(input, clientX, clientY);
   }
-  function inputWordIndices(input, index) {
+  function inputCharacterAtPoint(input, clientX, clientY) {
     var value = input.value || '';
     if (!value) return null;
-    var pos = Math.max(0, Math.min(value.length - 1, index));
-    if (window.Intl && Intl.Segmenter) {
-      try {
-        if (!wordSegmenter) wordSegmenter = new Intl.Segmenter(LANG || 'zh', {granularity: 'word'});
-        var seg = wordSegmenter;
-        var it = seg.segment(value)[Symbol.iterator](), item;
-        while (!(item = it.next()).done) {
-          var part = item.value;
-          if (pos >= part.index && pos < part.index + part.segment.length) {
-            if (part.isWordLike || part.segment.trim()) {
-              return [part.index, part.index + part.segment.length];
-            }
-            break;
-          }
-        }
-      } catch (e) {}
+    var idx = input.tagName === 'TEXTAREA'
+      ? inputHitIndexAt(input, clientX, clientY)
+      : inputCaretIndexAt(input, clientX, clientY);
+    if (idx < 0) return null;
+    var first = textGraphemeBounds(value, Math.min(value.length - 1, idx));
+    if (!first) return null;
+    var candidates = [first];
+    if (first[0] > 0) candidates.push(textGraphemeBounds(value, first[0] - 1));
+    if (first[1] < value.length) candidates.push(textGraphemeBounds(value, first[1]));
+    var box = input.getBoundingClientRect();
+    var cs = getComputedStyle(input);
+    var baseLeft = box.left + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.paddingLeft) || 0) - (input.scrollLeft || 0);
+    var chosen = first, best = Infinity;
+    for (var ci = 0; ci < candidates.length; ci++) {
+      var cb = candidates[ci];
+      if (!cb) continue;
+      var rects;
+      if (input.tagName === 'TEXTAREA') {
+        rects = textareaRangeClientRects(input, cb[0], cb[1]);
+      } else {
+        var left = baseLeft + inputMirrorWidth(input, value.substring(0, cb[0]));
+        var right = baseLeft + inputMirrorWidth(input, value.substring(0, cb[1]));
+        rects = [{left: left, right: right, top: box.top, bottom: box.bottom}];
+      }
+      for (var ri = 0; ri < rects.length; ri++) {
+        var rect = rects[ri];
+        var dx = clientX < rect.left ? rect.left - clientX : (clientX > rect.right ? clientX - rect.right : 0);
+        var dy = clientY < rect.top ? rect.top - clientY : (clientY > rect.bottom ? clientY - rect.bottom : 0);
+        var dist = dx + dy;
+        if (dist < best) { best = dist; chosen = cb; }
+      }
     }
-    var wordChar = /[\p{L}\p{N}_'-]/u;
-    var s = pos, t = pos;
-    if (!wordChar.test(value.charAt(pos)) && pos > 0 && wordChar.test(value.charAt(pos - 1))) s = t = pos - 1;
-    while (s > 0 && wordChar.test(value.charAt(s - 1))) s--;
-    while (t < value.length && wordChar.test(value.charAt(t))) t++;
-    if (t === s) {
-      if (s < value.length) t = s + 1;
-      else if (s > 0) s--;
-    }
-    return [s, t];
+    return selectableGraphemeBounds(value, chosen[0]);
   }
   function beginInputSelection(input, x, y) {
     var value = input.value || '';
@@ -10454,19 +10492,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       showInputMenu(input);
       return;
     }
-    var idx = inputHitIndexAt(input, x, y);
-    if (idx < 0) {
+    var character = inputCharacterAtPoint(input, x, y);
+    if (!character) {
       clearInputVirtualSelection();
       updateInputSelectionOverlay(input);
       inputSelectTouchId = null;
       showInputMenu(input);
       return;
     }
-    var word = inputWordIndices(input, idx);
-    if (!word) { inputSelectTouchId = null; return; }
     inputSelectTarget = input;
-    inputSelectAnchorStart = word[0];
-    inputSelectAnchorEnd = word[1];
+    inputSelectAnchorStart = character[0];
+    inputSelectAnchorEnd = character[1];
     inputSelectActive = true;
     inputSelectMoved = false;
     inputSelectStartX = x;
