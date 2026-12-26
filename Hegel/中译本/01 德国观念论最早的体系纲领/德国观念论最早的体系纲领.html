@@ -309,10 +309,11 @@ html.is-press-dragging .reading-sizes.is-press-dragging-target .reading-size-thu
 @keyframes text-menu-button-out{0%{opacity:1;scale:1}100%{opacity:0;scale:.72}}
 @media (hover:none) and (pointer:coarse){
   html.touch-reading-select body{-webkit-user-select:none;user-select:none}
-  html.touch-reading-select input,
-  html.touch-reading-select textarea,
-  html.touch-reading-select .book-search-input{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  html.touch-reading-select .book-search-input:not(:focus){pointer-events:none}
+html.touch-reading-select input,
+html.touch-reading-select textarea,
+html.touch-reading-select .book-search-input{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.touch-reading-select textarea{touch-action:none}
+html.touch-reading-select .book-search-input:not(:focus){pointer-events:none}
 }
 @media (prefers-reduced-motion:reduce){
   .text-select-menu{transition:none}
@@ -537,6 +538,8 @@ html.has-input-selection .note-composer-input::selection{background:transparent!
 html.has-input-selection .note-composer-input::-moz-selection{background:transparent!important;color:inherit!important}
 html.has-input-selection .note-editor-input::selection{background:transparent!important;color:inherit!important}
 html.has-input-selection .note-editor-input::-moz-selection{background:transparent!important;color:inherit!important}
+html.touch-reading-select.has-input-selection .note-composer-input,
+html.touch-reading-select.has-input-selection .note-editor-input{caret-color:transparent}
 .note-composer .input-selection-overlay,.note-editor .input-selection-overlay{position:absolute;z-index:30}
 
 /* Optical vertical centring for the flat search/note header labels. Flex
@@ -1990,7 +1993,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       options.classList.add('is-entering');
       optionsEntryTimer = window.setTimeout(finishOptionsEntry, 700);
     }
-    if (window.foliaroomPageBack) window.foliaroomPageBack.push('reading-options', function () { closeOptions(false); });
   }
 
   // Closing the options closes its children in the same frame. Every open
@@ -2000,7 +2002,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   // shared .2s/.16s text-menu exit and hand off together at 200ms.
   function closeOptions(returnFocus) {
     if (!optionsIsOpen() || optionsIsClosing()) return;
-    if (window.foliaroomPageBack) window.foliaroomPageBack.release('reading-options');
     var animated = !(reducedMotion && reducedMotion.matches);
     if (isOpen(panel) && !isClosing(panel)) closePanel(false);
     if (isOpen(panel) && isClosing(panel)) {
@@ -3762,7 +3763,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function hideSelectionMenu(immediate) {
     if (!immediate && selectionMenu.classList.contains('is-closing')) return;
-    pageBackRelease('selection-menu');
     cancelSelectionNoteCollapse();
     finishSelectionNoteBarAnimation();
     clearSelectionNoteExitSpacer();
@@ -3801,7 +3801,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function hideInputMenu(immediate) {
-    pageBackRelease('input-menu');
     if (immediate) {
       if (inputMenu._hideTimer) { clearTimeout(inputMenu._hideTimer); inputMenu._hideTimer = 0; }
       inputMenu._hideCleanup = null;
@@ -4387,7 +4386,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var anchor = selectionMenuAnchor(range);
     if (anchor) {
       positionTextMenu(selectionMenu, anchor, snapFresh);
-      pageBackPush('selection-menu', dismissReadingSelectionForPageBack);
     } else hideSelectionMenu();
   }
 
@@ -4886,7 +4884,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     inputMenuCaretEnd = typeof target.selectionEnd === 'number' ? target.selectionEnd : inputMenuCaretStart;
     updateInputMenuButtons();
     positionTextMenu(inputMenu, inputMenuAnchorRect(target), !wasOpen);
-    pageBackPush('input-menu', dismissInputSelectionForPageBack);
   }
 
   function refreshInputMenuPosition() {
@@ -7278,7 +7275,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function closeHighlightMenu(immediate) {
-    pageBackRelease('highlight-menu');
     if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
@@ -7309,7 +7305,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function dismissHighlightMenuForNote(immediate) {
-    pageBackRelease('highlight-menu');
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
     noteMenuState = null;
@@ -7332,7 +7327,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   }
 
   function hideHighlightMenuForConfirm() {
-    pageBackRelease('highlight-menu');
     if (noteMenuHideTimer) { clearTimeout(noteMenuHideTimer); noteMenuHideTimer = 0; }
     resetNoteRemoveState();
     noteMenuState = null;
@@ -7395,7 +7389,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       var first = highlightMenu.querySelector('button:not([hidden])');
       if (first) try { first.focus({preventScroll: true}); } catch (e) { first.focus(); }
     }
-    pageBackPush('highlight-menu', function () { closeHighlightMenu(false); });
   }
 
   function cancelHighlightGroup(hid) {
@@ -8344,6 +8337,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (noteComposerReturn) return;
     noteComposerReturnPointer = null;
     if (!noteComposerOpen && noteComposer.hidden) return;
+    resetInputSelectionFor(noteComposerInput);
     pageBackRelease('note-composer');
     if (noteComposerOpen) saveCurrentNote();
     var st = noteComposerState;
@@ -8721,6 +8715,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       saveCurrentNote();
       cancelNoteComposerAnimations();
       noteComposerOpen = false;
+      resetInputSelectionFor(noteComposerInput);
       pageBackRelease('note-composer');
       noteComposerState = null;
       noteComposer.hidden = true;
@@ -8764,6 +8759,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 
   function finishNoteEditor(restoreFocus) {
     if (!noteEditorOpen && noteEditorLayer.hidden) return;
+    resetInputSelectionFor(noteEditorInput);
     pageBackRelease('note-editor');
     var st = noteEditorState;
     if (noteEditorOpen) saveCurrentNote();
@@ -9002,7 +8998,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     pageBackRelease('note-confirm');
     pageBackRelease('note-editor');
     pageBackRelease('note-composer');
-    pageBackRelease('highlight-menu');
     if (noteComposerReturn) finishNoteComposerReturn(noteComposerReturn);
     noteComposerReturnPointer = null;
     cancelHoverPreview();
@@ -9529,6 +9524,8 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var inputSelectLastX = 0, inputSelectLastY = 0, inputSelectFrame = 0;
   var inputSelectStartX = 0, inputSelectStartY = 0, inputSelectMoved = false;
   var inputSelectTapIndex = 0, inputSelectTapPending = false;
+  var inputSelectScrolling = false, inputSelectScrollStartTop = 0;
+  var inputSelectScrollVelocity = 0, inputSelectScrollLastTime = 0, inputSelectScrollFrame = 0;
   var inputMenuCaretStart = 0, inputMenuCaretEnd = 0;
 
   function inputSelectCancelTimer() {
@@ -9538,6 +9535,48 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (id == null) return null;
     for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
     return null;
+  }
+  function inputSelectStopScrollMomentum() {
+    if (inputSelectScrollFrame) {
+      cancelAnimationFrame(inputSelectScrollFrame);
+      inputSelectScrollFrame = 0;
+    }
+    inputSelectScrollVelocity = 0;
+  }
+  function inputSelectScrollWithTouch(input, touch) {
+    var now = performance.now();
+    var dt = Math.max(1, now - inputSelectScrollLastTime);
+    var before = input.scrollTop;
+    var max = Math.max(0, input.scrollHeight - input.clientHeight);
+    input.scrollTop = Math.max(0, Math.min(max, inputSelectScrollStartTop - (touch.clientY - inputSelectStartY)));
+    var actual = input.scrollTop - before;
+    var dy = touch.clientY - inputSelectLastY;
+    var instant = Math.abs(actual) > .01 ? dy / dt : 0;
+    inputSelectScrollVelocity = inputSelectScrollVelocity * .55 + instant * .45;
+    inputSelectLastY = touch.clientY;
+    inputSelectScrollLastTime = now;
+  }
+  function inputSelectStartScrollMomentum(input) {
+    var velocity = inputSelectScrollVelocity;
+    inputSelectStopScrollMomentum();
+    if (!(Math.abs(velocity) > .06)) return;
+    var last = performance.now();
+    function step(now) {
+      inputSelectScrollFrame = 0;
+      var dt = Math.max(1, Math.min(32, now - last));
+      last = now;
+      var before = input.scrollTop;
+      input.scrollTop = before - velocity * dt;
+      if (Math.abs(input.scrollTop - before) < .01) {
+        inputSelectScrollVelocity = 0;
+        return;
+      }
+      velocity *= Math.exp(-dt / 190);
+      inputSelectScrollVelocity = velocity;
+      if (Math.abs(velocity) < .02) return;
+      inputSelectScrollFrame = requestAnimationFrame(step);
+    }
+    inputSelectScrollFrame = requestAnimationFrame(step);
   }
   function inputMirrorWidth(input, text) {
     var cs = getComputedStyle(input);
@@ -9680,6 +9719,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var wasActive = inputSelectActive;
     var input = inputSelectTarget;
     var tapPending = inputSelectTapPending;
+    var wasScrolling = inputSelectScrolling && !wasActive;
     inputSelectTapPending = false;
     if (wasActive && event && event.cancelable) {
       try { event.preventDefault(); } catch (e) {}
@@ -9697,11 +9737,36 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         if (menuOpen(inputMenu)) updateInputMenuButtons();
       }
     }
+    inputSelectScrolling = false;
+    if (wasScrolling && event && String(event.type || '').indexOf('touchcancel') !== 0) {
+      inputSelectStartScrollMomentum(input);
+    } else if (!wasScrolling) {
+      inputSelectStopScrollMomentum();
+    }
     if (inputSelectFrame) { cancelAnimationFrame(inputSelectFrame); inputSelectFrame = 0; }
     inputSelectTouchId = null;
     inputSelectActive = false;
     inputSelectTarget = null;
   }
+  function resetInputSelectionFor(input) {
+    if (!input || (inputSelectTarget !== input && inputMenuTarget !== input && inputVirtualTarget !== input)) return;
+    inputSelectCancelTimer();
+    inputSelectStopScrollMomentum();
+    inputSelectTouchId = null;
+    inputSelectActive = false;
+    inputSelectScrolling = false;
+    inputSelectTarget = null;
+    inputSelectTapPending = false;
+    if (inputSelectFrame) { cancelAnimationFrame(inputSelectFrame); inputSelectFrame = 0; }
+    if (inputMenuTarget === input) hideInputMenu(true);
+    clearInputVirtualSelection();
+    clearInputSelectionOverlay();
+    inputMenu._w = 0;
+    inputMenu._h = 0;
+  }
+  document.addEventListener('touchstart', function () {
+    if (COARSE && COARSE.matches) inputSelectStopScrollMomentum();
+  }, {capture: true, passive: true});
   document.addEventListener('touchstart', function (event) {
     if (!COARSE || !COARSE.matches) return;
     if (!document.documentElement.classList.contains('touch-reading-select')) return;
@@ -9739,14 +9804,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     var noteTextarea = input.tagName === 'TEXTAREA';
     // Once focused, own the whole gesture so native long-press selection or
     // caret dragging cannot interrupt our virtual selection while sliding.
-    // Multiline note fields first allow a normal swipe to scroll the text;
-    // only a held, stationary press arms the custom selection.
-    if (!noteTextarea && event.cancelable) event.preventDefault();
+    // Note fields take the same path as the search field; a plain swipe is
+    // scrolled inside the textarea by the handler below, while a held press
+    // arms the custom selection before the browser can show native handles.
+    if (event.cancelable) event.preventDefault();
     inputSelectCancelTimer();
     inputSelectTarget = input;
     var t = event.touches[0];
     var tapIndex = inputCaretIndexAt(input, t.clientX, t.clientY);
     inputSelectTapPending = false;
+    inputSelectScrolling = false;
+    inputSelectScrollVelocity = 0;
     clearInputVirtualSelection();
     // When DOM focus is present but the keyboard is hidden, a real blur/focus
     // transition is needed to summon it again. Avoid blurring a visible keyboard.
@@ -9755,10 +9823,17 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         && window.visualViewport.height < document.documentElement.clientHeight - 80);
       if (!keyboardShown) { try { input.blur(); } catch (e) {} }
       try { input.focus({preventScroll: true}); } catch (e) { try { input.focus(); } catch (e2) {} }
+      try { input.setSelectionRange(tapIndex, tapIndex); } catch (e) {}
+    } else {
+      inputSelectTapPending = true;
+      inputSelectTapIndex = tapIndex;
+      inputSelectScrollStartTop = input.scrollTop;
+      inputSelectScrollLastTime = performance.now();
     }
-    try { input.setSelectionRange(tapIndex, tapIndex); } catch (e) {}
     updateInputSelectionOverlay(input);
     inputSelectTouchId = t.identifier;
+    inputSelectStartX = t.clientX;
+    inputSelectStartY = t.clientY;
     inputSelectLastX = t.clientX;
     inputSelectLastY = t.clientY;
     inputSelectTimer = window.setTimeout(function () {
@@ -9775,13 +9850,32 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (inputSelectTimer) {
       if (Math.abs(touch.clientX - inputSelectLastX) + Math.abs(touch.clientY - inputSelectLastY) > 8) {
         inputSelectCancelTimer();
+        var waiting = inputSelectTarget;
+        if (waiting && waiting.tagName === 'TEXTAREA') {
+          inputSelectTapPending = false;
+          inputSelectScrolling = true;
+          inputSelectScrollStartTop = waiting.scrollTop;
+          inputSelectScrollLastTime = performance.now();
+          if (event.cancelable) event.preventDefault();
+          inputSelectScrollWithTouch(waiting, touch);
+          return;
+        }
         inputSelectTouchId = null;
         inputSelectTarget = null;
         inputSelectTapPending = false;
       }
       return;
     }
-    if (!inputSelectActive) return;
+    if (!inputSelectActive) {
+      if (inputSelectScrolling) {
+        var scrollInput = inputSelectTarget;
+        if (scrollInput) {
+          if (event.cancelable) event.preventDefault();
+          inputSelectScrollWithTouch(scrollInput, touch);
+        }
+      }
+      return;
+    }
     if (event.cancelable) event.preventDefault();
     if (!inputSelectMoved) {
       if (Math.abs(touch.clientX - inputSelectStartX) + Math.abs(touch.clientY - inputSelectStartY) <= 8) return;
@@ -11062,29 +11156,6 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     if (pageBackLayers.length && !pageBackGuard && !pageBackConsume) pageBackArm();
   });
   window.foliaroomPageBack = {push: pageBackPush, release: pageBackRelease};
-
-  function dismissReadingSelectionForPageBack() {
-    var sel = window.getSelection();
-    if (sel && !sel.isCollapsed) sel.removeAllRanges();
-    if (customSelectionRange && !customSelectionRange.collapsed) clearCustomSelection();
-    hideSelectionMenu(true);
-  }
-  function dismissInputSelectionForPageBack() {
-    var target = inputSelectTarget || inputMenuTarget || activeTextInput();
-    if (inputSelectTouchId !== null) {
-      inputSelectCancelTimer();
-      inputSelectTouchId = null;
-    }
-    inputSelectActive = false;
-    inputSelectTarget = null;
-    inputSelectTapPending = false;
-    hideInputMenu(true);
-    clearInputVirtualSelection();
-    if (target) {
-      try { target.setSelectionRange(target.selectionEnd, target.selectionEnd); } catch (e) {}
-      updateInputSelectionOverlay(target);
-    }
-  }
 
   // Enter exits search input (and closes the on-screen keyboard on touch).
   function armReadingNoteSearchEnter() {
