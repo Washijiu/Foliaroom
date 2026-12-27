@@ -967,6 +967,35 @@ html.is-press-dragging .note-composer.is-press-dragging-target .note-composer-in
       root.style.setProperty('--reading-size', readingSize + 'px');
     }
   } catch (e) {}
+  // Interface language: an explicit saved choice wins; otherwise follow the
+  // browser/system language order with English as the fallback. The document
+  // lang attribute still describes the book; data-ui-lang only marks UI chrome.
+  var uiSupported = ['zh-CN', 'ja', 'ko', 'en', 'de', 'fr', 'ru', 'es', 'it'];
+  function uiLanguageMatch(tag) {
+    var value = String(tag || '').toLowerCase();
+    if (!value) return null;
+    var primary = value.split(/[-_]/)[0];
+    if (primary === 'zh') return 'zh-CN';
+    return uiSupported.indexOf(primary) >= 0 && primary !== 'zh-CN' ? primary : null;
+  }
+  function uiLanguageDetect() {
+    var prefs = navigator.languages && navigator.languages.length
+      ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < prefs.length; i += 1) {
+      var hit = uiLanguageMatch(prefs[i]);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  var uiManualChoice = null;
+  try {
+    var uiSaved = localStorage.getItem('library-language');
+    if (uiSupported.indexOf(uiSaved) >= 0) uiManualChoice = uiSaved;
+  } catch (e) {}
+  var uiSystemChoice = uiManualChoice ? null : uiLanguageDetect();
+  var uiLanguage = uiManualChoice || uiSystemChoice || 'en';
+  root.setAttribute('data-ui-lang', uiLanguage);
+  root.setAttribute('data-ui-lang-source', uiManualChoice ? 'stored' : (uiSystemChoice ? 'system' : 'fallback'));
   if (window.matchMedia &&
       window.matchMedia('(hover: none) and (pointer: coarse)').matches &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1018,14 +1047,18 @@ html[data-theme="dark"]{
 @font-face{font-family:"Foliaroom Song Preview";src:url("../../fonts/foliaroom-song-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+5B8B}
 @font-face{font-family:"Foliaroom Hei Preview";src:url("../../fonts/foliaroom-hei-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+9ED1}
 @font-face{font-family:"Foliaroom Old Preview";src:url("../../fonts/foliaroom-old-preview.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+660E}
-html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Noto Serif CJK SC",serif}
-html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom Hei","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
-html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
-html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Noto Serif CJK SC",serif}
-html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Georgia","Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
+@font-face{font-family:"Foliaroom Hei Extra";src:url("../../fonts/foliaroom-hei-extra.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Kai Extra";src:url("../../fonts/foliaroom-kai-extra.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Song Extra";src:url("../../fonts/foliaroom-song-extra.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Old Extra";src:url("../../fonts/foliaroom-old-extra.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+html{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
+html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom Hei","Foliaroom Hei Extra","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai","Foliaroom Kai Extra","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
+html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
+html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Georgia","Foliaroom Old Han","Foliaroom Old","Foliaroom Old Extra","Noto Serif CJK SC",serif}
 @media (hover:none) and (pointer:coarse){
-  html,html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song","Foliaroom Georgia",Georgia,"Foliaroom Song","Noto Serif CJK SC",serif}
-  html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old","Foliaroom Georgia",Georgia,"Foliaroom Old Han","Foliaroom Old","Noto Serif CJK SC",serif}
+  html,html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song","Foliaroom Georgia",Georgia,"Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
+  html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old","Foliaroom Georgia",Georgia,"Foliaroom Old Han","Foliaroom Old","Foliaroom Old Extra","Noto Serif CJK SC",serif}
 }
 
 /* Long books: keep offscreen blocks out of the layout pass triggered by a
@@ -1286,6 +1319,174 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   70%{opacity:.25;transform:translate(-50%,-50%) scale(.55)}
   100%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
 }
+
+/* Interface language: fourth round trigger under the size option, a vertical
+   column of nine round language cards (the same type as the font cards), and
+   the shared .44s springs that let this group follow the font panel and the
+   in-place size capsule above it. */
+#language-toggle{position:relative;flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--toolbar-d);height:var(--toolbar-d);margin:0;padding:0;font-family:inherit;font-size:.82rem;line-height:1;background:var(--surface);color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;box-shadow:var(--card-shadow);cursor:pointer;text-decoration:none;touch-action:none;transition:color .22s ease,border-color .22s ease,transform .12s cubic-bezier(.4,0,.2,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}
+#language-toggle svg{position:absolute;display:block;width:1.25em;height:1.25em;pointer-events:none;transition:opacity .12s cubic-bezier(.4,0,.2,1),transform .12s cubic-bezier(.4,0,.2,1)}
+#language-toggle:hover,#language-toggle:focus-visible{color:var(--accent)}
+#language-toggle:active,#language-toggle.is-pressing{color:var(--accent);border-color:var(--accent);transform:scale(var(--press-scale,.94))}
+#language-toggle.is-pressing.is-press-outside{border-color:var(--line)}
+.toolbar-options.is-open:not(.is-closing) #language-toggle{pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){#language-toggle.is-releasing{transition:color .22s ease,border-color .22s ease,transform .4s cubic-bezier(.2,1.8,.35,1),box-shadow .4s cubic-bezier(.2,.7,.2,1)}}
+@media (hover:none){#language-toggle:hover{color:var(--ink-soft);border-color:var(--line)}}
+@media (prefers-reduced-motion:reduce){#language-toggle{transition:none}}
+
+.option-language-shift{display:flex;flex-direction:column;align-items:center;width:var(--toolbar-d);height:auto;flex:none}
+#language-settings{width:var(--toolbar-d);height:0;padding-top:0}
+#language-settings.is-open{visibility:visible;height:calc(19.836rem + var(--toolbar-g));padding-top:var(--toolbar-g)}
+#language-settings.is-closing{pointer-events:none}
+.language-list{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.45rem;width:var(--toolbar-d);height:auto;margin:0;padding:0}
+
+/* Single Han/Hangul samples use the font-tab size for the active face (Kai
+   1.25em, the others 1.18em). The three-letter native abbreviations keep a
+   .76em fit size: a 1.18em three-letter word cannot fit the same 2.2em circle.
+   All nine labels get their own optical Y offset below, calibrated at 4x so
+   their ink centre sits on the same line as the font-tab glyph (黑/楷/宋). The
+   Ming language labels follow the Song labels instead of the font-tab 明. */
+.language-option .reading-font-sample.language-code{font-family:inherit;font-weight:600;font-size:.76em;letter-spacing:0;line-height:1;--sample-dy:0em}
+.language-option:is([data-language-option="zh-CN"],[data-language-option="ja"],[data-language-option="ko"]) .language-code{font-weight:400;font-size:1.18em;letter-spacing:0}
+html[data-reading-font="hei"] .language-option:is([data-language-option="zh-CN"],[data-language-option="ja"],[data-language-option="ko"]) .language-code{font-size:1.18em}
+html[data-reading-font="kai"] .language-option:is([data-language-option="zh-CN"],[data-language-option="ja"],[data-language-option="ko"]) .language-code{font-size:1.25em}
+html[data-reading-font="old"] .language-option:is([data-language-option="zh-CN"],[data-language-option="ja"],[data-language-option="ko"]) .language-code{font-size:1.18em}
+
+/* Calibrated optical Y offsets (em of each label's own font size). */
+.language-option[data-language-option="zh-CN"] .language-code{--sample-dy:0.0351em}
+.language-option[data-language-option="ja"] .language-code{--sample-dy:0.0351em}
+.language-option[data-language-option="ko"] .language-code{--sample-dy:0.0423em}
+.language-option[data-language-option="en"] .language-code{--sample-dy:0.0223em}
+.language-option[data-language-option="de"] .language-code{--sample-dy:-0.0223em}
+.language-option[data-language-option="fr"] .language-code{--sample-dy:-0.0669em}
+.language-option[data-language-option="ru"] .language-code{--sample-dy:-0.0223em}
+.language-option[data-language-option="es"] .language-code{--sample-dy:-0.0223em}
+.language-option[data-language-option="it"] .language-code{--sample-dy:0.0223em}
+html[data-reading-font="hei"] .language-option[data-language-option="zh-CN"] .language-code{--sample-dy:0.0571em}
+html[data-reading-font="hei"] .language-option[data-language-option="ja"] .language-code{--sample-dy:0.0498em}
+html[data-reading-font="hei"] .language-option[data-language-option="ko"] .language-code{--sample-dy:0.057em}
+html[data-reading-font="hei"] .language-option[data-language-option="en"] .language-code{--sample-dy:0.0557em}
+html[data-reading-font="hei"] .language-option[data-language-option="de"] .language-code{--sample-dy:0.0111em}
+html[data-reading-font="hei"] .language-option[data-language-option="fr"] .language-code{--sample-dy:-0.0334em}
+html[data-reading-font="hei"] .language-option[data-language-option="ru"] .language-code{--sample-dy:0.0111em}
+html[data-reading-font="hei"] .language-option[data-language-option="es"] .language-code{--sample-dy:0.0111em}
+html[data-reading-font="hei"] .language-option[data-language-option="it"] .language-code{--sample-dy:0.0557em}
+html[data-reading-font="kai"] .language-option[data-language-option="zh-CN"] .language-code{--sample-dy:0.0028em}
+html[data-reading-font="kai"] .language-option[data-language-option="ja"] .language-code{--sample-dy:-0.065em}
+html[data-reading-font="kai"] .language-option[data-language-option="ko"] .language-code{--sample-dy:0.0096em}
+html[data-reading-font="kai"] .language-option[data-language-option="en"] .language-code{--sample-dy:-0.0111em}
+html[data-reading-font="kai"] .language-option[data-language-option="de"] .language-code{--sample-dy:-0.0557em}
+html[data-reading-font="kai"] .language-option[data-language-option="fr"] .language-code{--sample-dy:-0.0891em}
+html[data-reading-font="kai"] .language-option[data-language-option="ru"] .language-code{--sample-dy:-0.0557em}
+html[data-reading-font="kai"] .language-option[data-language-option="es"] .language-code{--sample-dy:-0.0557em}
+html[data-reading-font="kai"] .language-option[data-language-option="it"] .language-code{--sample-dy:0.0em}
+html[data-reading-font="old"] .language-option[data-language-option="zh-CN"] .language-code{--sample-dy:0.0317em}
+html[data-reading-font="old"] .language-option[data-language-option="ja"] .language-code{--sample-dy:0.0317em}
+html[data-reading-font="old"] .language-option[data-language-option="ko"] .language-code{--sample-dy:0.0389em}
+html[data-reading-font="old"] .language-option[data-language-option="en"] .language-code{--sample-dy:0.0223em}
+html[data-reading-font="old"] .language-option[data-language-option="de"] .language-code{--sample-dy:-0.0223em}
+html[data-reading-font="old"] .language-option[data-language-option="fr"] .language-code{--sample-dy:-0.0669em}
+html[data-reading-font="old"] .language-option[data-language-option="ru"] .language-code{--sample-dy:-0.0223em}
+html[data-reading-font="old"] .language-option[data-language-option="es"] .language-code{--sample-dy:-0.0223em}
+html[data-reading-font="old"] .language-option[data-language-option="it"] .language-code{--sample-dy:0.0223em}
+
+#language-settings.is-entering .language-option{animation:font-card-stagger-in .46s linear both;will-change:opacity,scale,translate}
+#language-settings.is-entering .language-option:nth-child(1){animation-delay:0ms}
+#language-settings.is-entering .language-option:nth-child(2){animation-delay:20ms}
+#language-settings.is-entering .language-option:nth-child(3){animation-delay:40ms}
+#language-settings.is-entering .language-option:nth-child(4){animation-delay:60ms}
+#language-settings.is-entering .language-option:nth-child(5){animation-delay:80ms}
+#language-settings.is-entering .language-option:nth-child(6){animation-delay:100ms}
+#language-settings.is-entering .language-option:nth-child(7){animation-delay:120ms}
+#language-settings.is-entering .language-option:nth-child(8){animation-delay:140ms}
+#language-settings.is-entering .language-option:nth-child(9){animation-delay:160ms}
+@media (prefers-reduced-motion:no-preference){
+  .toolbar-options.is-entering #language-toggle{animation:font-card-stagger-in .46s linear both;will-change:opacity,scale,translate}
+  .toolbar-options.is-entering .options-menu>.option-group:nth-child(4) #language-toggle{animation-delay:144ms}
+  .toolbar-options.is-closing #language-toggle{animation:text-menu-button-out .16s ease-in both;pointer-events:none}
+  #language-settings.is-closing .language-option{animation:text-menu-button-out .08s cubic-bezier(.3,0,.7,1) both}
+  /* The font panel above pushes this group with translate on the outer group. */
+  body:has(#reading-settings.is-entering) .option-language{animation:font-accordion-push-in .44s cubic-bezier(.2,1.4,.32,1) both;will-change:translate}
+  body:has(#toolbar-options.is-open:not(.is-closing)):has(#reading-settings.is-closing) .option-language{animation:font-accordion-push-out .44s cubic-bezier(.2,1.4,.32,1) both;animation-delay:70ms;will-change:translate}
+  body:has(#toolbar-options.is-closing):has(#reading-settings.is-closing) .option-language{animation:font-accordion-push-out .44s cubic-bezier(.2,1.4,.32,1) both}
+  /* The in-place size capsule pushes the inner wrapper with transform. Two
+     independent elements/properties let both pushes run on the same frame. */
+  body:has(#size-settings.is-open.is-entering) .option-language-shift{animation:size-follow-in .44s linear both;will-change:transform}
+  body:has(#size-settings.is-open.is-closing) .option-language-shift{animation:size-follow-out .44s linear both;will-change:transform}
+}
+body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-language-shift{transform:translateY(9.016rem)}
+@media (prefers-reduced-motion:reduce){
+  .toolbar-options.is-entering #language-toggle,.toolbar-options.is-closing #language-toggle{animation:none}
+  #language-settings.is-entering .language-option,#language-settings.is-closing .language-option{animation:none}
+}
+
+/* The following keyframes are the type-2 size capsule's follower constraint:
+   each stop is the capsule's top + height - D read from size-spring-in/out,
+   so the language group below shares its .44s clock, overshoot and settle. */
+
+/* Follower keyframes for the type-2 in-place size capsule: each stop is
+   the capsule's top + height - D read from the existing baked
+   size-spring-in/out. The language group below moves on the same .44 s
+   clock, with the same overshoot; the font panel's push stays on the
+   outer group's translate, this one on the inner wrapper's transform. */
+@keyframes size-follow-in{
+  0%{transform:translateY(0.00000rem)}
+  4%{transform:translateY(0.51351rem)}
+  8%{transform:translateY(1.68506rem)}
+  12%{transform:translateY(3.10395rem)}
+  16%{transform:translateY(4.51466rem)}
+  20%{transform:translateY(5.77497rem)}
+  24%{transform:translateY(6.82081rem)}
+  28%{transform:translateY(7.63847rem)}
+  32%{transform:translateY(8.24387rem)}
+  36%{transform:translateY(8.66783rem)}
+  40%{transform:translateY(8.94631rem)}
+  44%{transform:translateY(9.11442rem)}
+  48%{transform:translateY(9.20315rem)}
+  52%{transform:translateY(9.23795rem)}
+  54%{transform:translateY(9.24151rem)}
+  56%{transform:translateY(9.23857rem)}
+  60%{transform:translateY(9.21948rem)}
+  64%{transform:translateY(9.19076rem)}
+  68%{transform:translateY(9.15897rem)}
+  72%{transform:translateY(9.12806rem)}
+  76%{transform:translateY(9.10013rem)}
+  80%{transform:translateY(9.07609rem)}
+  84%{transform:translateY(9.05612rem)}
+  88%{transform:translateY(9.04006rem)}
+  92%{transform:translateY(9.02767rem)}
+  96%{transform:translateY(9.01888rem)}
+  100%{transform:translateY(9.01600rem)}
+}
+@keyframes size-follow-out{
+  0%{transform:translateY(9.01600rem)}
+  4%{transform:translateY(8.36318rem)}
+  8%{transform:translateY(6.96056rem)}
+  12%{transform:translateY(5.37094rem)}
+  16%{transform:translateY(3.89212rem)}
+  20%{transform:translateY(2.65477rem)}
+  24%{transform:translateY(1.69150rem)}
+  28%{transform:translateY(0.98314rem)}
+  32%{transform:translateY(0.48799rem)}
+  36%{transform:translateY(0.15886rem)}
+  40%{transform:translateY(-0.04794rem)}
+  44%{transform:translateY(-0.16865rem)}
+  48%{transform:translateY(-0.23122rem)}
+  52%{transform:translateY(-0.25594rem)}
+  54%{transform:translateY(-0.25868rem)}
+  56%{transform:translateY(-0.25680rem)}
+  60%{transform:translateY(-0.24304rem)}
+  64%{transform:translateY(-0.22049rem)}
+  68%{transform:translateY(-0.19278rem)}
+  72%{transform:translateY(-0.16221rem)}
+  76%{transform:translateY(-0.13037rem)}
+  80%{transform:translateY(-0.09867rem)}
+  84%{transform:translateY(-0.06854rem)}
+  88%{transform:translateY(-0.04162rem)}
+  92%{transform:translateY(-0.01981rem)}
+  96%{transform:translateY(-0.00526rem)}
+  100%{transform:translateY(0.00000rem)}
+}
 </style>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script">
@@ -1455,6 +1656,24 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
 <output id="reading-size-value" class="reading-size-value" for="reading-size-range" aria-live="polite">18</output>
 </div>
 </div>
+<div class="option-group option-language">
+<div class="option-language-shift">
+<button id="language-toggle" type="button" aria-label="语言" title="语言" aria-haspopup="dialog" aria-controls="language-settings" aria-expanded="false"><svg class="lucide lucide-languages" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></button>
+<div id="language-settings" class="reading-settings language-settings" role="dialog" aria-modal="false" aria-label="语言" aria-hidden="true">
+<div class="reading-row language-list" role="radiogroup" aria-label="界面语言">
+<button type="button" class="reading-font language-option" role="radio" aria-checked="true" tabindex="0" data-language-option="zh-CN" lang="zh-CN" title="简体中文" aria-label="简体中文"><span class="reading-font-sample language-code" aria-hidden="true">中</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="ja" lang="ja" title="日本語" aria-label="日本語"><span class="reading-font-sample language-code" aria-hidden="true">日</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="ko" lang="ko" title="한국어" aria-label="한국어"><span class="reading-font-sample language-code" aria-hidden="true">한</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="en" lang="en" title="English" aria-label="English"><span class="reading-font-sample language-code" aria-hidden="true">ENG</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="de" lang="de" title="Deutsch" aria-label="Deutsch"><span class="reading-font-sample language-code" aria-hidden="true">DEU</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="fr" lang="fr" title="Français" aria-label="Français"><span class="reading-font-sample language-code" aria-hidden="true">FRA</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="ru" lang="ru" title="Русский" aria-label="Русский"><span class="reading-font-sample language-code" aria-hidden="true">РУС</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="es" lang="es" title="Español" aria-label="Español"><span class="reading-font-sample language-code" aria-hidden="true">ESP</span></button>
+<button type="button" class="reading-font language-option" role="radio" aria-checked="false" tabindex="-1" data-language-option="it" lang="it" title="Italiano" aria-label="Italiano"><span class="reading-font-sample language-code" aria-hidden="true">ITA</span></button>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <!-- reading-ui:end -->
@@ -1545,6 +1764,13 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var MAX_SIZE = 32;
   var FONTS = ['hei', 'kai', 'song', 'old'];
   var fontButtons = Array.prototype.slice.call(panel.querySelectorAll('[data-reading-font-option]'));
+
+  var languageBtn = document.getElementById('language-toggle');
+  var languagePanel = document.getElementById('language-settings');
+  var languageButtons = languagePanel ? Array.prototype.slice.call(languagePanel.querySelectorAll('[data-language-option]')) : [];
+  var languageCloseTimer = null;
+  var languageEntryTimer = null;
+  var languageBurstTimer = null;
   var range = document.getElementById('reading-size-range');
   var thumb = document.querySelector('.reading-size-thumb');
   var value = document.getElementById('reading-size-value');
@@ -1973,6 +2199,75 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
     panel.setAttribute('aria-hidden', 'true');
   }
 
+  function clearLanguageEntryTimer() {
+    if (languageEntryTimer) {
+      window.clearTimeout(languageEntryTimer);
+      languageEntryTimer = null;
+    }
+  }
+
+  function finishLanguageEntry() {
+    clearLanguageEntryTimer();
+    if (languagePanel) languagePanel.classList.remove('is-entering');
+  }
+
+  function finishLanguageClose() {
+    if (languageCloseTimer) {
+      window.clearTimeout(languageCloseTimer);
+      languageCloseTimer = null;
+    }
+    if (languageBurstTimer) {
+      window.clearTimeout(languageBurstTimer);
+      languageBurstTimer = null;
+    }
+    finishLanguageEntry();
+    if (!languagePanel) return;
+    languagePanel.classList.remove('is-open', 'is-closing');
+    languagePanel.setAttribute('aria-hidden', 'true');
+  }
+
+  function openLanguagePanel(fromKeyboard) {
+    if (!languageBtn || !languagePanel) return;
+    if (languageCloseTimer) {
+      window.clearTimeout(languageCloseTimer);
+      languageCloseTimer = null;
+    }
+    var animated = !(reducedMotion && reducedMotion.matches);
+    var rapid = isClosing(languagePanel) || isEntering(languagePanel) || !!languageBurstTimer;
+    clearLanguageEntryTimer();
+    languagePanel.classList.remove('is-closing', 'is-entering');
+    languagePanel.classList.add('is-open');
+    languagePanel.setAttribute('aria-hidden', 'false');
+    languageBtn.setAttribute('aria-expanded', 'true');
+    if (rapid) {
+      if (languageBurstTimer) window.clearTimeout(languageBurstTimer);
+      languageBurstTimer = window.setTimeout(function () { languageBurstTimer = null; }, 260);
+    } else if (animated) {
+      languagePanel.classList.add('is-entering');
+      languageEntryTimer = window.setTimeout(finishLanguageEntry, 760);
+    }
+    if (fromKeyboard && document.activeElement === languageBtn) {
+      var checked = languagePanel.querySelector('[aria-checked="true"]');
+      if (checked) checked.focus();
+    }
+  }
+
+  function closeLanguagePanel(returnFocus) {
+    if (!languagePanel || !isOpen(languagePanel) || isClosing(languagePanel)) return;
+    languageBtn.setAttribute('aria-expanded', 'false');
+    languagePanel.setAttribute('aria-hidden', 'true');
+    var animated = !(reducedMotion && reducedMotion.matches);
+    if (!animated) {
+      finishLanguageClose();
+    } else if (isEntering(languagePanel) || languageBurstTimer) {
+      finishLanguageClose();
+    } else {
+      languagePanel.classList.add('is-closing');
+      languageCloseTimer = window.setTimeout(finishLanguageClose, 200);
+    }
+    if (returnFocus) languageBtn.focus();
+  }
+
   function openPanel(fromKeyboard) {
     if (!fontSamplesReady) {
       if (!fontPanelPending) {
@@ -2159,6 +2454,16 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
         sizeCloseTimer = window.setTimeout(finishSizeClose, 200);
       }
     }
+    if (languagePanel && isOpen(languagePanel)) {
+      if (!isClosing(languagePanel)) closeLanguagePanel(false);
+      if (animated && !languageBurstTimer && isClosing(languagePanel)) {
+        if (languageCloseTimer) {
+          window.clearTimeout(languageCloseTimer);
+          languageCloseTimer = null;
+        }
+        languageCloseTimer = window.setTimeout(finishLanguageClose, 200);
+      }
+    }
     finishOptionsEntry();
     optionsBtn.setAttribute('aria-expanded', 'false');
     if (!animated || burstTimer) {
@@ -2232,9 +2537,37 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
       if (inSizes) sizeBtn.focus();
       closedPanel = true;
     }
+    if (languagePanel && isOpen(languagePanel) && !isClosing(languagePanel)) {
+      var inLanguage = !!(document.activeElement && languagePanel.contains(document.activeElement));
+      closeLanguagePanel(false);
+      if (inLanguage) languageBtn.focus();
+      closedPanel = true;
+    }
     if (closedPanel) return;
     if (optionsIsOpen() && !optionsIsClosing()) closeOptions(true);
   });
+
+  if (languageBtn && languagePanel) {
+    languageBtn.addEventListener('click', function (event) {
+      if (isOpen(languagePanel) && !isClosing(languagePanel)) closeLanguagePanel(false);
+      else openLanguagePanel(event.detail === 0);
+    });
+    languageButtons.forEach(function (option, index) {
+      option.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight') next = (index + 1) % languageButtons.length;
+        else if (event.key === 'ArrowLeft') next = (index - 1 + languageButtons.length) % languageButtons.length;
+        else if (event.key === 'ArrowDown') next = (index + 3) % languageButtons.length;
+        else if (event.key === 'ArrowUp') next = (index - 3 + languageButtons.length) % languageButtons.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = languageButtons.length - 1;
+        else return;
+        event.preventDefault();
+        languageButtons[next].focus();
+        languageButtons[next].click();
+      });
+    });
+  }
 
   fontButtons.forEach(function (option, index) {
     option.addEventListener('click', function () {
@@ -2969,7 +3302,7 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   var DESKTOP_CARD_MEDIA = window.matchMedia
     ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
     : null;
-  var TARGETS = '.book-search-form, .note-composer, .note-preview, #back-link, #options-toggle, #theme-toggle, #reading-toggle, #size-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button:not(.highlight-note-open):not(.highlight-note-trash), .highlight-menu-note, .note-editor button, .note-confirm-card button';
+  var TARGETS = '.book-search-form, .note-composer, .note-preview, #back-link, #options-toggle, #theme-toggle, #reading-toggle, #size-toggle, #language-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .text-select-menu button:not(.highlight-note-open):not(.highlight-note-trash), .highlight-menu-note, .note-editor button, .note-confirm-card button';
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var pressEl = null;
   var held = false;
@@ -12071,7 +12404,176 @@ body:has(#reading-settings.is-open:not(.is-closing)) #reading-toggle{border-colo
   window.addEventListener('scroll', syncViewportVars, { passive: true });
   syncViewportVars();
 
+  function refreshSearchLabels() {
+    try { labels = JSON.parse(root.getAttribute('data-labels') || '{}'); } catch (e) { labels = {}; }
+    var placeholderFallback = kind === 'authors' ? 'Search authors' : 'Search books';
+    input.placeholder = label('placeholder', placeholderFallback);
+    input.setAttribute('aria-label', label('placeholder', placeholderFallback));
+    clearBtn.setAttribute('aria-label', label('clear', 'Clear search'));
+    clearBtn.title = label('clear', 'Clear search');
+    panel.setAttribute('aria-label', label('results', kind === 'authors' ? 'Author search results' : 'Book search results'));
+    closeBtn.setAttribute('aria-label', label('close', 'Close search results'));
+    closeBtn.title = label('close', 'Close search results');
+    if (state.query && !panel.hidden) summary.textContent = summaryText();
+  }
+  document.addEventListener('foliaroom-ui-language', refreshSearchLabels);
+
   updateClearButton();
+})();
+</script>
+<script id="ui-language-script">
+/* Shared interface language (options panel, search surfaces, back link,
+   download label).  The reading text keeps its own language; <html lang> is
+   never changed here.  An explicit choice is remembered in localStorage under
+   library-language; without one, navigator.languages is followed, falling back
+   to English.  Loaded after the page's search script so the custom event
+   reaches its live label refresh handler. */
+(function () {
+  'use strict';
+  var LANGS = [{"code":"zh-CN","glyph":"中","name":"简体中文"},{"code":"ja","glyph":"日","name":"日本語"},{"code":"ko","glyph":"한","name":"한국어"},{"code":"en","glyph":"ENG","name":"English"},{"code":"de","glyph":"DEU","name":"Deutsch"},{"code":"fr","glyph":"FRA","name":"Français"},{"code":"ru","glyph":"РУС","name":"Русский"},{"code":"es","glyph":"ESP","name":"Español"},{"code":"it","glyph":"ITA","name":"Italiano"}];
+  var TEXT = {"zh-CN":{"options":"选项","themeDark":"切换到深色模式","themeLight":"切换到浅色模式","fontTitle":"调整字体","fontLabel":"字体","fontNames":["黑体","楷体","宋体","明体"],"sizeTitle":"调整字号","sizeLabel":"字号","languageTitle":"语言","languageLabel":"界面语言","download":"下载本书","search":{"placeholder":"搜索正文","clear":"清空搜索","results":"正文搜索结果","close":"收起搜索结果","empty":"没有找到匹配的段落","summaryOne":"找到 {n} 条结果","summaryMany":"找到 {n} 条结果","occurrence":"{n} 处","heading":"标题"},"backBook":"返回目录","backIndex":"返回书库","indexSearch":{"authors":{"placeholder":"搜索作者","clear":"清空搜索","results":"作者搜索结果","close":"收起搜索结果","empty":"没有找到匹配的作者","summaryOne":"找到 {n} 位作者","summaryMany":"找到 {n} 位作者","heading":"作者"},"books":{"placeholder":"搜索作品","clear":"清空搜索","results":"作品搜索结果","close":"收起搜索结果","empty":"没有找到匹配的作品","summaryOne":"找到 {n} 部作品","summaryMany":"找到 {n} 部作品","heading":"作品"}}},"ja":{"options":"オプション","themeDark":"ダークモードに切り替える","themeLight":"ライトモードに切り替える","fontTitle":"フォント設定","fontLabel":"フォント","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"文字サイズ","sizeLabel":"文字サイズ","languageTitle":"言語","languageLabel":"表示言語","download":"この本をダウンロード","search":{"placeholder":"本文を検索","clear":"検索をクリア","results":"本文の検索結果","close":"検索結果を閉じる","empty":"一致する箇所が見つかりません","summaryOne":"1件の結果","summaryMany":"{n}件の結果","occurrence":"{n}件","heading":"見出し"},"backBook":"目次に戻る","backIndex":"書庫に戻る","indexSearch":{"authors":{"placeholder":"著者を検索","clear":"検索をクリア","results":"著者の検索結果","close":"検索結果を閉じる","empty":"一致する著者が見つかりません","summaryOne":"著者1件","summaryMany":"{n}件の著者","heading":"著者"},"books":{"placeholder":"作品を検索","clear":"検索をクリア","results":"作品の検索結果","close":"検索結果を閉じる","empty":"一致する作品が見つかりません","summaryOne":"作品1件","summaryMany":"{n}件の作品","heading":"作品"}}},"ko":{"options":"옵션","themeDark":"다크 모드로 전환","themeLight":"라이트 모드로 전환","fontTitle":"글꼴 설정","fontLabel":"글꼴","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"글자 크기","sizeLabel":"글자 크기","languageTitle":"언어","languageLabel":"인터페이스 언어","download":"이 책 다운로드","search":{"placeholder":"본문 검색","clear":"검색어 지우기","results":"본문 검색 결과","close":"검색 결과 닫기","empty":"일치하는 내용을 찾지 못했습니다","summaryOne":"결과 1개","summaryMany":"결과 {n}개","occurrence":"{n}곳","heading":"제목"},"backBook":"목차로 돌아가기","backIndex":"서재로 돌아가기","indexSearch":{"authors":{"placeholder":"저자 검색","clear":"검색어 지우기","results":"저자 검색 결과","close":"검색 결과 닫기","empty":"일치하는 저자를 찾지 못했습니다","summaryOne":"저자 1명","summaryMany":"저자 {n}명","heading":"저자"},"books":{"placeholder":"작품 검색","clear":"검색어 지우기","results":"작품 검색 결과","close":"검색 결과 닫기","empty":"일치하는 작품을 찾지 못했습니다","summaryOne":"작품 1편","summaryMany":"작품 {n}편","heading":"작품"}}},"en":{"options":"Options","themeDark":"Switch to dark mode","themeLight":"Switch to light mode","fontTitle":"Font settings","fontLabel":"Font","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"Text size","sizeLabel":"Size","languageTitle":"Language","languageLabel":"Interface language","download":"Download this book","search":{"placeholder":"Search the text","clear":"Clear search","results":"Text search results","close":"Close search results","empty":"No matching passages found","summaryOne":"1 result found","summaryMany":"{n} results found","occurrence":"{n}×","heading":"Heading"},"backBook":"Back to the index","backIndex":"Back to the library","indexSearch":{"authors":{"placeholder":"Search authors","clear":"Clear search","results":"Author search results","close":"Close search results","empty":"No matching authors found","summaryOne":"1 author found","summaryMany":"{n} authors found","heading":"Author"},"books":{"placeholder":"Search books","clear":"Clear search","results":"Book search results","close":"Close search results","empty":"No matching books found","summaryOne":"1 book found","summaryMany":"{n} books found","heading":"Books"}}},"de":{"options":"Optionen","themeDark":"Zum dunklen Modus wechseln","themeLight":"Zum hellen Modus wechseln","fontTitle":"Schrifteinstellungen","fontLabel":"Schriftart","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"Schriftgröße","sizeLabel":"Schriftgröße","languageTitle":"Sprache","languageLabel":"Anzeigesprache","download":"Dieses Buch herunterladen","search":{"placeholder":"Im Text suchen","clear":"Suche leeren","results":"Suchergebnisse im Text","close":"Suchergebnisse schließen","empty":"Keine passenden Textstellen gefunden","summaryOne":"1 Treffer gefunden","summaryMany":"{n} Treffer gefunden","occurrence":"{n} Mal","heading":"Überschrift"},"backBook":"Zurück zur Übersicht","backIndex":"Zurück zur Bibliothek","indexSearch":{"authors":{"placeholder":"Autoren suchen","clear":"Suche leeren","results":"Autorensuchergebnisse","close":"Suchergebnisse schließen","empty":"Keine passenden Autoren gefunden","summaryOne":"1 Autor gefunden","summaryMany":"{n} Autoren gefunden","heading":"Autor"},"books":{"placeholder":"Bücher suchen","clear":"Suche leeren","results":"Büchersuchergebnisse","close":"Suchergebnisse schließen","empty":"Keine passenden Bücher gefunden","summaryOne":"1 Buch gefunden","summaryMany":"{n} Bücher gefunden","heading":"Bücher"}}},"fr":{"options":"Options","themeDark":"Passer au mode sombre","themeLight":"Passer au mode clair","fontTitle":"Paramètres de police","fontLabel":"Police","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"Taille du texte","sizeLabel":"Taille","languageTitle":"Langue","languageLabel":"Langue de l’interface","download":"Télécharger ce livre","search":{"placeholder":"Rechercher dans le texte","clear":"Effacer la recherche","results":"Résultats de recherche dans le texte","close":"Fermer les résultats","empty":"Aucun passage correspondant","summaryOne":"1 résultat trouvé","summaryMany":"{n} résultats trouvés","occurrence":"{n} fois","heading":"Titre"},"backBook":"Retour au sommaire","backIndex":"Retour à la bibliothèque","indexSearch":{"authors":{"placeholder":"Rechercher des auteurs","clear":"Effacer la recherche","results":"Résultats de recherche d’auteurs","close":"Fermer les résultats","empty":"Aucun auteur correspondant","summaryOne":"1 auteur trouvé","summaryMany":"{n} auteurs trouvés","heading":"Auteur"},"books":{"placeholder":"Rechercher des livres","clear":"Effacer la recherche","results":"Résultats de recherche de livres","close":"Fermer les résultats","empty":"Aucun livre correspondant","summaryOne":"1 livre trouvé","summaryMany":"{n} livres trouvés","heading":"Livres"}}},"ru":{"options":"Параметры","themeDark":"Перейти в тёмную тему","themeLight":"Перейти в светлую тему","fontTitle":"Настройки шрифта","fontLabel":"Шрифт","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"Размер текста","sizeLabel":"Размер","languageTitle":"Язык","languageLabel":"Язык интерфейса","download":"Скачать эту книгу","search":{"placeholder":"Поиск по тексту","clear":"Очистить поиск","results":"Результаты поиска по тексту","close":"Закрыть результаты","empty":"Подходящие фрагменты не найдены","summaryOne":"Найдено 1 совпадение","summaryMany":"Найдено совпадений: {n}","occurrence":"{n}×","heading":"Заголовок"},"backBook":"Назад к содержанию","backIndex":"Назад в библиотеку","indexSearch":{"authors":{"placeholder":"Поиск авторов","clear":"Очистить поиск","results":"Результаты поиска авторов","close":"Закрыть результаты","empty":"Подходящие авторы не найдены","summaryOne":"Найден 1 автор","summaryMany":"Найдено авторов: {n}","heading":"Автор"},"books":{"placeholder":"Поиск книг","clear":"Очистить поиск","results":"Результаты поиска книг","close":"Закрыть результаты","empty":"Подходящие книги не найдены","summaryOne":"Найдена 1 книга","summaryMany":"Найдено книг: {n}","heading":"Книги"}}},"es":{"options":"Opciones","themeDark":"Cambiar al modo oscuro","themeLight":"Cambiar al modo claro","fontTitle":"Ajustes de fuente","fontLabel":"Fuente","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"Tamaño del texto","sizeLabel":"Tamaño","languageTitle":"Idioma","languageLabel":"Idioma de la interfaz","download":"Descargar este libro","search":{"placeholder":"Buscar en el texto","clear":"Borrar búsqueda","results":"Resultados de búsqueda en el texto","close":"Cerrar resultados","empty":"No se encontraron pasajes coincidentes","summaryOne":"Se encontró 1 resultado","summaryMany":"Se encontraron {n} resultados","occurrence":"{n} veces","heading":"Título"},"backBook":"Volver al índice","backIndex":"Volver a la biblioteca","indexSearch":{"authors":{"placeholder":"Buscar autores","clear":"Borrar búsqueda","results":"Resultados de búsqueda de autores","close":"Cerrar resultados","empty":"No se encontraron autores coincidentes","summaryOne":"Se encontró 1 autor","summaryMany":"Se encontraron {n} autores","heading":"Autor"},"books":{"placeholder":"Buscar libros","clear":"Borrar búsqueda","results":"Resultados de búsqueda de libros","close":"Cerrar resultados","empty":"No se encontraron libros coincidentes","summaryOne":"Se encontró 1 libro","summaryMany":"Se encontraron {n} libros","heading":"Libros"}}},"it":{"options":"Opzioni","themeDark":"Passa alla modalità scura","themeLight":"Passa alla modalità chiara","fontTitle":"Impostazioni del carattere","fontLabel":"Carattere","fontNames":["Heiti","Kaiti","Songti","Mingti"],"sizeTitle":"Dimensione del testo","sizeLabel":"Dimensione","languageTitle":"Lingua","languageLabel":"Lingua dell’interfaccia","download":"Scarica questo libro","search":{"placeholder":"Cerca nel testo","clear":"Cancella la ricerca","results":"Risultati di ricerca nel testo","close":"Chiudi i risultati","empty":"Nessun passaggio corrispondente","summaryOne":"Trovato 1 risultato","summaryMany":"Trovati {n} risultati","occurrence":"{n} volte","heading":"Titolo"},"backBook":"Torna all’indice","backIndex":"Torna alla biblioteca","indexSearch":{"authors":{"placeholder":"Cerca autori","clear":"Cancella la ricerca","results":"Risultati di ricerca degli autori","close":"Chiudi i risultati","empty":"Nessun autore corrispondente","summaryOne":"Trovato 1 autore","summaryMany":"Trovati {n} autori","heading":"Autore"},"books":{"placeholder":"Cerca libri","clear":"Cancella la ricerca","results":"Risultati di ricerca dei libri","close":"Chiudi i risultati","empty":"Nessun libro corrispondente","summaryOne":"Trovato 1 libro","summaryMany":"Trovati {n} libri","heading":"Libri"}}}};
+  var STORAGE_KEY = 'library-language';
+  var CODES = LANGS.map(function (item) { return item.code; });
+  var root = document.documentElement;
+
+  function match(tag) {
+    var value = String(tag || '').toLowerCase();
+    if (!value) return null;
+    var primary = value.split(/[-_]/)[0];
+    if (primary === 'zh') return 'zh-CN';
+    return CODES.indexOf(primary) >= 0 && primary !== 'zh-CN' ? primary : null;
+  }
+
+  function detect() {
+    var prefs = navigator.languages && navigator.languages.length
+      ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < prefs.length; i += 1) {
+      var hit = match(prefs[i]);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function readStored() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      return CODES.indexOf(saved) >= 0 ? saved : null;
+    } catch (e) { return null; }
+  }
+
+  function label(el, text) {
+    if (!el) return;
+    el.setAttribute('aria-label', text);
+    el.title = text;
+  }
+
+  function applyText(code) {
+    var text = TEXT[code] || TEXT.en;
+    var toolbar = document.getElementById('toolbar-options');
+    var optionsBtn = document.getElementById('options-toggle');
+    var optionsMenu = document.getElementById('options-menu');
+    if (toolbar) toolbar.lang = code;
+    label(optionsBtn, text.options);
+    if (optionsMenu) optionsMenu.setAttribute('aria-label', text.options);
+
+    var themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      themeBtn.setAttribute('data-label-dark', text.themeDark);
+      themeBtn.setAttribute('data-label-light', text.themeLight);
+      var dark = root.getAttribute('data-theme') === 'dark';
+      label(themeBtn, dark ? text.themeLight : text.themeDark);
+    }
+
+    var readingBtn = document.getElementById('reading-toggle');
+    var readingPanel = document.getElementById('reading-settings');
+    label(readingBtn, text.fontTitle);
+    if (readingPanel) readingPanel.setAttribute('aria-label', text.fontTitle);
+    var fontGroup = document.querySelector('#reading-settings .reading-fonts');
+    if (fontGroup) fontGroup.setAttribute('aria-label', text.fontLabel);
+    var fontButtons = document.querySelectorAll('[data-reading-font-option]');
+    for (var f = 0; f < fontButtons.length; f += 1) label(fontButtons[f], text.fontNames[f] || '');
+
+    var sizeBtn = document.getElementById('size-toggle');
+    var sizePanel = document.getElementById('size-settings');
+    label(sizeBtn, text.sizeTitle);
+    if (sizePanel) {
+      sizePanel.setAttribute('aria-label', text.sizeTitle);
+      var sizes = sizePanel.querySelector('.reading-sizes');
+      if (sizes) sizes.setAttribute('aria-label', text.sizeLabel);
+    }
+    var sizeRange = document.getElementById('reading-size-range');
+    if (sizeRange) sizeRange.setAttribute('aria-label', text.sizeLabel);
+
+    var languageBtn = document.getElementById('language-toggle');
+    var languagePanel = document.getElementById('language-settings');
+    var languageList = languagePanel ? languagePanel.querySelector('.language-list') : null;
+    label(languageBtn, text.languageTitle);
+    if (languagePanel) languagePanel.setAttribute('aria-label', text.languageTitle);
+    if (languageList) languageList.setAttribute('aria-label', text.languageLabel);
+    var languageOptions = document.querySelectorAll('[data-language-option]');
+    for (var l = 0; l < languageOptions.length; l += 1) {
+      var option = languageOptions[l];
+      var on = option.getAttribute('data-language-option') === code;
+      option.setAttribute('aria-checked', on ? 'true' : 'false');
+      option.tabIndex = on ? 0 : -1;
+    }
+
+    var search = document.querySelector('[data-book-search]');
+    if (search) {
+      var searchKind = search.getAttribute('data-search-kind');
+      var searchLabels = (searchKind === 'authors' || searchKind === 'books') && text.indexSearch
+        ? text.indexSearch[searchKind] : text.search;
+      search.lang = code;
+      search.setAttribute('data-labels', JSON.stringify(searchLabels));
+      var form = search.querySelector('.book-search-form');
+      if (form) form.setAttribute('aria-label', searchLabels.placeholder);
+      var formLabel = search.querySelector('.book-search-sr');
+      if (formLabel) formLabel.textContent = searchLabels.placeholder;
+    }
+    var back = document.getElementById('back-link');
+    if (back) {
+      var backText = document.getElementById('book-title') ? text.backBook : text.backIndex;
+      back.title = backText;
+      back.setAttribute('aria-label', backText);
+      back.lang = code;
+    }
+    var downloads = document.querySelector('.book-downloads');
+    if (downloads) {
+      downloads.setAttribute('aria-label', text.download);
+      downloads.lang = code;
+    }
+    document.dispatchEvent(new CustomEvent('foliaroom-ui-language', { detail: { language: code } }));
+  }
+
+  var buttons = document.querySelectorAll('[data-language-option]');
+  for (var i = 0; i < buttons.length; i += 1) {
+    buttons[i].addEventListener('click', function () {
+      var code = this.getAttribute('data-language-option');
+      if (CODES.indexOf(code) < 0) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, code);
+        root.setAttribute('data-ui-lang-source', 'stored');
+      } catch (e) {
+        root.setAttribute('data-ui-lang-source', 'manual');
+      }
+      root.setAttribute('data-ui-lang', code);
+      applyText(code);
+    });
+  }
+
+  var initial = root.getAttribute('data-ui-lang');
+  if (CODES.indexOf(initial) < 0) initial = readStored() || detect() || 'en';
+  root.setAttribute('data-ui-lang', initial);
+  applyText(initial);
+
+  window.addEventListener('languagechange', function () {
+    if (readStored()) return;
+    var detected = detect();
+    var code = detected || 'en';
+    root.setAttribute('data-ui-lang', code);
+    root.setAttribute('data-ui-lang-source', detected ? 'system' : 'fallback');
+    applyText(code);
+  });
 })();
 </script>
 </body>
