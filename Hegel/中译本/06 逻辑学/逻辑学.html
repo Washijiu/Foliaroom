@@ -841,6 +841,7 @@ html.is-press-dragging .note-composer.is-press-dragging-target .note-composer-in
   .note-editor-layer.is-open.is-closing .note-editor{animation:book-search-panel-out .18s ease-in both;pointer-events:none}
   .note-editor-head{width:100%;max-width:42rem;margin:0 auto;min-height:calc(1.804rem + .6rem + 1px);padding:.3rem .55rem .3rem 1.05rem;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:inset 0 12px 16px -10px rgba(70,58,36,.34),inset 0 3px 6px -2px rgba(70,58,36,.18)}
   html[data-theme="dark"] .note-editor-head{box-shadow:inset 0 12px 16px -10px rgba(0,0,0,.62),inset 0 3px 6px -2px rgba(0,0,0,.4)}
+  .note-editor-mark{display:none}
   .note-editor-title{font-size:.78rem;font-weight:400;line-height:1.5;letter-spacing:.01em;color:var(--ink-soft);translate:0 var(--note-head-text-dy,0px)}
   .note-editor-head-actions{gap:0}
   .note-editor-icon-button.note-editor-mobile-done{width:1.804rem;height:1.804rem;color:var(--ink-soft);background:transparent;border-color:transparent;box-shadow:none}
@@ -1035,6 +1036,8 @@ html[data-theme="dark"]{
 @font-face{font-family:"Foliaroom Hei";src:url("../../../fonts/foliaroom-hei.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Foliaroom Kai";src:url("../../../fonts/foliaroom-kai.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Foliaroom Song";src:url("../../../fonts/foliaroom-song.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Foliaroom Song JP";src:url("../../../fonts/foliaroom-song-jp.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+20000-323AF}
+@font-face{font-family:"Foliaroom Song KR";src:url("../../../fonts/foliaroom-song-kr.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+20000-323AF}
 @font-face{font-family:"Foliaroom Old";src:url("../../../fonts/foliaroom-old.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Foliaroom Old Han";src:url("../../../fonts/foliaroom-old-han.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+20000-323AF}
 @font-face{font-family:"Foliaroom EmDash Hei";src:url("../../../fonts/foliaroom-dash-hei.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+2014}
@@ -1056,9 +1059,17 @@ html[data-reading-font="hei"]{--reading-font:"Foliaroom EmDash Hei","Foliaroom H
 html[data-reading-font="kai"]{--reading-font:"Foliaroom EmDash Kai","Foliaroom Kai","Foliaroom Kai Extra","Kaiti SC",KaiTi,STKaiti,"KaiTi_GB2312",serif}
 html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
 html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old",Georgia,"Foliaroom Georgia","Foliaroom Old Han","Foliaroom Old","Foliaroom Old Extra","Noto Serif CJK SC",serif}
+html[data-ui-lang="ja"]:not([data-reading-font]),
+html[data-ui-lang="ja"][data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song JP","Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
+html[data-ui-lang="ko"]:not([data-reading-font]),
+html[data-ui-lang="ko"][data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song",Georgia,"Foliaroom Georgia","Foliaroom Song KR","Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
 @media (hover:none) and (pointer:coarse){
   html,html[data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song","Foliaroom Georgia",Georgia,"Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
   html[data-reading-font="old"]{--reading-font:"Foliaroom EmDash Old","Foliaroom Georgia",Georgia,"Foliaroom Old Han","Foliaroom Old","Foliaroom Old Extra","Noto Serif CJK SC",serif}
+  html[data-ui-lang="ja"]:not([data-reading-font]),
+  html[data-ui-lang="ja"][data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song","Foliaroom Georgia",Georgia,"Foliaroom Song JP","Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
+  html[data-ui-lang="ko"]:not([data-reading-font]),
+  html[data-ui-lang="ko"][data-reading-font="song"]{--reading-font:"Foliaroom EmDash Song","Foliaroom Georgia",Georgia,"Foliaroom Song KR","Foliaroom Song","Foliaroom Song Extra","Noto Serif CJK SC",serif}
 }
 
 /* Long books: keep offscreen blocks out of the layout pass triggered by a
@@ -1515,7 +1526,13 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
 
   function waitForInitialFont() {
     if (!document.fonts || typeof document.fonts.load !== 'function') return Promise.resolve();
-    var selected = jobs[storedFont()];
+    var font = storedFont();
+    var selected = jobs[font];
+    if (font === 'song') {
+      var lang = root.getAttribute('data-ui-lang');
+      var regional = lang === 'ja' ? 'Foliaroom Song JP' : (lang === 'ko' ? 'Foliaroom Song KR' : '');
+      if (regional) selected = [[regional, '直骨海']].concat(selected);
+    }
     return Promise.all(selected.map(function (job) {
       try {
         var request = document.fonts.load('16px "' + job[0] + '"', job[1]);
@@ -1923,6 +1940,21 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
     song: [['Foliaroom Song', '汉A'], ['Foliaroom Georgia', 'Aa'], ['Foliaroom EmDash Song', '—']],
     old: [['Foliaroom Old Han', '汉'], ['Foliaroom Old', '，。'], ['Foliaroom Georgia', 'Aa'], ['Foliaroom EmDash Old', '—']]
   };
+  function readingFontJobs(font) {
+    var jobs = READING_FONT_JOBS[font] || [];
+    if (font === 'song') {
+      var lang = root.getAttribute('data-ui-lang');
+      var regional = lang === 'ja' ? 'Foliaroom Song JP' : (lang === 'ko' ? 'Foliaroom Song KR' : '');
+      if (regional) jobs = [[regional, '直骨海']].concat(jobs);
+    }
+    return jobs;
+  }
+  document.addEventListener('foliaroom-ui-language', function () {
+    if (currentFont !== 'song') return;
+    loadReadingFont('song').then(function () {
+      if (currentFont === 'song') notifyReadingLayoutChange();
+    });
+  });
   function ensureFontSamplesReady() {
     if (fontSamplesReady) return Promise.resolve();
     if (fontSamplesPromise) return fontSamplesPromise;
@@ -1963,7 +1995,7 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
   var pendingFont = null;
 
   function fontFaceSummary(font) {
-    var jobs = READING_FONT_JOBS[font] || [];
+    var jobs = readingFontJobs(font);
     var result = {loaded: true, loading: false};
     if (!document.fonts) return result;
     jobs.forEach(function (job) {
@@ -2057,7 +2089,7 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
   }
 
   function loadReadingFont(font) {
-    var jobs = READING_FONT_JOBS[font];
+    var jobs = readingFontJobs(font);
     if (!jobs || !document.fonts || typeof document.fonts.load !== 'function') return Promise.resolve();
     var pending = [];
     jobs.forEach(function (job) {
@@ -3822,6 +3854,20 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
       quote: '高亮内容', confirmTitle: '取消这段高亮？', confirmBody: '高亮上的笔记也会一起删除。',
       keep: '保留', delete: '删除', keepAction: '保留高亮和笔记', deleteAction: '取消高亮并删除笔记', deleteNote: '删除笔记', stripEdit: '编辑笔记：'
     },
+    ja: {
+      menuLabel: 'ハイライト操作', unhighlight: 'ハイライトを解除', addNote: 'メモを追加', editNote: 'メモを編集', note: 'メモ',
+      noteInput: 'メモ入力欄', placeholder: 'メモを書く…', expand: 'メモ編集を開く', minimize: 'バーに折りたたむ',
+      done: '完了', saveFailed: '保存できません。ブラウザの保存設定を確認してください。',
+      quote: 'ハイライト部分', confirmTitle: 'このハイライトを解除しますか？', confirmBody: 'ハイライトのメモも削除されます。',
+      keep: '残す', delete: '削除', keepAction: 'ハイライトとメモを残す', deleteAction: 'ハイライトを解除してメモを削除', deleteNote: 'メモを削除', stripEdit: 'メモを編集：'
+    },
+    ko: {
+      menuLabel: '하이라이트 작업', unhighlight: '하이라이트 해제', addNote: '메모 추가', editNote: '메모 편집', note: '메모',
+      noteInput: '메모 입력란', placeholder: '메모 작성…', expand: '메모 편집 펼치기', minimize: '막대로 접기',
+      done: '완료', saveFailed: '저장하지 못했습니다. 브라우저 저장 공간 설정을 확인하세요.',
+      quote: '하이라이트 내용', confirmTitle: '이 하이라이트를 해제할까요?', confirmBody: '하이라이트에 있는 메모도 함께 삭제됩니다.',
+      keep: '유지', delete: '삭제', keepAction: '하이라이트와 메모 유지', deleteAction: '하이라이트 해제 및 메모 삭제', deleteNote: '메모 삭제', stripEdit: '메모 편집: '
+    },
     en: {
       menuLabel: 'Highlight actions', unhighlight: 'Remove highlight', addNote: 'Add a note', editNote: 'Edit note', note: 'Note',
       noteInput: 'Note input', placeholder: 'Write a note…', expand: 'Expand note editor', minimize: 'Collapse to bar',
@@ -3835,12 +3881,59 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
       done: 'Fertig', saveFailed: 'Nicht gespeichert. Browserspeicher prüfen.',
       quote: 'Markierter Text', confirmTitle: 'Diese Markierung entfernen?', confirmBody: 'Die zugehörige Notiz wird ebenfalls gelöscht.',
       keep: 'Behalten', delete: 'Löschen', keepAction: 'Markierung und Notiz behalten', deleteAction: 'Markierung entfernen und Notiz löschen', deleteNote: 'Notiz löschen', stripEdit: 'Notiz bearbeiten: '
+    },
+    fr: {
+      menuLabel: 'Actions du surlignage', unhighlight: 'Retirer le surlignage', addNote: 'Ajouter une note', editNote: 'Modifier la note', note: 'Note',
+      noteInput: 'Champ de note', placeholder: 'Écrire une note…', expand: 'Agrandir l’éditeur de notes', minimize: 'Réduire en barre',
+      done: 'Terminé', saveFailed: 'Non enregistré. Vérifiez les paramètres de stockage du navigateur.',
+      quote: 'Texte surligné', confirmTitle: 'Retirer ce surlignage ?', confirmBody: 'La note associée sera également supprimée.',
+      keep: 'Conserver', delete: 'Supprimer', keepAction: 'Conserver le surlignage et la note', deleteAction: 'Retirer le surlignage et supprimer la note', deleteNote: 'Supprimer la note', stripEdit: 'Modifier la note : '
+    },
+    ru: {
+      menuLabel: 'Действия с выделением', unhighlight: 'Снять выделение', addNote: 'Добавить заметку', editNote: 'Изменить заметку', note: 'Заметка',
+      noteInput: 'Поле заметки', placeholder: 'Напишите заметку…', expand: 'Развернуть редактор заметок', minimize: 'Свернуть в полосу',
+      done: 'Готово', saveFailed: 'Не сохранено. Проверьте настройки хранилища браузера.',
+      quote: 'Выделенный текст', confirmTitle: 'Снять это выделение?', confirmBody: 'Заметка на нём тоже будет удалена.',
+      keep: 'Оставить', delete: 'Удалить', keepAction: 'Оставить выделение и заметку', deleteAction: 'Снять выделение и удалить заметку', deleteNote: 'Удалить заметку', stripEdit: 'Изменить заметку: '
+    },
+    es: {
+      menuLabel: 'Acciones del resaltado', unhighlight: 'Quitar resaltado', addNote: 'Añadir nota', editNote: 'Editar nota', note: 'Nota',
+      noteInput: 'Campo de nota', placeholder: 'Escribe una nota…', expand: 'Ampliar editor de nota', minimize: 'Contraer a barra',
+      done: 'Listo', saveFailed: 'No se guardó. Revisa la configuración de almacenamiento del navegador.',
+      quote: 'Texto resaltado', confirmTitle: '¿Quitar este resaltado?', confirmBody: 'La nota que contiene también se eliminará.',
+      keep: 'Conservar', delete: 'Eliminar', keepAction: 'Conservar resaltado y nota', deleteAction: 'Quitar resaltado y eliminar nota', deleteNote: 'Eliminar nota', stripEdit: 'Editar nota: '
+    },
+    it: {
+      menuLabel: 'Azioni dell’evidenziazione', unhighlight: 'Rimuovi evidenziazione', addNote: 'Aggiungi nota', editNote: 'Modifica nota', note: 'Nota',
+      noteInput: 'Campo nota', placeholder: 'Scrivi una nota…', expand: 'Espandi editor nota', minimize: 'Riduci a barra',
+      done: 'Fatto', saveFailed: 'Non salvato. Controlla le impostazioni di archiviazione del browser.',
+      quote: 'Testo evidenziato', confirmTitle: 'Rimuovere questa evidenziazione?', confirmBody: 'Anche la nota collegata verrà eliminata.',
+      keep: 'Mantieni', delete: 'Elimina', keepAction: 'Mantieni evidenziazione e nota', deleteAction: 'Rimuovi evidenziazione ed elimina nota', deleteNote: 'Elimina nota', stripEdit: 'Modifica nota: '
     }
   };
-  var noteText = NOTE_ACTIONS[LANG] || NOTE_ACTIONS.zh;
+  function noteUiLanguage() {
+    var code = String(document.documentElement.getAttribute('data-ui-lang') || '').toLowerCase();
+    var primary = code.split(/[-_]/)[0];
+    if (NOTE_ACTIONS[primary]) return primary;
+    var book = (document.documentElement.lang || 'zh').slice(0, 2).toLowerCase();
+    return NOTE_ACTIONS[book] ? book : 'en';
+  }
+  var noteLang = noteUiLanguage();
+  var noteText = NOTE_ACTIONS[noteLang] || NOTE_ACTIONS.en;
   function readingNoteCountLabel(count) {
-    if (LANG === 'en') return count + (count === 1 ? ' note' : ' notes');
-    if (LANG === 'de') return count + (count === 1 ? ' Notiz' : ' Notizen');
+    var n10 = count % 10, n100 = count % 100;
+    if (noteLang === 'en') return count + (count === 1 ? ' note' : ' notes');
+    if (noteLang === 'de') return count + (count === 1 ? ' Notiz' : ' Notizen');
+    if (noteLang === 'ja') return count + '件のメモ';
+    if (noteLang === 'ko') return count + '개 메모';
+    if (noteLang === 'fr') return count + (count === 1 ? ' note' : ' notes');
+    if (noteLang === 'ru') {
+      if (n10 === 1 && n100 !== 11) return count + ' заметка';
+      if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return count + ' заметки';
+      return count + ' заметок';
+    }
+    if (noteLang === 'es') return count + (count === 1 ? ' nota' : ' notas');
+    if (noteLang === 'it') return count + (count === 1 ? ' nota' : ' note');
     return count + '条笔记';
   }
   var NOTE_ICONS = {
@@ -4209,6 +4302,63 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
   var noteMarkPointerDown = null;
   var noteMenuDismissPointer = null;
   var noteLayoutFrame = 0;
+  function applyNoteLanguage() {
+    noteLang = noteUiLanguage();
+    noteText = NOTE_ACTIONS[noteLang] || NOTE_ACTIONS.en;
+    selectionNoteButton.setAttribute('aria-label', noteText.addNote);
+    selectionNoteButton.title = noteText.addNote;
+    selectionNoteTrash.setAttribute('aria-label', noteText.deleteNote);
+    selectionNoteTrash.title = noteText.deleteNote;
+    highlightMenu.setAttribute('aria-label', noteText.menuLabel);
+    highlightCancelButton.setAttribute('aria-label', noteText.unhighlight);
+    highlightCancelButton.title = noteText.unhighlight;
+    highlightNoteButton.setAttribute('aria-label', noteText.addNote);
+    highlightNoteButton.title = noteText.addNote;
+    highlightNoteTrash.setAttribute('aria-label', noteText.deleteNote);
+    highlightNoteTrash.title = noteText.deleteNote;
+    noteComposerInput.placeholder = noteText.placeholder;
+    noteComposer.setAttribute('aria-label', noteText.noteInput);
+    noteComposerInput.setAttribute('aria-label', noteText.noteInput);
+    noteEditorTitle.textContent = noteEditorOpen && noteEditorState && noteEditorState.hids
+      ? readingNoteCountLabel(noteEditorState.hids.length) : noteText.note;
+    noteEditorMobileDone.setAttribute('aria-label', noteText.done);
+    noteEditorMobileDone.title = noteText.done;
+    noteEditorInput.placeholder = noteText.placeholder;
+    noteEditorInput.setAttribute('aria-label', noteText.note);
+    noteEditorDone.textContent = noteText.done;
+    noteConfirmCard.setAttribute('aria-label', noteText.confirmTitle);
+    noteConfirmCancel.setAttribute('aria-label', noteText.keepAction);
+    noteConfirmCancel.title = noteText.keepAction;
+    noteConfirmDelete.setAttribute('aria-label', noteText.deleteAction);
+    noteConfirmDelete.title = noteText.deleteAction;
+    notePreviewLabelText.textContent = noteText.note;
+    if (noteSaveStatus.classList.contains('is-error')) noteSaveStatus.textContent = noteText.saveFailed;
+    var selectionStrip = selectionNoteButton.querySelector('.note-strip-text');
+    if (selectionStrip) {
+      selectionNoteButton.setAttribute('aria-label', noteText.stripEdit + selectionStrip.textContent);
+      selectionNoteButton.title = noteText.editNote;
+    } else {
+      selectionNoteButton.setAttribute('aria-label', noteText.addNote);
+      selectionNoteButton.title = noteText.addNote;
+    }
+    var highlightStrip = highlightNoteButton.querySelector('.note-strip-text');
+    if (highlightStrip) {
+      highlightNoteButton.setAttribute('aria-label', noteText.stripEdit + highlightStrip.textContent);
+      highlightNoteButton.title = noteText.editNote;
+    } else {
+      highlightNoteButton.setAttribute('aria-label', noteText.addNote);
+      highlightNoteButton.title = noteText.addNote;
+    }
+    if (noteEditorState && noteEditorState.rows) {
+      for (var i = 0; i < noteEditorState.rows.length; i++) {
+        var row = noteEditorState.rows[i];
+        row.input.placeholder = noteText.placeholder;
+        row.input.setAttribute('aria-label', noteEditorRowLabel(i, noteEditorState.rows.length));
+      }
+    }
+  }
+  document.addEventListener('foliaroom-ui-language', applyNoteLanguage);
+  applyNoteLanguage();
   var READING_HIGHLIGHT_NAME = 'reading-highlight';
   var readingHighlightStorageKey = 'library-reading-highlights:' + location.pathname;
   var readingHighlights = [];
@@ -9288,9 +9438,7 @@ body:has(#size-settings.is-open:not(.is-entering):not(.is-closing)) .option-lang
   }
 
   function noteEditorRowLabel(index, total) {
-    if (LANG === 'en') return 'Note ' + (index + 1) + ' / ' + total;
-    if (LANG === 'de') return 'Notiz ' + (index + 1) + ' / ' + total;
-    return '笔记 ' + (index + 1) + ' / ' + total;
+    return noteText.note + ' ' + (index + 1) + ' / ' + total;
   }
 
   function resizeNoteEditorRow(input) {
