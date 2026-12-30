@@ -80,10 +80,12 @@
     return code;
   }
 
-  function formatGroupLabel(groupKey, fallback) {
-    var table = labels.groups || null;
-    if (table && typeof table[groupKey] === 'string' && table[groupKey]) return table[groupKey];
-    return fallback;
+  function formatAuthorName(authorKey) {
+    var key = String(authorKey || '');
+    if (!key) return '';
+    var table = labels.authors || null;
+    if (table && typeof table[key] === 'string' && table[key]) return table[key];
+    return key;
   }
 
   // Authors on the library home page: every author heading followed by the
@@ -98,9 +100,17 @@
       if (!nav || !nav.matches || !nav.matches('nav.toc')) continue;
       var links = nav.querySelectorAll('a[href]');
       if (!links.length) continue;
-      var name = collapse(h.textContent);
-      if (!name) continue;
-      out.push({ text: name, href: links[0].getAttribute('href'), context: '', searchText: name.toLowerCase(), isBook: false });
+      var authorKey = collapse(h.getAttribute('data-i18n-author') || h.textContent);
+      if (!authorKey) continue;
+      var displayName = formatAuthorName(authorKey);
+      out.push({
+        text: displayName,
+        authorKey: authorKey,
+        href: links[0].getAttribute('href'),
+        context: '',
+        searchText: (displayName + ' ' + authorKey).toLowerCase(),
+        isBook: false
+      });
     }
     var catalogEl = document.getElementById('library-catalog-data');
     if (catalogEl) {
@@ -110,17 +120,14 @@
           var book = catalog[j];
           if (!book || !book.title || !book.href) continue;
           var author = String(book.author || '');
-          var groupKey = String(book.groupKey || '');
-          var groupFallback = String(book.groupLabel || '');
+          var displayAuthor = formatAuthorName(author);
           var rawTitle = String(book.rawTitle || '');
-          var haystack = (book.title + ' ' + rawTitle + ' ' + author).toLowerCase();
+          var haystack = (book.title + ' ' + rawTitle + ' ' + author + ' ' + displayAuthor).toLowerCase();
           out.push({
             text: book.title,
             href: book.href,
             author: author,
-            groupKey: groupKey,
-            groupFallback: groupFallback,
-            context: author ? (author + ' · ' + formatGroupLabel(groupKey, groupFallback)) : formatGroupLabel(groupKey, groupFallback),
+            context: displayAuthor,
             searchText: haystack,
             isBook: true
           });
@@ -165,17 +172,13 @@
       var target = source.searchText || source.text.toLowerCase();
       var at = target.indexOf(needle);
       if (at < 0) continue;
-      var ctx = source.isBook
-        ? (source.author ? (source.author + ' · ' + formatGroupLabel(source.groupKey, source.groupFallback)) : formatGroupLabel(source.groupKey, source.groupFallback))
-        : source.context;
       found.push({
-        text: source.text,
+        text: source.isBook ? source.text : (source.authorKey ? formatAuthorName(source.authorKey) : source.text),
         href: source.href,
-        context: ctx,
+        context: source.isBook ? formatAuthorName(source.author) : source.context,
         isBook: !!source.isBook,
         author: source.author || '',
-        groupKey: source.groupKey || '',
-        groupFallback: source.groupFallback || ''
+        authorKey: source.authorKey || ''
       });
     }
     state.query = query;
@@ -524,6 +527,7 @@
 
   function refreshSearchLabels() {
     try { labels = JSON.parse(root.getAttribute('data-labels') || '{}'); } catch (e) { labels = {}; }
+    sources = null;
     var placeholderFallback = kind === 'authors' ? 'Search authors' : 'Search books';
     input.placeholder = label('placeholder', placeholderFallback);
     input.setAttribute('aria-label', label('placeholder', placeholderFallback));
@@ -532,16 +536,16 @@
     panel.setAttribute('aria-label', label('results', kind === 'authors' ? 'Author search results' : 'Book search results'));
     closeBtn.setAttribute('aria-label', label('close', 'Close search results'));
     closeBtn.title = label('close', 'Close search results');
-    if (state.query && !panel.hidden) {
+    if (state.query) {
       for (var r = 0; r < state.results.length; r++) {
         var item = state.results[r];
         if (item.isBook) {
-          item.context = item.author
-            ? (item.author + ' · ' + formatGroupLabel(item.groupKey, item.groupFallback))
-            : formatGroupLabel(item.groupKey, item.groupFallback);
+          item.context = formatAuthorName(item.author);
+        } else if (item.authorKey) {
+          item.text = formatAuthorName(item.authorKey);
         }
       }
-      renderResults(false);
+      if (!panel.hidden) renderResults(false);
     }
   }
   document.addEventListener('foliaroom-ui-language', refreshSearchLabels);

@@ -1653,6 +1653,7 @@
     window.addEventListener('pointerup', press.end);
     window.addEventListener('pointercancel', press.end);
     window.addEventListener('blur', press.end);
+    window.addEventListener('blur', endDrag);
     track.addEventListener('pointerdown', function (event) {
       if (event.target !== track) return;
       setTop(pointerTop(event.clientY));
