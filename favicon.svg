@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg{fill:#e2d7ba}
+    .frame{fill:#e9dfc5;stroke:#785127;stroke-width:3}
+    .glyph{fill:#322d25;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:38px}
+    @media (prefers-color-scheme:dark){
+      .bg{fill:#1d1b18}
+      .frame{fill:#26231e;stroke:#c8a472}
+      .glyph{fill:#e6decb}
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="14"/>
+  <rect class="frame" x="6" y="6" width="52" height="52" rx="10"/>
+  <text class="glyph" x="32" y="45" text-anchor="middle">F</text>
+</svg>

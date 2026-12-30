@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark"/>
+<title>页面未找到 — Foliaroom</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Foliaroom 页面未找到，返回书库首页继续浏览。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Foliaroom">
+<meta property="og:title" content="页面未找到 — Foliaroom">
+<meta property="og:description" content="Foliaroom 页面未找到，返回书库首页继续浏览。">
+<link rel="stylesheet" href="assets/theme-core.css?v=ff59f9a451">
+<script>(function () {
+  var root = document.documentElement;
+  var stored = null;
+  try {
+    stored = localStorage.getItem('library-theme');
+    if (stored !== 'dark' && stored !== 'light') {
+      var legacy = localStorage.getItem('hegel-theme');
+      if (legacy === 'dark' || legacy === 'light') {
+        stored = legacy;
+        localStorage.setItem('library-theme', legacy);
+      }
+    }
+  } catch (e) {}
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var theme = (stored === 'dark' || stored === 'light') ? stored : (prefersDark ? 'dark' : 'light');
+  root.setAttribute('data-theme', theme);
+  // Reading preferences are applied before first paint so a saved font and
+  // size never flash the default typography while the page loads.
+  try {
+    var readingFont = localStorage.getItem('library-reading-font');
+    if (readingFont === 'hei' || readingFont === 'kai' || readingFont === 'song' || readingFont === 'old') {
+      root.setAttribute('data-reading-font', readingFont);
+    }
+    var readingSize = localStorage.getItem('library-reading-size');
+    if (/^(1[4-9]|2[0-9]|3[0-2])$/.test(String(readingSize))) {
+      root.style.setProperty('--reading-size', readingSize + 'px');
+    }
+  } catch (e) {}
+  // Interface language: an explicit saved choice wins; otherwise follow the
+  // browser/system language order with English as the fallback. The document
+  // lang attribute still describes the book; data-ui-lang only marks UI chrome.
+  var uiSupported = ['zh-CN', 'ja', 'ko', 'en', 'de', 'fr', 'ru', 'es', 'it'];
+  function uiLanguageMatch(tag) {
+    var value = String(tag || '').toLowerCase();
+    if (!value) return null;
+    var primary = value.split(/[-_]/)[0];
+    if (primary === 'zh') return 'zh-CN';
+    return uiSupported.indexOf(primary) >= 0 && primary !== 'zh-CN' ? primary : null;
+  }
+  function uiLanguageDetect() {
+    var prefs = navigator.languages && navigator.languages.length
+      ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < prefs.length; i += 1) {
+      var hit = uiLanguageMatch(prefs[i]);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  var uiManualChoice = null;
+  try {
+    var uiSaved = localStorage.getItem('library-language');
+    if (uiSupported.indexOf(uiSaved) >= 0) uiManualChoice = uiSaved;
+  } catch (e) {}
+  var uiSystemChoice = uiManualChoice ? null : uiLanguageDetect();
+  var uiLanguage = uiManualChoice || uiSystemChoice || 'en';
+  root.setAttribute('data-ui-lang', uiLanguage);
+  root.setAttribute('data-ui-lang-source', uiManualChoice ? 'stored' : (uiSystemChoice ? 'system' : 'fallback'));
+  if (window.matchMedia &&
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('mobile-toolbar-pending');
+  }
+})();</script>
+<script>
+(function () {
+  var path = location.pathname;
+  try { path = decodeURIComponent(path); } catch (e) {}
+  var rules = [
+    [
+      '/Hegel/中译本/05 精神现象学/',
+      '/Hegel/中译本/05 精神的现象学/',
+      '精神现象学',
+      '精神的现象学'
+    ],
+    [
+      '/Bruce Fink/中译本/01 拉康精神分析临床导论：理论与技术/',
+      '/Bruce Fink/中译本/01 拉康派精神分析临床导论：理论与技术/',
+      '拉康精神分析临床导论：理论与技术',
+      '拉康派精神分析临床导论：理论与技术'
+    ]
+  ];
+  for (var i = 0; i < rules.length; i++) {
+    var r = rules[i];
+    var idx = path.indexOf(r[0]);
+    if (idx >= 0) {
+      var prefix = path.slice(0, idx);
+      var rest = path.slice(idx + r[0].length).replace(r[2], r[3]);
+      var target = prefix + r[1] + rest;
+      var encoded = target.split('/').map(encodeURIComponent).join('/');
+      location.replace(encoded + location.search + location.hash);
+      return;
+    }
+  }
+})();
+</script>
+</head>
+<body>
+<main class="book">
+<h1>404</h1>
+<p class="lede">没有找到这个页面，链接可能已更名或移动。</p>
+<nav class="toc" aria-label="返回导航">
+<ol>
+<li class="part"><a href="index.html">返回 Foliaroom 书库首页</a></li>
+<li class="part"><a href="Hegel/index.html">Hegel · 德语原文</a></li>
+<li class="part"><a href="Hegel/%E4%B8%AD%E8%AF%91%E6%9C%AC/index.html">Hegel · 中文翻译</a></li>
+<li class="part"><a href="Bruce%20Fink/index.html">Bruce Fink · 英语原文</a></li>
+<li class="part"><a href="Bruce%20Fink/%E4%B8%AD%E8%AF%91%E6%9C%AC/index.html">Bruce Fink · 中文翻译</a></li>
+<li class="part"><a href="Charles%20Melman/index.html">Charles Melman · 英语原文</a></li>
+</ol>
+</nav>
+</main>
+</body>
+</html>
