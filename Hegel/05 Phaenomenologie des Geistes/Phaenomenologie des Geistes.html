@@ -13,8 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Phaenomenologie des Geistes">
 <meta property="og:description" content="Phaenomenologie des Geistes — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
-<link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
+<link rel="stylesheet" href="../../assets/theme-book.css?v=b7c59406d5">
 <script>(function () {
   var root = document.documentElement;
   var stored = null;
@@ -161,13 +160,62 @@
     })).then(function () {}, function () {});
   }
 
+  // On coarse pointers the top controls receive their entrance animation after
+  // bootstrap. Keep the page hidden until that animation has finished as well,
+  // so nothing is still arriving once the reader text is on screen.
+  function waitForInitialControls() {
+    return new Promise(function (resolve) {
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        resolve();
+      }
+      (function waitForPendingRemoval() {
+        if (root.classList.contains('mobile-toolbar-pending')) {
+          window.requestAnimationFrame(waitForPendingRemoval);
+          return;
+        }
+        window.requestAnimationFrame(function () {
+          var controls = [
+            document.getElementById('back-link'),
+            document.getElementById('options-toggle'),
+            document.querySelector('.book-search-form')
+          ];
+          var animations = [];
+          controls.forEach(function (control) {
+            if (!control || !control.getAnimations) return;
+            try {
+              animations = animations.concat(control.getAnimations({subtree: true}));
+            } catch (e) {}
+          });
+          animations = animations.filter(function (animation) {
+            return animation.playState === 'running';
+          });
+          if (!animations.length) {
+            finish();
+            return;
+          }
+          Promise.all(animations.map(function (animation) {
+            return animation.finished && animation.finished.catch
+              ? animation.finished.catch(function () {})
+              : Promise.resolve();
+          })).then(finish, finish);
+          window.setTimeout(finish, 700);
+        });
+      })();
+    });
+  }
+
   function reveal() {
     if (revealed) return;
     revealed = true;
     if (fallback) window.clearTimeout(fallback);
     window.requestAnimationFrame(function () {
-      root.classList.remove('reading-boot-pending');
-      root.classList.add('reading-booted');
+      window.requestAnimationFrame(function () {
+        root.classList.remove('reading-boot-pending');
+        root.classList.add('reading-booted');
+      });
     });
   }
 
@@ -176,7 +224,7 @@
 
   function maybeReveal() {
     if (revealed || !domReady) return;
-    waitForInitialFont(activeFont).then(reveal, reveal);
+    Promise.all([waitForInitialFont(activeFont), waitForInitialControls()]).then(reveal, reveal);
   }
 
   if (domReady) {
@@ -187,8 +235,7 @@
       maybeReveal();
     }, { once: true });
   }
-  // Keep cold-start blank time brief; font-display: swap handles late fonts smoothly.
-  fallback = window.setTimeout(reveal, 450);
+  fallback = window.setTimeout(reveal, 1500);
 })();
 </script>
 </head>
@@ -1187,10 +1234,9 @@
 <p>Die andere Seite aber seines Werdens, die <em>Geschichte</em>, ist das <em>wissende</em>, sich <em>vermittelnde</em> Werden – der an die Zeit entäußerte Geist; aber diese Entäußerung ist ebenso die Entäußerung ihrer selbst; das Negative ist das Negative seiner selbst. Dies Werden stellt eine trage Bewegung und Aufeinanderfolge von Geistern dar, eine Galerie von Bildern, deren jedes, mit dem vollständigen Reichtume des Geistes ausgestattet, eben darum sich so träge bewegt, weil das Selbst diesen ganzen Reichtum seiner Substanz zu durchdringen und zu verdauen hat. Indem seine Vollendung darin besteht, das, was <em>er ist</em>, seine Substanz, vollkommen zu <em>wissen</em>, so ist dies Wissen sein <em>Insichgehen</em>, in welchem er sein Dasein verläßt und seine Gestalt der Erinnerung übergibt. In seinem Insichgehen ist er in der Nacht seines Selbstbewußtseins versunken, sein verschwundenes Dasein aber ist in ihr aufbewahrt; und dies aufgehobene Dasein – das vorige, aber aus dem Wissen neugeborene – ist das neue Dasein, eine neue Welt und Geistesgestalt. In ihr hat er <span class="page">[590]</span> ebenso unbefangen von vorn bei ihrer Unmittelbarkeit anzufangen und sich von ihr auf wieder großzuziehen, als ob alles Vorhergehende für ihn verloren wäre und er aus der Erfahrung der früheren Geister nichts gelernt hätte. Aber die <em>Erinnerung</em> hat sie aufbewahrt und ist das Innere und die in der Tat höhere Form der Substanz. Wenn also dieser Geist seine Bildung, von sich nur auszugehen scheinend, wieder von vorn anfängt, so ist es zugleich auf einer höheren Stufe, daß er anfängt. Das Geisterreich, das auf diese Weise sich in dem Dasein gebildet, macht eine Aufeinanderfolge aus, worin einer den anderen ablöste und jeder das Reich der Welt von dem vorhergehenden übernahm. Ihr Ziel ist die Offenbarung der Tiefe, und diese ist <em>der absolute Begriff</em>, diese Offenbarung ist hiermit das Aufheben seiner Tiefe oder seine <em>Ausdehnung</em>, die Negativität dieses insichseienden Ich, welche seine Entäußerung oder Substanz ist, – und seine <em>Zeit</em>, daß diese Entäußerung sich an ihr selbst entäußert und so in ihrer Ausdehnung ebenso in ihrer Tiefe, dem Selbst ist. <em>Das Ziel</em>, das absolute Wissen, oder der sich als Geist wissende Geist hat zu seinem Wege die Erinnerung der Geister, wie sie an ihnen selbst sind und die Organisation ihres Reichs vollbringen. Ihre Aufbewahrung nach der Seite ihres freien, in der Form der Zufälligkeit erscheinenden Daseins ist die Geschichte, nach der Seite ihrer begriffenen Organisation aber die <em>Wissenschaft des erscheinenden Wissens</em>; beide zusammen, die begriffene Geschichte, bilden die Erinnerung und die Schädelstätte des absoluten Geistes, die Wirklichkeit, Wahrheit und Gewißheit seines Throns, ohne den er das leblose Einsame wäre; nur –</p>
 <p>aus dem Kelche dieses Geisterreiches</p>
 <p>schäumt ihm seine Unendlichkeit. <span class="page">[591]</span></p>
-<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
-<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
-<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
-<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
-<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
+<script defer src="../../assets/site-core.js?v=cd548d8fcc"></script>
+<script defer src="../../assets/book-press.js?v=6c4a3a6a8d"></script>
+<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
+<script defer src="../../assets/ui-language.js?v=03448662f4"></script>
 </body>
 </html>

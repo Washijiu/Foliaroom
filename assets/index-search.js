@@ -468,7 +468,7 @@
     downActive = false;
     var target = event.target;
     if (!target || !target.closest || root.contains(target)) return;
-    if (target.closest('.toolbar-options,#theme-toggle,#back-link,.book-downloads a,.toc,.translator-note,.book-fab,.book-toc-drawer,.book-toc-layer,.text-select-menu,button')) return;
+    if (target.closest('.toolbar-options,#theme-toggle,#back-link,.book-downloads a,.toc,.translator-note,.text-select-menu,button')) return;
     var reading = target.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
     if (reading) {
       if (event.detail > 1 || event.shiftKey) return;

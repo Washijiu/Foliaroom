@@ -13,8 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Aufsaetze aus den Heidelbergischen Jahrbuechern der Literatur">
 <meta property="og:description" content="Aufsaetze aus den Heidelbergischen Jahrbuechern der Literatur — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
-<link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
+<link rel="stylesheet" href="../../assets/theme-book.css?v=b7c59406d5">
 <script>(function () {
   var root = document.documentElement;
   var stored = null;
@@ -161,13 +160,62 @@
     })).then(function () {}, function () {});
   }
 
+  // On coarse pointers the top controls receive their entrance animation after
+  // bootstrap. Keep the page hidden until that animation has finished as well,
+  // so nothing is still arriving once the reader text is on screen.
+  function waitForInitialControls() {
+    return new Promise(function (resolve) {
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        resolve();
+      }
+      (function waitForPendingRemoval() {
+        if (root.classList.contains('mobile-toolbar-pending')) {
+          window.requestAnimationFrame(waitForPendingRemoval);
+          return;
+        }
+        window.requestAnimationFrame(function () {
+          var controls = [
+            document.getElementById('back-link'),
+            document.getElementById('options-toggle'),
+            document.querySelector('.book-search-form')
+          ];
+          var animations = [];
+          controls.forEach(function (control) {
+            if (!control || !control.getAnimations) return;
+            try {
+              animations = animations.concat(control.getAnimations({subtree: true}));
+            } catch (e) {}
+          });
+          animations = animations.filter(function (animation) {
+            return animation.playState === 'running';
+          });
+          if (!animations.length) {
+            finish();
+            return;
+          }
+          Promise.all(animations.map(function (animation) {
+            return animation.finished && animation.finished.catch
+              ? animation.finished.catch(function () {})
+              : Promise.resolve();
+          })).then(finish, finish);
+          window.setTimeout(finish, 700);
+        });
+      })();
+    });
+  }
+
   function reveal() {
     if (revealed) return;
     revealed = true;
     if (fallback) window.clearTimeout(fallback);
     window.requestAnimationFrame(function () {
-      root.classList.remove('reading-boot-pending');
-      root.classList.add('reading-booted');
+      window.requestAnimationFrame(function () {
+        root.classList.remove('reading-boot-pending');
+        root.classList.add('reading-booted');
+      });
     });
   }
 
@@ -176,7 +224,7 @@
 
   function maybeReveal() {
     if (revealed || !domReady) return;
-    waitForInitialFont(activeFont).then(reveal, reveal);
+    Promise.all([waitForInitialFont(activeFont), waitForInitialControls()]).then(reveal, reveal);
   }
 
   if (domReady) {
@@ -187,8 +235,7 @@
       maybeReveal();
     }, { once: true });
   }
-  // Keep cold-start blank time brief; font-display: swap handles late fonts smoothly.
-  fallback = window.setTimeout(reveal, 450);
+  fallback = window.setTimeout(reveal, 1500);
 })();
 </script>
 </head>
@@ -485,10 +532,9 @@ reikosten sich auf 6 3/4 und 7 Steuern belaufen.</p>
 <p>5 Was im Nov. 1816 noch geschehen, wird unten erwähnt werden.</p>
 <p>6 <em>Spittler</em> in der <em>Sammlung einiger Urkunden und Aktenstücke zur neusten württembergischen Geschichte</em>, Göttingen im Jahre 1796, sagt in dem <em>Entwurf einer Geschichte des engeren landschaftlichen Ausschusses</em>, II. Teil, S. 395 f.: »In manchem Lande ist die gut eingerichtete Kollegienverfassung desselben eine weit bessere Schutzwehr des allgemeinen Wohls geworden als selbst die ständische Konstitution. Daher ruht denn auch oft auf diesem und jenem landesherrlichen Kollegium eine allgemeine Ehrerbietung des ganzen Publikums, indessen das <em>ständige Korps</em> zu einer <em>Nichtachtung</em> herabsinkt, die bei der ursprünglichen Bestimmung desselben fast unmöglich sein sollte und doch <em>überall</em> unverkennbar hervorbricht.« – An noch vieles andere aus jenem Aufsatze, das auch auf die neueren Verhältnisse Anwendung fände, konnte erinnert werden; nur dies noch: S. 444 heißt es in Ansehung der Einrichtung der <em>Kontrolle</em> über die <em>Verwaltung</em> der <em>Landeskasse</em> durch den <em>engeren Ausschuß</em>, daß nicht leicht eine schlechtere Kontrolle aufgefunden werden mochte, daß aber, <em>einige Menschlichkeiten abgerechnet, im</em> ganzen trakta tenmäßig gewirtschaftet worden sei. – Damals war die oben angeführte Bewirtschaftung der Landeskasse noch nicht ans Licht gezogen worden. – Ebenso merkwürdig ist, was S. 445 f. darüber vorkommt, wie die Mandanten, die Städtemagistrate von der Kenntnis und dem Verständnis der Rechte immer mehr abkamen, daß ihre Ungeschicklichkeit keine Rechte und die Unwissenheit keine Autorität mehr – gegen die Komitee-Herren – behaupten konnte, – wie es nicht anders gehen konnte, da die allgemeinen Angelegenheiten nicht mehr volksmäßig, sondern advokatenmäßig und überdem <em>geheim</em> betrieben wurden; ferner wie auf Landtagen das Verhältnis zwischen den Ausschüssen und den übrigen Landtagsdeputierten sich machte, die Komitee-Herren referierten und die Vota der übrigen »gleichsam nur für die Langeweile gehört worden seien«.</p>
 <p>7 In der XVI. Abt., S. 161, bemerkt der Herr Fürst von Waldburg-Zeil, daß »die meisten Vorträge so<em> schnell</em> und so <em>wenig laut</em> vorgelesen werden« (es hatte In dieser Sitzung nur Herr Bolley Vorträge Im Namen eines Komitees über den Entwurf einer Adresse und in der vorhergehenden diesen Entwurf selbst abgelesen), »daß, wenn man nicht <em>genau instruiert</em> sei« (wie das Komitee), »man den ganzen Inhalt nicht fassen könne«. Jener Umstand, von dem auch oben schon die Rede gewesen, vergesellschaftet sich leicht mit dem Vorlesen von Aufsätzen, ist aber für die eigene Einsicht einer Versammlung in die Sache nicht förderlich, die sich um so leichter dadurch veranlaßt sieht, sich auf ihre Komitees zu verlassen und <em>einmütig</em> in ihre Gutachten einzugehen.</p>
-<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
-<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
-<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
-<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
-<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
+<script defer src="../../assets/site-core.js?v=cd548d8fcc"></script>
+<script defer src="../../assets/book-press.js?v=6c4a3a6a8d"></script>
+<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
+<script defer src="../../assets/ui-language.js?v=03448662f4"></script>
 </body>
 </html>

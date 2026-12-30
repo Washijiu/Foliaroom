@@ -13,8 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="拉康派精神分析临床导论：理论与技术">
 <meta property="og:description" content="拉康派精神分析临床导论：理论与技术 — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../../assets/theme-core.css?v=ee41b82bcd">
-<link rel="stylesheet" href="../../../assets/reading-notes.css?v=b17423bcae">
+<link rel="stylesheet" href="../../../assets/theme-book.css?v=b7c59406d5">
 <meta name="author" content="布鲁斯·芬克">
 <style id="note-link-style">
 /* In-text endnote references share the page-number marker ink (--ink-marker). */
@@ -173,13 +172,62 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
     })).then(function () {}, function () {});
   }
 
+  // On coarse pointers the top controls receive their entrance animation after
+  // bootstrap. Keep the page hidden until that animation has finished as well,
+  // so nothing is still arriving once the reader text is on screen.
+  function waitForInitialControls() {
+    return new Promise(function (resolve) {
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        resolve();
+      }
+      (function waitForPendingRemoval() {
+        if (root.classList.contains('mobile-toolbar-pending')) {
+          window.requestAnimationFrame(waitForPendingRemoval);
+          return;
+        }
+        window.requestAnimationFrame(function () {
+          var controls = [
+            document.getElementById('back-link'),
+            document.getElementById('options-toggle'),
+            document.querySelector('.book-search-form')
+          ];
+          var animations = [];
+          controls.forEach(function (control) {
+            if (!control || !control.getAnimations) return;
+            try {
+              animations = animations.concat(control.getAnimations({subtree: true}));
+            } catch (e) {}
+          });
+          animations = animations.filter(function (animation) {
+            return animation.playState === 'running';
+          });
+          if (!animations.length) {
+            finish();
+            return;
+          }
+          Promise.all(animations.map(function (animation) {
+            return animation.finished && animation.finished.catch
+              ? animation.finished.catch(function () {})
+              : Promise.resolve();
+          })).then(finish, finish);
+          window.setTimeout(finish, 700);
+        });
+      })();
+    });
+  }
+
   function reveal() {
     if (revealed) return;
     revealed = true;
     if (fallback) window.clearTimeout(fallback);
     window.requestAnimationFrame(function () {
-      root.classList.remove('reading-boot-pending');
-      root.classList.add('reading-booted');
+      window.requestAnimationFrame(function () {
+        root.classList.remove('reading-boot-pending');
+        root.classList.add('reading-booted');
+      });
     });
   }
 
@@ -188,7 +236,7 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 
   function maybeReveal() {
     if (revealed || !domReady) return;
-    waitForInitialFont(activeFont).then(reveal, reveal);
+    Promise.all([waitForInitialFont(activeFont), waitForInitialControls()]).then(reveal, reveal);
   }
 
   if (domReady) {
@@ -199,8 +247,7 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
       maybeReveal();
     }, { once: true });
   }
-  // Keep cold-start blank time brief; font-display: swap handles late fonts smoothly.
-  fallback = window.setTimeout(reveal, 450);
+  fallback = window.setTimeout(reveal, 1500);
 })();
 </script>
 </head>
@@ -378,10 +425,9 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 <p class="note-cont">极其重要的一点是，绝不要任由患者通过电话转接服务、电话答录机或其他中间人留个口信就取消预约，除非治疗师亲自回电、弄清取消的来龙去脉并重新约好时间。许多诊所允许患者打给接听服务或秘书取消预约，还反对治疗师主动回电重新安排时间。我恰恰相反，我一向鼓励治疗师主动给患者打电话，哪怕对方只是迟到了十五到二十分钟，也要借自己欲望的杠杆把患者拉回会谈，并让他们按时到场。如果患者取消了一次会谈，又没有预先定好的下一次时间，治疗师或许不得不反复致电，直到亲自同患者说上话，甚至选在非常规时段打过去，确保能在家里联系上对方（比如一大早或深夜，哪怕冒着把患者吵醒的风险）。如果患者正在对分析过程产生阻抗（我们假定他在某些节点上必然会如此），治疗师或许必须非常执着，才能突破被拿来当挡箭牌的室友、不帮忙传话的家人、用来过滤来电的答录机等等障碍，真正直接跟患者通上话。我们知道患者会抗拒改变，因为改变意味着放弃某些满足。把患者留在治疗中，正是治疗师的责任，哪怕在某种层面上，患者显然并不想待在那里。</p>
 <p class="note-cont">只要治疗师确立了这一总体取向，就能据此衡量自己面对某位特定患者时是否偏离了方向，以及偏离了多少。当治疗师发现自己对某位患者比对其他患者更加宽容，也就是放任这位患者的阻抗主导了治疗，而不是拒绝与这种阻抗妥协时，就必须反问自己原因何在。究竟是怎样的反向转移问题促使自己如此行事？是不是对这位患者格外心生怜悯？是不是觉得这位患者的人生格外坎坷？即便是受过最充分个人分析的分析师，也必须不断对自己的口误、白日梦、梦境和幻想展开联想与反思，才能看清究竟是什么在驱使自己为某些患者破例。督导（也就是分析师向另一位分析师谈论个案）的主要目的之一，正是确保分析师在面对具体患者时看清自己的欲望，不至于在为何干预或为何未能干预的问题上自欺欺人。督导显然也有助于分析师领悟自己在个案中可能错过的东西，但这种错过本身，往往就源自分析师自身的阻抗（见第三章）。</p>
 </main>
-<script defer src="../../../assets/site-core.js?v=d0ef65a308"></script>
-<script defer src="../../../assets/book-search.js?v=bb4037c9df"></script>
-<script defer src="../../../assets/book-notes.js?v=fc1cd3ba94"></script>
-<script defer src="../../../assets/toc-nav.js?v=b1089cc197"></script>
-<script defer src="../../../assets/ui-language.js?v=2e51cafd16"></script>
+<script defer src="../../../assets/site-core.js?v=cd548d8fcc"></script>
+<script defer src="../../../assets/book-press.js?v=6c4a3a6a8d"></script>
+<script defer src="../../../assets/book-search.js?v=90a2a417e9"></script>
+<script defer src="../../../assets/ui-language.js?v=03448662f4"></script>
 </body>
 </html>

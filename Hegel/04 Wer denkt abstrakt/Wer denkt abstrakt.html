@@ -13,8 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Wer denkt abstrakt">
 <meta property="og:description" content="Wer denkt abstrakt — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
-<link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
+<link rel="stylesheet" href="../../assets/theme-book.css?v=b7c59406d5">
 <script>(function () {
   var root = document.documentElement;
   var stored = null;
@@ -161,13 +160,62 @@
     })).then(function () {}, function () {});
   }
 
+  // On coarse pointers the top controls receive their entrance animation after
+  // bootstrap. Keep the page hidden until that animation has finished as well,
+  // so nothing is still arriving once the reader text is on screen.
+  function waitForInitialControls() {
+    return new Promise(function (resolve) {
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        resolve();
+      }
+      (function waitForPendingRemoval() {
+        if (root.classList.contains('mobile-toolbar-pending')) {
+          window.requestAnimationFrame(waitForPendingRemoval);
+          return;
+        }
+        window.requestAnimationFrame(function () {
+          var controls = [
+            document.getElementById('back-link'),
+            document.getElementById('options-toggle'),
+            document.querySelector('.book-search-form')
+          ];
+          var animations = [];
+          controls.forEach(function (control) {
+            if (!control || !control.getAnimations) return;
+            try {
+              animations = animations.concat(control.getAnimations({subtree: true}));
+            } catch (e) {}
+          });
+          animations = animations.filter(function (animation) {
+            return animation.playState === 'running';
+          });
+          if (!animations.length) {
+            finish();
+            return;
+          }
+          Promise.all(animations.map(function (animation) {
+            return animation.finished && animation.finished.catch
+              ? animation.finished.catch(function () {})
+              : Promise.resolve();
+          })).then(finish, finish);
+          window.setTimeout(finish, 700);
+        });
+      })();
+    });
+  }
+
   function reveal() {
     if (revealed) return;
     revealed = true;
     if (fallback) window.clearTimeout(fallback);
     window.requestAnimationFrame(function () {
-      root.classList.remove('reading-boot-pending');
-      root.classList.add('reading-booted');
+      window.requestAnimationFrame(function () {
+        root.classList.remove('reading-boot-pending');
+        root.classList.add('reading-booted');
+      });
     });
   }
 
@@ -176,7 +224,7 @@
 
   function maybeReveal() {
     if (revealed || !domReady) return;
-    waitForInitialFont(activeFont).then(reveal, reveal);
+    Promise.all([waitForInitialFont(activeFont), waitForInitialControls()]).then(reveal, reveal);
   }
 
   if (domReady) {
@@ -187,8 +235,7 @@
       maybeReveal();
     }, { once: true });
   }
-  // Keep cold-start blank time brief; font-display: swap handles late fonts smoothly.
-  fallback = window.setTimeout(reveal, 450);
+  fallback = window.setTimeout(reveal, 1500);
 })();
 </script>
 </head>
@@ -282,10 +329,9 @@
 <p>Alte, ihre Eier sind faul, sagt die Einkäuferin zur Hökersfrau. Was, entgegnet diese, meine Eier faul? Sie mag mir faul sein! Sie soll mir das von meinen Eiern sagen? Sie? Haben ihren Vater nicht die Läuse an der Landstraße aufgefressen, ist nicht ihre Mutter mit den Franzosen fortgelaufen und ihre Großmutter im Spital gestorben, – schaff sie sich für ihr Flitterhalstuch ein ganzes Hemd an; man weiß wohl, wo sie dies Halstuch und ihre Mützen her hat; wenn die Offiziere nicht wären, war jetzt manche nicht so geputzt, und wenn die gnädigen Frauen mehr auf ihre Haushaltung sähen, säße manche im Stockhause, – flick sie sich nur die Löcher in den Strümpfen! – Kurz, sie läßt keinen guten Faden an ihr. Sie denkt abstrakt und subsumiert sie nach Halstuch, <span class="page">[579]</span> Mütze, Hemd usf. wie nach den Fingern und anderen Partien, auch nach [dem] Vater und der ganzen Sippschaft, ganz allein unter das Verbrechen, daß sie die Eier faul gefunden hat; alles an ihr ist durch und durch mit diesen faulen Eiern gefärbt, dahingegen jene Offiziere, von denen die Hökersfrau sprach – wenn anders, wie sehr zu zweifeln, etwas daran ist –, ganz andere Dinge an ihr zu sehen bekommen mögen.</p>
 <p>Um von der Magd auf den Bedienten zu kommen, so ist kein Bedienter schlechter daran als bei einem Manne von wenigem Stande und wenigem Einkommen, und um so besser daran, je vornehmer sein Herr ist. Der gemeine Mensch denkt wieder abstrakter, er tut vornehm gegen den Bedienten und verhält sich zu diesem nur als zu einem Bedienten; an diesem einen Prädikate hält er fest. Am besten befindet sich der Bediente bei den Franzosen. Der vornehme Mann ist familiär mit dem Bedienten, der Franzose sogar gut Freund mit ihm; dieser führt, wenn sie allein sind, das große Wort, man sehe Diderots <em>Jacques et son maître</em>, der Herr tut nichts als Prisen-Tabak nehmen und nach der Uhr sehen und läßt den Bedienten in allem Übrigen gewähren. Der vornehme Mann weiß, daß der Bediente nicht nur Bedienter ist, sondern auch die Stadtneuigkeiten weiß, die Mädchen kennt, gute Anschläge im Kopfe hat; er fragt ihn darüber, und der Bediente darf sagen, was er über das weiß, worüber der Prinzipal frug. Beim französischen Herrn darf der Bediente nicht nur dies, sondern auch die Materie aufs Tapet bringen, seine Meinung haben und behaupten, und wenn der Herr etwas will, so geht es nicht mit Befehl, sondern er muß dem Bedienten zuerst seine Meinung einräsonieren und ihm ein gutes Wort darum geben, daß seine Meinung die Oberhand behält.</p>
 <p>Im Militär kommt derselbe Unterschied vor; beim preußischen kann der Soldat geprügelt werden, er ist also eine <span class="page">[580]</span> Kanaille; denn was geprügelt zu werden das passive Recht hat, ist eine Kanaille. So gilt der gemeine Soldat dem Offizier für dies Abstraktum eines prügelbaren Subjekts, mit dem ein Herr, der Uniform und <em>Porte d'épée</em> hat, sich abgeben muß, und das ist, um sich dem Teufel zu ergeben. <span class="page">[581]</span></p>
-<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
-<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
-<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
-<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
-<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
+<script defer src="../../assets/site-core.js?v=cd548d8fcc"></script>
+<script defer src="../../assets/book-press.js?v=6c4a3a6a8d"></script>
+<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
+<script defer src="../../assets/ui-language.js?v=03448662f4"></script>
 </body>
 </html>
