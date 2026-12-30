@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>Aufsaetze aus dem Kritischen Journal der Philosophie</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Aufsaetze aus dem Kritischen Journal der Philosophie">
 <meta property="og:description" content="Aufsaetze aus dem Kritischen Journal der Philosophie — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
 <link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
 <script>(function () {
   var root = document.documentElement;
@@ -77,6 +77,17 @@
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../">
@@ -675,10 +686,10 @@
 <p>2 Jacobi schließt diese Anmerkung so: »Dieser dreieinige, allgemein unphilosophische Glaube muß auch im strengsten Sinn <em>philosophischer</em>, in der Reflexion bestätigter Glaube« (durch die Bestätigung in der Reflexion, wenn hierin anders ein Sinn liegt) fällt aber die Form des Glaubensweg, »werden können; und ich bin kühn genug, zu sagen: daß ich weiß, er kann es werden, daß ich den Rückweg sehe, auf dem ein verirrtes <em>Nach</em>denken« (Reinhold hat sich mit diesem Prädikat bezeichnet, und Jacobi hält also Reinholds jetzige Periode für eine Verirrung und glaubt an eine nochmalige Verwandlung, ein Auskriechen desselben als Sylphide einer unsterblichen Philosophie, deren Prinzip das Gottleugnen und das sich selbst zum Gott Machen, den Verstand und die Vernunft verbindet und den Menschen ganz läßt, wie er ist) »hier wieder ankommen und dann erst eine wahre Philosophie, eine den <em>ganzen</em> Menschen erleuchtende Wissenschaft und 
 Weisheit hervorbringen wird.« Diese den philosophischen Dilettanten gegebene Notiz kann das philosophische Publikum bis zur Erscheinung jener Verwandlung ignorieren.</p>
 <p>3 Fichte tut sich (in der Einleitung zum Naturrecht) auf die Einfachheit der Einsicht in den Grund der letzteren Inkommensurabilität etwas zugute: krumm sei nämlich im Ernste nicht gerade. Die Oberflächlichkeit dieses Grundes erhellt von sich selbst und widerlegt sich auch unmittelbar durch die erste Inkommensurabilität des Diameters und der Seite des Quadrats, welche beide gerade sind, so wie durch die Quadratur der Parabel. Was die Hilfe betrifft, die ebendaselbst bei gesundem Menschenverstand gegen die mathematische Unendlichkeit gesucht wird, daß ein Vieleck von unendlich vielen Seiten eben darum, weil es ein Vieleck von unendlich vielen Seiten ist, nicht gemessen werden könne, so müßte teils eben dieselbe Hilfe gegen den unendlichen Progreß, in welchem die absolute Idee sich realisieren soll, zu Gebote stehen, teils ist damit über die Hauptsache, die positive Unendlichkeit, welche nicht unendliche Menge, sondern Identität ist, nichts bestimmt, ob diese zu setzen ist; was ebensoviel heißt, als daß über Kommensurabilität oder Inkommensurabilität nichts bestimmt ist.</p>
-<script defer src="../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
-<script defer src="../../assets/book-notes.js?v=38b695e006"></script>
-<script defer src="../../assets/toc-nav.js?v=9aedc4cd5d"></script>
-<script defer src="../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
+<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
+<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
+<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

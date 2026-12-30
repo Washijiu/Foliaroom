@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>Foliaroom</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Foliaroom">
 <meta property="og:description" content="收录著作原文与 AI 中译的书库，按作者查阅">
-<link rel="stylesheet" href="assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="assets/theme-core.css?v=ee41b82bcd">
 <script>(function () {
   var root = document.documentElement;
   var stored = null;
@@ -76,6 +76,17 @@
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="">
@@ -275,8 +286,8 @@
 </ol>
 </nav>
 <script id="library-catalog-data" type="application/json">[{"author":"Hegel","title":"01 Das älteste Systemprogramm des deutschen Idealismus","rawTitle":"01 Das aelteste Systemprogramm des deutschen Idealismus","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/01%20Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus/Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.html"},{"author":"Hegel","title":"02 Differenz des Fichteschen und Schellingschen Systems der Philosophie","rawTitle":"02 Differenz des Fichteschen und Schellingschen Systems der Philosophie","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/02%20Differenz%20des%20Fichteschen%20und%20Schellingschen%20Systems%20der%20Philosophie/Differenz%20des%20Fichteschen%20und%20Schellingschen%20Systems%20der%20Philosophie.html"},{"author":"Hegel","title":"03 Aufsätze aus dem Kritischen Journal der Philosophie","rawTitle":"03 Aufsaetze aus dem Kritischen Journal der Philosophie","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/03%20Aufsaetze%20aus%20dem%20Kritischen%20Journal%20der%20Philosophie/Aufsaetze%20aus%20dem%20Kritischen%20Journal%20der%20Philosophie.html"},{"author":"Hegel","title":"04 Wer denkt abstrakt?","rawTitle":"04 Wer denkt abstrakt","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/04%20Wer%20denkt%20abstrakt/Wer%20denkt%20abstrakt.html"},{"author":"Hegel","title":"05 Phänomenologie des Geistes","rawTitle":"05 Phaenomenologie des Geistes","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/05%20Phaenomenologie%20des%20Geistes/Phaenomenologie%20des%20Geistes.html"},{"author":"Hegel","title":"06 Wissenschaft der Logik","rawTitle":"06 Wissenschaft der Logik","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/06%20Wissenschaft%20der%20Logik/Wissenschaft%20der%20Logik.html"},{"author":"Hegel","title":"07 Enzyklopädie der philosophischen Wissenschaften im Grundrisse","rawTitle":"07 Enzyklopaedie der philosophischen Wissenschaften im Grundrisse","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/07%20Enzyklopaedie%20der%20philosophischen%20Wissenschaften%20im%20Grundrisse/Enzyklopaedie%20der%20philosophischen%20Wissenschaften%20im%20Grundrisse.html"},{"author":"Hegel","title":"08 Grundlinien der Philosophie des Rechts","rawTitle":"08 Grundlinien der Philosophie des Rechts","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/08%20Grundlinien%20der%20Philosophie%20des%20Rechts/Grundlinien%20der%20Philosophie%20des%20Rechts.html"},{"author":"Hegel","title":"09 Aufsätze aus den Heidelbergischen Jahrbüchern der Literatur","rawTitle":"09 Aufsaetze aus den Heidelbergischen Jahrbuechern der Literatur","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/09%20Aufsaetze%20aus%20den%20Heidelbergischen%20Jahrbuechern%20der%20Literatur/Aufsaetze%20aus%20den%20Heidelbergischen%20Jahrbuechern%20der%20Literatur.html"},{"author":"Hegel","title":"10 Rezensionen aus den Jahrbüchern für wissenschaftliche Kritik","rawTitle":"10 Rezensionen aus den Jahrbuechern fuer wissenschaftliche Kritik","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/10%20Rezensionen%20aus%20den%20Jahrbuechern%20fuer%20wissenschaftliche%20Kritik/Rezensionen%20aus%20den%20Jahrbuechern%20fuer%20wissenschaftliche%20Kritik.html"},{"author":"Hegel","title":"11 Über die englische Reformbill","rawTitle":"11 Ueber die englische Reformbill","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/11%20Ueber%20die%20englische%20Reformbill/Ueber%20die%20englische%20Reformbill.html"},{"author":"Hegel","title":"12 Vorlesungen über die Geschichte der Philosophie","rawTitle":"12 Vorlesungen ueber die Geschichte der Philosophie","groupKey":"headingDeOrig","groupLabel":"德语原文","href":"Hegel/12%20Vorlesungen%20ueber%20die%20Geschichte%20der%20Philosophie/Vorlesungen%20ueber%20die%20Geschichte%20der%20Philosophie.html"},{"author":"Hegel","title":"01 德国观念论最早的体系纲领","rawTitle":"01 德国观念论最早的体系纲领","groupKey":"headingZhTrans","groupLabel":"中文翻译","href":"Hegel/%E4%B8%AD%E8%AF%91%E6%9C%AC/01%20%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86/%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86.html"},{"author":"Hegel","title":"05 精神的现象学","rawTitle":"05 精神的现象学","groupKey":"headingZhTrans","groupLabel":"中文翻译","href":"Hegel/%E4%B8%AD%E8%AF%91%E6%9C%AC/05%20%E7%B2%BE%E7%A5%9E%E7%9A%84%E7%8E%B0%E8%B1%A1%E5%AD%A6/%E7%B2%BE%E7%A5%9E%E7%9A%84%E7%8E%B0%E8%B1%A1%E5%AD%A6.html"},{"author":"Hegel","title":"06 逻辑学","rawTitle":"06 逻辑学","groupKey":"headingZhTrans","groupLabel":"中文翻译","href":"Hegel/%E4%B8%AD%E8%AF%91%E6%9C%AC/06%20%E9%80%BB%E8%BE%91%E5%AD%A6/%E9%80%BB%E8%BE%91%E5%AD%A6.html"},{"author":"Bruce Fink","title":"01 A Clinical Introduction to Lacanian Psychoanalysis: Theory and Technique","rawTitle":"01 A Clinical Introduction to Lacanian Psychoanalysis Theory and Technique","groupKey":"headingEnOrig","groupLabel":"英语原文","href":"Bruce%20Fink/01%20A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique/A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.html"},{"author":"Bruce Fink","title":"01 拉康派精神分析临床导论：理论与技术","rawTitle":"01 拉康派精神分析临床导论：理论与技术","groupKey":"headingZhTrans","groupLabel":"中文翻译","href":"Bruce%20Fink/%E4%B8%AD%E8%AF%91%E6%9C%AC/01%20%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF/%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.html"},{"author":"Charles Melman","title":"01 Studies on Hysteria Revisited: Charles Melman on Trauma, Incompatibility, Repression and the Unconscious","rawTitle":"01 Studies on Hysteria Revisited","groupKey":"headingEnOrig","groupLabel":"英语原文","href":"Charles%20Melman/01%20Studies%20on%20Hysteria%20Revisited/Studies%20on%20Hysteria%20Revisited.html"}]</script>
-<script defer src="assets/site-core.js?v=e1771f184e"></script>
-<script defer src="assets/index-search.js?v=eeb897bc8c"></script>
-<script defer src="assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="assets/index-search.js?v=9fd049b15e"></script>
+<script defer src="assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

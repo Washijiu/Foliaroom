@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>Hegel · 中文翻译 — Foliaroom</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Hegel · 中文翻译 — Foliaroom">
 <meta property="og:description" content="Hegel 中文翻译目录 — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
 <script>(function () {
   var root = document.documentElement;
   var stored = null;
@@ -76,6 +76,17 @@
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../">
@@ -262,8 +273,8 @@
 <li class="part"><a href="06%20%E9%80%BB%E8%BE%91%E5%AD%A6/%E9%80%BB%E8%BE%91%E5%AD%A6.html">06 逻辑学</a></li>
 </ol>
 </nav>
-<script defer src="../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../assets/index-search.js?v=eeb897bc8c"></script>
-<script defer src="../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../assets/index-search.js?v=9fd049b15e"></script>
+<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>Das aelteste Systemprogramm des deutschen Idealismus</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Das aelteste Systemprogramm des deutschen Idealismus">
 <meta property="og:description" content="Das aelteste Systemprogramm des deutschen Idealismus — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
 <link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
 <script>(function () {
   var root = document.documentElement;
@@ -77,6 +77,17 @@
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../">
@@ -255,7 +266,7 @@
 <!-- reading-ui:end -->
 <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 <h1 id="book-title">Das älteste Systemprogramm des deutschen Idealismus</h1>
-<div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.epub" download="Das aelteste Systemprogramm des deutschen Idealismus.epub">EPUB</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.md" download="Das aelteste Systemprogramm des deutschen Idealismus.md">Markdown</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.txt" download="Das aelteste Systemprogramm des deutschen Idealismus.txt">TXT</a><a class="book-companion-link" href="../%E4%B8%AD%E8%AF%91%E6%9C%AC/01%20%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86/%E5%BE%B7%E5%9B%BD%E8%A7%82%E5%BF%B5%E8%AE%BA%E6%9C%80%E6%97%A9%E7%9A%84%E4%BD%93%E7%B3%BB%E7%BA%B2%E9%A2%86.html" data-i18n-pair="translation">Chinesische Übersetzung</a></div>
+<div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.epub" download="Das aelteste Systemprogramm des deutschen Idealismus.epub">EPUB</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.md" download="Das aelteste Systemprogramm des deutschen Idealismus.md">Markdown</a><a href="Das%20aelteste%20Systemprogramm%20des%20deutschen%20Idealismus.txt" download="Das aelteste Systemprogramm des deutschen Idealismus.txt">TXT</a></div>
 <p>– <em>eine Ethik.</em> Da die ganze Metaphysik künftig in die<em> Moral</em> fällt – wovon Kant mit seinen beiden praktischen Postulaten nur ein <em>Beispiel</em> gegeben, nichts <em>erschöpft</em> hat –, so wird diese Ethik nichts anderes als ein vollständiges System aller Ideen oder, was dasselbe ist, aller praktischen Postulate sein. Die erste Idee ist natürlich die Vorstellung <em>von mir selbst</em> als einem absolut freien Wesen. Mit dem freien, selbstbewußten Wesen tritt zugleich eine ganze <em>Welt</em> – aus dem Nichts hervor – die einzig wahre und gedenkbare<em> Schöpfung aus Nichts</em>. – Hier werde ich auf die Felder der Physik herabsteigen; die Frage ist diese: Wie muß eine Welt für ein moralisches Wesen beschaffen sein? Ich möchte unserer langsamen, an Experimenten mühsam schreitenden Physik einmal wieder Flügel geben.</p>
 <p>So, wenn die Philosophie die Ideen, die Erfahrung die Data angibt, können wir endlich die Physik im Großen bekommen, die ich von späteren Zeitaltern erwarte. Es scheint nicht, daß die jetzige Physik einen schöpferischen Geist, wie der unsrige ist oder sein soll, befriedigen könne.</p>
 <p>Von der Natur komme ich aufs <em>Menschenwerk.</em> Die Idee der Menschheit voran, will ich zeigen, daß es keine Idee vom <em>Staat</em> gibt, weil der Staat etwas <em>Mechanisches</em> ist, so wenig als es eine Idee von einer<em> Maschine</em> gibt. Nur was Gegenstand der <em>Freiheit</em> ist, heißt <em>Idee</em>. Wir müssen also auch über den Staat hinaus! – Denn jeder Staat muß freie Menschen als <span class="page">[234]</span> mechanisches Räderwerk behandeln; und das soll er nicht; also soll er <em>aufhören</em>. Ihr seht von selbst, daß hier alle die Ideen, vom ewigen Frieden u.s.w. nur <em>untergeordnete</em> Ideen einer höheren Idee sind: Zugleich will ich hier die Prinzipien für eine <em>Geschichte der Menschheit</em> niederlegen und das ganze elende Menschenwerk von Staat, Verfassung, Regierung, Gesetzgebung bis auf die Haut entblößen. Endlich kommen die Ideen von einer moralischen Welt, Gottheit, Unsterblichkeit, – Umsturz alles Afterglaubens, Verfolgung des Priestertums, das neuerdings Vernunft heuchelt, durch die Vernunft selbst. – Absolute Freiheit aller Geister, die die intellektuelle Welt in sich tragen und weder Gott noch Unsterblichkeit <em>außer sich</em> suchen dürfen.</p>
@@ -264,10 +275,10 @@
 <p>Zu gleicher Zeit hören wir so oft, der große Haufen müsse eine <em>sinnliche Religion</em> haben. Nicht nur der große Haufen, auch der Philosoph bedarf ihrer. Monotheismus der Vernunft <span class="page">[235]</span> und des Herzens, Polytheismus der Einbildungskraft und der Kunst, dies ist's, was wir bedürfen!</p>
 <p>Zuerst werde ich hier von einer Idee sprechen, die, soviel ich weiß, noch in keines Menschen Sinn gekommen ist – wir müssen eine neue Mythologie haben, diese Mythologie aber muß im Dienste der Ideen stehen, sie muß eine Mythologie der <em>Vernunft</em> werden.</p>
 <p>Ehe wir die Ideen ästhetisch, d. h. mythologisch machen, haben sie für das <em>Volk</em> kein Interesse; und umgekehrt, ehe die Mythologie vernünftig ist, muß sich der Philosoph ihrer schämen. So müssen endlich Aufgeklärte und Unaufgeklärte sich die Hand reichen, die Mythologie muß philosophisch werden und das Volk vernünftig, und die Philosophie muß mythologisch werden, um die Philosophen sinnlich zu machen. Dann herrscht ewige Einheit unter uns. Nimmer der verachtende Blick, nimmer das blinde Zittern des Volks vor seinen Weisen und Priestern. Dann erst erwartet uns <em>gleiche</em> Ausbildung <em>aller</em> Kräfte, des Einzelnen sowohl als aller Individuen. Keine Kraft wird mehr unterdrückt werden. Dann herrscht allgemeine Freiheit und Gleichheit der Geister! – Ein höherer Geist, vom Himmel gesandt, muß diese neue Religion unter uns stiften, sie wird das letzte, größte Werk der Menschheit sein. <span class="page">[236]</span></p>
-<script defer src="../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
-<script defer src="../../assets/book-notes.js?v=38b695e006"></script>
-<script defer src="../../assets/toc-nav.js?v=9aedc4cd5d"></script>
-<script defer src="../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
+<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
+<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
+<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

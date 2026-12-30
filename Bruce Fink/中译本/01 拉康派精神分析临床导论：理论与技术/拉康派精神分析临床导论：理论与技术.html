@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>拉康派精神分析临床导论：理论与技术</title>
 <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="拉康派精神分析临床导论：理论与技术">
 <meta property="og:description" content="拉康派精神分析临床导论：理论与技术 — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../../assets/theme-core.css?v=ee41b82bcd">
 <link rel="stylesheet" href="../../../assets/reading-notes.css?v=b17423bcae">
 <meta name="author" content="布鲁斯·芬克">
 <style id="note-link-style">
@@ -89,6 +89,17 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../../">
@@ -268,8 +279,7 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 <main class="book">
 <h1 id="book-title">拉康派精神分析临床导论：理论与技术</h1>
-<div class="book-downloads" role="group" aria-label="下载本书"><a href="%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.epub" download="拉康派精神分析临床导论：理论与技术.epub">EPUB</a><a href="%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.md" download="拉康派精神分析临床导论：理论与技术.md">Markdown</a><a href="%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.txt" download="拉康派精神分析临床导论：理论与技术.txt">TXT</a><a class="book-companion-link" href="../../01%20A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique/A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.html" data-i18n-pair="original">对照原文</a></div>
-<p class="translation-status-note" data-translation-status="in-progress">连载翻译中 · 当前已译：献词、致谢、前言全文及第一章《分析中的欲望》全文（含注 1—17）</p>
+<div class="book-downloads" role="group" aria-label="下载本书"><a href="%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.epub" download="拉康派精神分析临床导论：理论与技术.epub">EPUB</a><a href="%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.md" download="拉康派精神分析临床导论：理论与技术.md">Markdown</a><a href="%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.txt" download="拉康派精神分析临床导论：理论与技术.txt">TXT</a></div>
 <nav class="toc" aria-label="目录">
 <ol>
 <li class="part"><a href="#sec-2">致谢</a></li>
@@ -368,10 +378,10 @@ p[id^="note-"]:target, a[id^="noteref-"]:target { scroll-margin-top: 4.5em; }
 <p class="note-cont">极其重要的一点是，绝不要任由患者通过电话转接服务、电话答录机或其他中间人留个口信就取消预约，除非治疗师亲自回电、弄清取消的来龙去脉并重新约好时间。许多诊所允许患者打给接听服务或秘书取消预约，还反对治疗师主动回电重新安排时间。我恰恰相反，我一向鼓励治疗师主动给患者打电话，哪怕对方只是迟到了十五到二十分钟，也要借自己欲望的杠杆把患者拉回会谈，并让他们按时到场。如果患者取消了一次会谈，又没有预先定好的下一次时间，治疗师或许不得不反复致电，直到亲自同患者说上话，甚至选在非常规时段打过去，确保能在家里联系上对方（比如一大早或深夜，哪怕冒着把患者吵醒的风险）。如果患者正在对分析过程产生阻抗（我们假定他在某些节点上必然会如此），治疗师或许必须非常执着，才能突破被拿来当挡箭牌的室友、不帮忙传话的家人、用来过滤来电的答录机等等障碍，真正直接跟患者通上话。我们知道患者会抗拒改变，因为改变意味着放弃某些满足。把患者留在治疗中，正是治疗师的责任，哪怕在某种层面上，患者显然并不想待在那里。</p>
 <p class="note-cont">只要治疗师确立了这一总体取向，就能据此衡量自己面对某位特定患者时是否偏离了方向，以及偏离了多少。当治疗师发现自己对某位患者比对其他患者更加宽容，也就是放任这位患者的阻抗主导了治疗，而不是拒绝与这种阻抗妥协时，就必须反问自己原因何在。究竟是怎样的反向转移问题促使自己如此行事？是不是对这位患者格外心生怜悯？是不是觉得这位患者的人生格外坎坷？即便是受过最充分个人分析的分析师，也必须不断对自己的口误、白日梦、梦境和幻想展开联想与反思，才能看清究竟是什么在驱使自己为某些患者破例。督导（也就是分析师向另一位分析师谈论个案）的主要目的之一，正是确保分析师在面对具体患者时看清自己的欲望，不至于在为何干预或为何未能干预的问题上自欺欺人。督导显然也有助于分析师领悟自己在个案中可能错过的东西，但这种错过本身，往往就源自分析师自身的阻抗（见第三章）。</p>
 </main>
-<script defer src="../../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../../assets/book-search.js?v=90a2a417e9"></script>
-<script defer src="../../../assets/book-notes.js?v=38b695e006"></script>
-<script defer src="../../../assets/toc-nav.js?v=9aedc4cd5d"></script>
-<script defer src="../../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../../assets/book-search.js?v=bb4037c9df"></script>
+<script defer src="../../../assets/book-notes.js?v=fc1cd3ba94"></script>
+<script defer src="../../../assets/toc-nav.js?v=b1089cc197"></script>
+<script defer src="../../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

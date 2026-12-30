@@ -664,7 +664,7 @@
       if (el.closest('input,textarea,select,[contenteditable="true"],.text-select-menu')) return false;
       var link = el.closest('a');
       if (link && !link.classList.contains('noteref')) return false;
-      if (el.closest('button,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
+      if (el.closest('button,.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
       return !!el.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
     }
     return allowed(startEl) && allowed(endEl);
@@ -1316,7 +1316,7 @@
     var list = [];
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
-      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style')) continue;
+      if (el.closest('.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar,[hidden],script,style')) continue;
       if (!el.textContent) continue;
       list.push(el);
     }
@@ -1588,9 +1588,9 @@
 
   function readingBlockFrom(target) {
     if (!target || !target.closest) return null;
-    if (target.closest('a,button,input,textarea,select,label,summary,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.text-select-menu')) return null;
+    if (target.closest('a,button,input,textarea,select,label,summary,.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.text-select-menu')) return null;
     var block = target.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
-    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar')) return null;
+    if (!block || block.closest('.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar')) return null;
     return block;
   }
 
@@ -2146,11 +2146,11 @@
     var blocks = Array.prototype.slice.call(
       main.querySelectorAll('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt')
     ).filter(function (el) {
-      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style,.text-select-menu,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
+      if (el.closest('.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar,[hidden],script,style,.text-select-menu,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
       if (!el.getClientRects().length) return false;
       return !!(el.textContent && el.textContent.trim());
     });
-    var boundaries = main.querySelectorAll('.toc,.book-downloads');
+    var boundaries = main.querySelectorAll('.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer');
     var lastBoundary = boundaries[boundaries.length - 1];
     if (lastBoundary) {
       var after = blocks.filter(function (el) {
@@ -2193,7 +2193,7 @@
     var startEl = selectionElement(range.startContainer);
     if (!startEl) return;
     var block = startEl.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
-    if (!block || block.closest('.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link')) return;
+    if (!block || block.closest('.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link')) return;
     var blockRange = document.createRange();
     blockRange.selectNodeContents(block);
     if (COARSE && COARSE.matches) {
@@ -2225,7 +2225,7 @@
     var blocks = [];
     for (var i = 0; i < candidates.length; i++) {
       var el = candidates[i];
-      if (el.closest('.toc,.book-downloads,.book-search,.page-scrollbar,[hidden],script,style,.text-select-menu,.text-selection-overlay,.input-selection-overlay,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) continue;
+      if (el.closest('.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar,[hidden],script,style,.text-select-menu,.text-selection-overlay,.input-selection-overlay,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) continue;
       if (el.querySelector('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt')) continue;
       if (!el.textContent) continue;
       blocks.push(el);
@@ -6520,7 +6520,7 @@
         readingTapAt = performance.now();
       }
     }
-    if (target.closest('.book-search,.text-select-menu,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.toc,.book-downloads,input,textarea,button,a,select,label,summary,[hidden]')) return;
+    if (target.closest('.book-search,.text-select-menu,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,input,textarea,button,a,select,label,summary,[hidden]')) return;
     if (!readingBlockFrom(target)) return;
     var t = event.touches[0];
     readingPressX = t.clientX; readingPressY = t.clientY;
@@ -7118,7 +7118,7 @@
     var el = target && target.nodeType === 1 ? target : (target ? target.parentElement : null);
     if (!el || !el.closest) return false;
     if (el.closest('input,textarea,select,[contenteditable="true"],.text-select-menu')) return false;
-    if (el.closest('a,button,.toc,.book-downloads,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
+    if (el.closest('a,button,.toc,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer,.book-search,.page-scrollbar,.reading-settings,.toolbar-options,#theme-toggle,#back-link,.note-composer,.note-editor-layer,.note-confirm-layer,.note-preview')) return false;
     return !!el.closest('p,h1,h2,h3,h4,h5,h6,blockquote,figcaption,li,td,th,dd,dt');
   }
 

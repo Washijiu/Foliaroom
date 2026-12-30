@@ -1574,6 +1574,7 @@
 
     return { update: update };
   }
+  window.foliaroomAttachScrollbar = attach;
 
   var root = document.querySelector('[data-book-search]');
   var panel = root && root.querySelector('.book-search-results');
@@ -1633,7 +1634,7 @@
   var DESKTOP_CARD_MEDIA = window.matchMedia
     ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:34.01em)')
     : null;
-  var TARGETS = '.book-search-form, .note-composer, .note-preview, #back-link, #options-toggle, #theme-toggle, #reading-toggle, #size-toggle, #language-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .book-fab-btn, .book-toc-close, .text-select-menu button:not(.highlight-note-open):not(.highlight-note-trash), .highlight-menu-note, .note-editor button, .note-confirm-card button';
+  var TARGETS = '.book-search-form, .note-composer, .note-preview, #back-link, #options-toggle, #theme-toggle, #reading-toggle, #size-toggle, #language-toggle, .reading-settings button, .reading-sizes, .book-downloads a, .book-search-result, .book-fab-btn, .book-toc-close, .book-toc-link, .text-select-menu button:not(.highlight-note-open):not(.highlight-note-trash), .highlight-menu-note, .note-editor button, .note-confirm-card button';
   var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var pressEl = null;
   var held = false;
@@ -1724,8 +1725,10 @@
 
   function makeDragLimits(el, event) {
     if (motionOff()) return null;
-    // Flat-layer search rows and the flat result sheet have no press style.
-    if ((el.classList.contains('book-search-result') || el.classList.contains('book-search-results'))
+    // Flat-layer search/TOC rows and flat sheets have no card drag or press style.
+    if ((el.classList.contains('book-search-result') || el.classList.contains('book-search-results')
+         || el.classList.contains('book-toc-link') || el.classList.contains('book-toc-drawer')
+         || el.classList.contains('book-toc-close'))
         && !(DESKTOP_CARD_MEDIA && DESKTOP_CARD_MEDIA.matches)) return null;
     return {startX: event.clientX, startY: event.clientY};
   }
@@ -1908,9 +1911,11 @@
   document.addEventListener('pointerdown', function (event) {
     if (event.button !== undefined && event.button !== 0) return;
     if (noteHooks.onPointerDownStart) noteHooks.onPointerDownStart();
-    if (event.target && event.target.closest && event.target.closest('.note-composer-scrollbar')) return;
+    if (event.target && event.target.closest && event.target.closest('.note-composer-scrollbar, .book-toc-scrollbar')) return;
     var target = event.target && event.target.closest ? event.target.closest(TARGETS) : null;
     if (!target) return;
+    if ((target.classList.contains('book-toc-link') || target.classList.contains('book-toc-close'))
+        && !(DESKTOP_CARD_MEDIA && DESKTOP_CARD_MEDIA.matches)) return;
     clearFallback();
     if (pressEl) pressEl.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-expand-pressing', 'is-releasing');
     target.classList.remove('is-press-outside', 'is-field-pressing', 'is-clear-pressing', 'is-expand-pressing', 'is-releasing');
@@ -1975,8 +1980,8 @@
   // plays the press.  A press on a link, button, result entry or scrollbar
   // inside the card belongs to that control and does not press the container.
   // Containers only shrink; their borders do not light up.
-  var CONTAINERS = '.book-search-results, .toc, .translator-note';
-  var FUNCTIONAL = 'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="tab"], .book-search-scrollbar';
+  var CONTAINERS = '.book-search-results, .book-toc-drawer, .toc, .translator-note';
+  var FUNCTIONAL = 'a, button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="tab"], .book-search-scrollbar, .book-toc-scrollbar';
   var containerEl = null;
   var containerHeld = false;
   var containerAtBottom = false;
@@ -2014,6 +2019,8 @@
     if (event.pointerType === 'touch') return;
     var target = event.target && event.target.closest ? event.target.closest(CONTAINERS) : null;
     if (!target) return;
+    if (target.classList.contains('book-toc-drawer')
+        && !(DESKTOP_CARD_MEDIA && DESKTOP_CARD_MEDIA.matches)) return;
     var functional = event.target.closest ? event.target.closest(FUNCTIONAL) : null;
     // The TOC is one pressable card: pressing its text links also plays the
     // card's scale feedback.  Other containers still leave functional children
@@ -2163,7 +2170,7 @@
     if (!event.target || !event.target.closest) return;
     // The three-dot trigger and the options panels manage their own state.
     if (event.target.closest('#toolbar-options,.reading-settings')) return;
-    var functional = event.target.closest('a,button,input,textarea,select,label,summary,mark.reading-highlight,.highlight-menu,.note-composer,.note-preview,.note-editor,.note-editor-layer,.note-confirm-card,.text-select-menu,.text-selection-overlay,.input-selection-overlay,.book-search,.book-search-form,.book-search-results,.book-search-result,.page-scrollbar,.toc,.translator-note,.book-downloads,.book-fab,.book-toc-drawer');
+    var functional = event.target.closest('a,button,input,textarea,select,label,summary,mark.reading-highlight,.highlight-menu,.note-composer,.note-preview,.note-editor,.note-editor-layer,.note-confirm-card,.text-select-menu,.text-selection-overlay,.input-selection-overlay,.book-search,.book-search-form,.book-search-results,.book-search-result,.page-scrollbar,.toc,.translator-note,.book-downloads,.book-fab,.book-toc-drawer,.book-toc-layer');
     if (!functional) return; // blank/no-function click: the shared closer runs
     var options = document.getElementById('toolbar-options');
     if (!options || !options.classList.contains('is-open') || options.classList.contains('is-closing')) return;

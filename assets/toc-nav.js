@@ -1,4 +1,6 @@
-/* Floating table-of-contents drawer and back-to-top action for book pages. */
+/* Floating table-of-contents drawer and back-to-top action for book pages.
+   Desktop uses a floating card with the shared overlay scrollbar; narrow and
+   touch viewports open a flat full-width sheet below the fixed top bar. */
 (function () {
   'use strict';
   if (!document.getElementById('book-title')) return;
@@ -33,9 +35,22 @@
     it: { tocTitle: 'Indice', tocClose: 'Chiudi indice', backToTop: 'Torna su' }
   };
 
+  var mobileQuery = window.matchMedia
+    ? window.matchMedia('(max-width:34em),(hover:none) and (pointer:coarse)')
+    : null;
+  var reduceMotion = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
   function currentLang() {
     var code = document.documentElement.getAttribute('data-ui-lang') || document.documentElement.lang || 'zh-CN';
-    return TOC_LABELS[code] ? code : (TOC_LABELS[code.split(/[-_]/)[0]] ? code.split(/[-_]/)[0] : 'en');
+    if (TOC_LABELS[code]) return code;
+    var primary = code.split(/[-_]/)[0];
+    return TOC_LABELS[primary] ? primary : 'en';
+  }
+
+  function isMobileSheet() {
+    return !!(mobileQuery && mobileQuery.matches);
   }
 
   var inlineToc = document.querySelector('main.book > nav.toc, body > nav.toc');
@@ -45,17 +60,22 @@
   fab.className = 'book-fab';
   fab.setAttribute('role', 'group');
 
+  var tocSlot = null;
   var tocBtn = null;
+  var layer = null;
   var drawer = null;
-  var backdrop = null;
   var titleEl = null;
   var closeBtn = null;
   var tocScroll = null;
-  var drawerLinks = [];
+  var tocBar = null;
   var targets = [];
   var isOpen = false;
+  var closingTimer = null;
 
   if (hasToc) {
+    tocSlot = document.createElement('div');
+    tocSlot.className = 'book-fab-slot';
+
     tocBtn = document.createElement('button');
     tocBtn.type = 'button';
     tocBtn.id = 'toc-fab-toggle';
@@ -64,19 +84,19 @@
     tocBtn.setAttribute('aria-expanded', 'false');
     tocBtn.setAttribute('aria-controls', 'book-toc-drawer');
     tocBtn.innerHTML = ICON_LIST;
-    fab.appendChild(tocBtn);
+    tocSlot.appendChild(tocBtn);
+    fab.appendChild(tocSlot);
 
-    backdrop = document.createElement('div');
-    backdrop.className = 'book-toc-backdrop';
-    backdrop.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(backdrop);
+    layer = document.createElement('div');
+    layer.className = 'book-toc-layer';
+    layer.hidden = true;
 
     drawer = document.createElement('aside');
     drawer.id = 'book-toc-drawer';
     drawer.className = 'book-toc-drawer';
+    drawer.hidden = true;
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'false');
-    drawer.setAttribute('aria-hidden', 'true');
 
     var head = document.createElement('div');
     head.className = 'book-toc-head';
@@ -97,22 +117,58 @@
     clonedList.className = 'book-toc-list';
     tocScroll.appendChild(clonedList);
     drawer.appendChild(tocScroll);
-    document.body.appendChild(drawer);
 
-    drawerLinks = Array.prototype.slice.call(clonedList.querySelectorAll('a[href^="#"]'));
+    var track = document.createElement('div');
+    track.className = 'book-toc-scrollbar';
+    track.setAttribute('aria-hidden', 'true');
+    track.hidden = true;
+    var thumb = document.createElement('div');
+    thumb.className = 'book-toc-scrollbar-thumb';
+    track.appendChild(thumb);
+    drawer.appendChild(track);
+
+    layer.appendChild(drawer);
+    document.body.appendChild(layer);
+
+    if (typeof window.foliaroomAttachScrollbar === 'function') {
+      tocBar = window.foliaroomAttachScrollbar(tocScroll, track, thumb, {
+        isActive: function () {
+          return !drawer.hidden && !drawer.classList.contains('is-closing') && !isMobileSheet();
+        },
+        observeResize: true
+      });
+    }
+
+    var drawerLinks = Array.prototype.slice.call(clonedList.querySelectorAll('a[href^="#"]'));
     drawerLinks.forEach(function (link) {
-      var id = decodeURIComponent(link.getAttribute('href').slice(1));
-      var target = document.getElementById(id);
-      targets.push({ link: link, el: target });
+      link.classList.add('book-toc-link');
+      var raw = link.getAttribute('href').slice(1);
+      var id = raw;
+      try { id = decodeURIComponent(raw); } catch (e) {}
+      targets.push({ link: link, el: document.getElementById(id) });
+    });
+
+    closeBtn.addEventListener('pointerdown', function (event) {
+      if (event.button !== undefined && event.button !== 0) return;
+      closeBtn.classList.add('is-close-pressed');
+    });
+    function releaseCloseHighlight() { closeBtn.classList.remove('is-close-pressed'); }
+    window.addEventListener('pointerup', releaseCloseHighlight, true);
+    window.addEventListener('pointercancel', releaseCloseHighlight, true);
+    closeBtn.addEventListener('pointerleave', function (event) {
+      if (event.pointerType !== 'touch') releaseCloseHighlight();
     });
   }
 
+  var topSlot = document.createElement('div');
+  topSlot.className = 'book-fab-slot';
   var topBtn = document.createElement('button');
   topBtn.type = 'button';
   topBtn.id = 'back-to-top';
   topBtn.className = 'book-fab-btn';
   topBtn.innerHTML = ICON_UP;
-  fab.appendChild(topBtn);
+  topSlot.appendChild(topBtn);
+  fab.appendChild(topSlot);
   document.body.appendChild(fab);
 
   function applyLabels(langCode, override) {
@@ -139,8 +195,7 @@
     for (var i = 0; i < targets.length; i++) {
       var item = targets[i];
       if (!item.el) continue;
-      var top = item.el.getBoundingClientRect().top;
-      if (top <= threshold) active = item;
+      if (item.el.getBoundingClientRect().top <= threshold) active = item;
       else break;
     }
     if (!active && targets[0]) active = targets[0];
@@ -150,40 +205,56 @@
     if (active && tocScroll) {
       var lr = active.link.getBoundingClientRect();
       var sr = tocScroll.getBoundingClientRect();
-      if (lr.top < sr.top + 24 || lr.bottom > sr.bottom - 24) {
+      if (sr.height > 0 && (lr.top < sr.top + 24 || lr.bottom > sr.bottom - 24)) {
         tocScroll.scrollTop += (lr.top - sr.top) - sr.height * 0.35;
       }
     }
+    if (tocBar && typeof tocBar.update === 'function') {
+      window.requestAnimationFrame(tocBar.update);
+    }
+  }
+
+  function syncSheetLock() {
+    var lock = isOpen && isMobileSheet();
+    document.documentElement.classList.toggle('has-toc-sheet', lock);
+  }
+
+  function finishClose() {
+    if (closingTimer) { window.clearTimeout(closingTimer); closingTimer = null; }
+    if (!drawer || !layer) return;
+    drawer.classList.remove('is-closing', 'is-pressing', 'is-releasing');
+    drawer.hidden = true;
+    layer.classList.remove('is-open', 'is-closing');
+    layer.hidden = true;
+    document.documentElement.classList.remove('has-toc-sheet');
+    if (tocBar && typeof tocBar.update === 'function') tocBar.update();
+    scheduleVisibility();
   }
 
   function openDrawer() {
-    if (!drawer || isOpen) return;
+    if (!drawer || !layer || isOpen) return;
+    if (closingTimer) { window.clearTimeout(closingTimer); closingTimer = null; }
     isOpen = true;
-    drawer.classList.add('is-open');
-    drawer.setAttribute('aria-hidden', 'false');
-    if (backdrop && window.matchMedia && window.matchMedia('(max-width:34em),(hover:none) and (pointer:coarse)').matches) {
-      backdrop.classList.add('is-open');
-      backdrop.setAttribute('aria-hidden', 'false');
-    }
+    drawer.classList.remove('is-closing');
+    layer.classList.remove('is-closing');
+    layer.hidden = false;
+    drawer.hidden = false;
+    layer.classList.add('is-open');
     if (tocBtn) {
       tocBtn.classList.add('is-open');
       tocBtn.setAttribute('aria-expanded', 'true');
     }
+    syncSheetLock();
     updateCurrentHeading();
+    scheduleVisibility();
     if (window.foliaroomPageBack && typeof window.foliaroomPageBack.push === 'function') {
       window.foliaroomPageBack.push('toc-drawer', closeDrawer);
     }
   }
 
   function closeDrawer() {
-    if (!drawer || !isOpen) return;
+    if (!drawer || !layer || !isOpen) return;
     isOpen = false;
-    drawer.classList.remove('is-open');
-    drawer.setAttribute('aria-hidden', 'true');
-    if (backdrop) {
-      backdrop.classList.remove('is-open');
-      backdrop.setAttribute('aria-hidden', 'true');
-    }
     if (tocBtn) {
       tocBtn.classList.remove('is-open');
       tocBtn.setAttribute('aria-expanded', 'false');
@@ -191,6 +262,22 @@
     if (window.foliaroomPageBack && typeof window.foliaroomPageBack.release === 'function') {
       window.foliaroomPageBack.release('toc-drawer');
     }
+    if (reduceMotion && reduceMotion.matches) {
+      finishClose();
+      return;
+    }
+    layer.classList.add('is-closing');
+    drawer.classList.add('is-closing');
+    if (closingTimer) window.clearTimeout(closingTimer);
+    closingTimer = window.setTimeout(finishClose, 260);
+  }
+
+  if (drawer) {
+    drawer.addEventListener('animationend', function (event) {
+      if (event.target !== drawer) return;
+      if (event.animationName !== 'book-toc-drawer-out' && event.animationName !== 'book-search-panel-out') return;
+      if (drawer.classList.contains('is-closing')) finishClose();
+    });
   }
 
   if (tocBtn) {
@@ -200,10 +287,9 @@
     });
   }
   if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-  if (backdrop) backdrop.addEventListener('click', closeDrawer);
   if (drawer) {
     drawer.addEventListener('click', function (event) {
-      var link = event.target && event.target.closest ? event.target.closest('a[href^="#"]') : null;
+      var link = event.target && event.target.closest ? event.target.closest('a.book-toc-link') : null;
       if (!link) return;
       closeDrawer();
     });
@@ -221,7 +307,7 @@
   });
 
   topBtn.addEventListener('click', function () {
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduced = reduceMotion && reduceMotion.matches;
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   });
 
@@ -230,10 +316,11 @@
     rafPending = false;
     var y = window.scrollY || document.documentElement.scrollTop || 0;
     var showTop = y > Math.max(480, window.innerHeight * 1.1);
-    topBtn.classList.toggle('is-visible', showTop);
-    if (tocBtn && inlineToc) {
+    topSlot.classList.toggle('is-visible', showTop && !(isOpen && isMobileSheet()));
+    if (tocSlot && inlineToc) {
       var rect = inlineToc.getBoundingClientRect();
-      tocBtn.classList.toggle('is-visible', rect.bottom < 48 || isOpen);
+      var showToc = (rect.bottom < 48 || isOpen) && !(isOpen && isMobileSheet());
+      tocSlot.classList.toggle('is-visible', showToc);
     }
   }
   function scheduleVisibility() {
@@ -241,8 +328,16 @@
     rafPending = true;
     window.requestAnimationFrame(updateVisibility);
   }
+  function handleViewportChange() {
+    syncSheetLock();
+    scheduleVisibility();
+    if (tocBar && typeof tocBar.update === 'function') tocBar.update();
+  }
   window.addEventListener('scroll', scheduleVisibility, { passive: true });
-  window.addEventListener('resize', scheduleVisibility, { passive: true });
+  window.addEventListener('resize', handleViewportChange, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', handleViewportChange, { passive: true });
+  }
   document.addEventListener('foliaroom-ui-language', function (event) {
     var detail = event && event.detail;
     applyLabels(detail && detail.language, detail && detail.tocNav);

@@ -1,10 +1,10 @@
 /* Shared interface language (options panel, search surfaces, back link,
-   download label, index chrome, companion book link and TOC drawer).  The
-   reading text keeps its own language; <html lang> is never changed here.
-   An explicit choice is remembered in localStorage under library-language;
-   without one, navigator.languages is followed, falling back to English.
-   Loaded after the page's search/TOC scripts so the custom event reaches their
-   live label refresh handlers. */
+   download label, index chrome and TOC drawer).  The reading text keeps its
+   own language; <html lang> is never changed here.  An explicit choice is
+   remembered in localStorage under library-language; without one,
+   navigator.languages is followed, falling back to English.  Loaded after the
+   page's search/TOC scripts so the custom event reaches their live label
+   refresh handlers. */
 (function () {
   'use strict';
   var LANGS = [{"code":"zh-CN","glyph":"中","name":"简体中文"},{"code":"ja","glyph":"日","name":"日本語"},{"code":"ko","glyph":"한","name":"한국어"},{"code":"en","glyph":"ENG","name":"English"},{"code":"de","glyph":"DEU","name":"Deutsch"},{"code":"fr","glyph":"FRA","name":"Français"},{"code":"ru","glyph":"РУС","name":"Русский"},{"code":"es","glyph":"ESP","name":"Español"},{"code":"it","glyph":"ITA","name":"Italiano"}];
@@ -17,7 +17,6 @@
       search:{placeholder:"搜索正文",clear:"清空搜索",results:"正文搜索结果",close:"收起搜索结果",empty:"没有找到匹配的段落",summaryOne:"找到 {n} 条结果",summaryMany:"找到 {n} 条结果",occurrence:"{n} 处",heading:"标题"},
       backBook:"返回目录", backIndex:"返回书库",
       indexChrome:{lede:"收录著作原文与 AI 中译的书库，按作者查阅",headingDeOrig:"德语原文",headingEnOrig:"英语原文",headingZhTrans:"中文翻译"},
-      companion:{original:"对照原文",translation:"中文译本"},
       tocNav:{tocTitle:"目录",tocClose:"关闭目录",backToTop:"返回顶部"},
       indexSearch:{
         authors:{placeholder:"搜索作者或书目",clear:"清空搜索",results:"搜索结果",close:"收起搜索结果",empty:"没有找到匹配的作者或书目",summaryOne:"找到 {n} 条结果",summaryMany:"找到 {n} 条结果",heading:"作者与书目"},
@@ -32,7 +31,6 @@
       search:{placeholder:"本文を検索",clear:"検索をクリア",results:"本文の検索結果",close:"検索結果を閉じる",empty:"一致する箇所が見つかりません",summaryOne:"1件の結果",summaryMany:"{n}件の結果",occurrence:"{n}件",heading:"見出し"},
       backBook:"目次に戻る", backIndex:"書庫に戻る",
       indexChrome:{lede:"原著とAI中国語訳を収録したデジタル書庫（著者別）",headingDeOrig:"ドイツ語原著",headingEnOrig:"英語原著",headingZhTrans:"中国語訳"},
-      companion:{original:"原著を見る",translation:"中国語訳を見る"},
       tocNav:{tocTitle:"目次",tocClose:"目次を閉じる",backToTop:"トップへ戻る"},
       indexSearch:{
         authors:{placeholder:"著者・書名を検索",clear:"検索をクリア",results:"検索結果",close:"検索結果を閉じる",empty:"一致する著者・書名が見つかりません",summaryOne:"1件の結果",summaryMany:"{n}件の結果",heading:"著者・書名"},
@@ -47,7 +45,6 @@
       search:{placeholder:"본문 검색",clear:"검색어 지우기",results:"본문 검색 결과",close:"검색 결과 닫기",empty:"일치하는 내용을 찾지 못했습니다",summaryOne:"결과 1개",summaryMany:"결과 {n}개",occurrence:"{n}곳",heading:"제목"},
       backBook:"목차로 돌아가기", backIndex:"서재로 돌아가기",
       indexChrome:{lede:"저작 원문과 AI 중국어 번역을 수록한 디지털 서고 (저자별)",headingDeOrig:"독일어 원문",headingEnOrig:"영어 원문",headingZhTrans:"중국어 번역"},
-      companion:{original:"원문 보기",translation:"중국어 번역 보기"},
       tocNav:{tocTitle:"목차",tocClose:"목차 닫기",backToTop:"맨 위로"},
       indexSearch:{
         authors:{placeholder:"저자 또는 도서 검색",clear:"검색어 지우기",results:"검색 결과",close:"검색 결과 닫기",empty:"일치하는 저자나 도서가 없습니다",summaryOne:"결과 1개",summaryMany:"결과 {n}개",heading:"저자 및 도서"},
@@ -62,7 +59,6 @@
       search:{placeholder:"Search the text",clear:"Clear search",results:"Text search results",close:"Close search results",empty:"No matching passages found",summaryOne:"1 result found",summaryMany:"{n} results found",occurrence:"{n}×",heading:"Heading"},
       backBook:"Back to the index", backIndex:"Back to the library",
       indexChrome:{lede:"Original works and AI Chinese translations, arranged by author",headingDeOrig:"German originals",headingEnOrig:"English originals",headingZhTrans:"Chinese translations"},
-      companion:{original:"Original text",translation:"Chinese translation"},
       tocNav:{tocTitle:"Contents",tocClose:"Close contents",backToTop:"Back to top"},
       indexSearch:{
         authors:{placeholder:"Search authors or books",clear:"Clear search",results:"Search results",close:"Close search results",empty:"No matching authors or books found",summaryOne:"1 result found",summaryMany:"{n} results found",heading:"Authors & books"},
@@ -77,7 +73,6 @@
       search:{placeholder:"Im Text suchen",clear:"Suche leeren",results:"Suchergebnisse im Text",close:"Suchergebnisse schließen",empty:"Keine passenden Textstellen gefunden",summaryOne:"1 Treffer gefunden",summaryMany:"{n} Treffer gefunden",occurrence:"{n} Mal",heading:"Überschrift"},
       backBook:"Zurück zur Übersicht", backIndex:"Zurück zur Bibliothek",
       indexChrome:{lede:"Originaltexte und chinesische KI-Übersetzungen, nach Autoren geordnet",headingDeOrig:"Deutsche Originaltexte",headingEnOrig:"Englische Originaltexte",headingZhTrans:"Chinesische Übersetzungen"},
-      companion:{original:"Originaltext",translation:"Chinesische Übersetzung"},
       tocNav:{tocTitle:"Inhalt",tocClose:"Inhalt schließen",backToTop:"Nach oben"},
       indexSearch:{
         authors:{placeholder:"Autoren oder Bücher suchen",clear:"Suche leeren",results:"Suchergebnisse",close:"Suchergebnisse schließen",empty:"Keine passenden Autoren oder Bücher gefunden",summaryOne:"1 Treffer gefunden",summaryMany:"{n} Treffer gefunden",heading:"Autoren & Bücher"},
@@ -92,7 +87,6 @@
       search:{placeholder:"Rechercher dans le texte",clear:"Effacer la recherche",results:"Résultats de recherche dans le texte",close:"Fermer les résultats",empty:"Aucun passage correspondant",summaryOne:"1 résultat trouvé",summaryMany:"{n} résultats trouvés",occurrence:"{n} fois",heading:"Titre"},
       backBook:"Retour au sommaire", backIndex:"Retour à la bibliothèque",
       indexChrome:{lede:"Œuvres originales et traductions chinoises par IA, classées par auteur",headingDeOrig:"Textes originaux allemands",headingEnOrig:"Textes originaux anglais",headingZhTrans:"Traductions chinoises"},
-      companion:{original:"Texte original",translation:"Traduction chinoise"},
       tocNav:{tocTitle:"Sommaire",tocClose:"Fermer le sommaire",backToTop:"Haut de page"},
       indexSearch:{
         authors:{placeholder:"Rechercher auteurs ou livres",clear:"Effacer la recherche",results:"Résultats de recherche",close:"Fermer les résultats",empty:"Aucun auteur ni livre correspondant",summaryOne:"1 résultat trouvé",summaryMany:"{n} résultats trouvés",heading:"Auteurs et livres"},
@@ -107,7 +101,6 @@
       search:{placeholder:"Поиск по тексту",clear:"Очистить поиск",results:"Результаты поиска по тексту",close:"Закрыть результаты",empty:"Подходящие фрагменты не найдены",summaryOne:"Найдено 1 совпадение",summaryMany:"Найдено совпадений: {n}",occurrence:"{n}×",heading:"Заголовок"},
       backBook:"Назад к содержанию", backIndex:"Назад в библиотеку",
       indexChrome:{lede:"Оригиналы и переводы на китайский язык (ИИ), сгруппированные по авторам",headingDeOrig:"Немецкие оригиналы",headingEnOrig:"Английские оригиналы",headingZhTrans:"Китайские переводы"},
-      companion:{original:"Оригинал",translation:"Китайский перевод"},
       tocNav:{tocTitle:"Содержание",tocClose:"Закрыть содержание",backToTop:"Наверх"},
       indexSearch:{
         authors:{placeholder:"Поиск авторов или книг",clear:"Очистить поиск",results:"Результаты поиска",close:"Закрыть результаты",empty:"Подходящие авторы или книги не найдены",summaryOne:"Найдено 1 совпадение",summaryMany:"Найдено совпадений: {n}",heading:"Авторы и книги"},
@@ -122,7 +115,6 @@
       search:{placeholder:"Buscar en el texto",clear:"Borrar búsqueda",results:"Resultados de búsqueda en el texto",close:"Cerrar resultados",empty:"No se encontraron pasajes coincidentes",summaryOne:"Se encontró 1 resultado",summaryMany:"Se encontraron {n} resultados",occurrence:"{n} veces",heading:"Título"},
       backBook:"Volver al índice", backIndex:"Volver a la biblioteca",
       indexChrome:{lede:"Obras originales y traducciones al chino por IA, organizadas por autor",headingDeOrig:"Originales en alemán",headingEnOrig:"Originales en inglés",headingZhTrans:"Traducciones al chino"},
-      companion:{original:"Texto original",translation:"Traducción al chino"},
       tocNav:{tocTitle:"Índice",tocClose:"Cerrar índice",backToTop:"Volver arriba"},
       indexSearch:{
         authors:{placeholder:"Buscar autores o libros",clear:"Borrar búsqueda",results:"Resultados de búsqueda",close:"Cerrar resultados",empty:"No se encontraron autores ni libros coincidentes",summaryOne:"Se encontró 1 resultado",summaryMany:"Se encontraron {n} resultados",heading:"Autores y libros"},
@@ -137,7 +129,6 @@
       search:{placeholder:"Cerca nel testo",clear:"Cancella la ricerca",results:"Risultati di ricerca nel testo",close:"Chiudi i risultati",empty:"Nessun passaggio corrispondente",summaryOne:"Trovato 1 risultato",summaryMany:"Trovati {n} risultati",occurrence:"{n} volte",heading:"Titolo"},
       backBook:"Torna all’indice", backIndex:"Torna alla biblioteca",
       indexChrome:{lede:"Opere originali e traduzioni cinesi con IA, ordinate per autore",headingDeOrig:"Originali tedeschi",headingEnOrig:"Originali inglesi",headingZhTrans:"Traduzioni cinesi"},
-      companion:{original:"Testo originale",translation:"Traduzione cinese"},
       tocNav:{tocTitle:"Indice",tocClose:"Chiudi indice",backToTop:"Torna su"},
       indexSearch:{
         authors:{placeholder:"Cerca autori o libri",clear:"Cancella la ricerca",results:"Risultati di ricerca",close:"Chiudi i risultati",empty:"Nessun autore o libro corrispondente",summaryOne:"Trovato 1 risultato",summaryMany:"Trovati {n} risultati",heading:"Autori e libri"},
@@ -285,20 +276,6 @@
         var ak = an.getAttribute('data-i18n-aria');
         var av = text.indexChrome[ak];
         if (typeof av === 'string' && av) an.setAttribute('aria-label', av);
-      }
-    }
-
-    // Companion original/translation links
-    if (text.companion) {
-      var pairNodes = document.querySelectorAll('[data-i18n-pair]');
-      for (var p = 0; p < pairNodes.length; p++) {
-        var pn = pairNodes[p];
-        var pk = pn.getAttribute('data-i18n-pair');
-        var pv = text.companion[pk];
-        if (typeof pv === 'string' && pv) {
-          pn.textContent = pv;
-          pn.setAttribute('aria-label', pv);
-        }
       }
     }
 

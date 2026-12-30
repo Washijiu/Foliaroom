@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>A Clinical Introduction to Lacanian Psychoanalysis: Theory and Technique</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="A Clinical Introduction to Lacanian Psychoanalysis: Theory and Technique">
 <meta property="og:description" content="A Clinical Introduction to Lacanian Psychoanalysis: Theory and Technique — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
 <link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
 <style id="note-link-style">
 /* In-text endnote references share the page-number marker ink (--ink-marker). */
@@ -866,6 +866,17 @@ blockquote{margin:1em 0 1em 1.6em;padding:0}
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../">
@@ -1045,7 +1056,7 @@ blockquote{margin:1em 0 1em 1.6em;padding:0}
 <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 <main class="book">
 <h1 id="book-title">A Clinical Introduction to Lacanian Psychoanalysis: Theory and Technique</h1>
-<div class="book-downloads" role="group" aria-label="Download this book"><a href="A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.epub" download="A Clinical Introduction to Lacanian Psychoanalysis Theory and Technique.epub">EPUB</a><a href="A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.md" download="A Clinical Introduction to Lacanian Psychoanalysis Theory and Technique.md">Markdown</a><a href="A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.txt" download="A Clinical Introduction to Lacanian Psychoanalysis Theory and Technique.txt">TXT</a><a class="book-companion-link" href="../%E4%B8%AD%E8%AF%91%E6%9C%AC/01%20%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF/%E6%8B%89%E5%BA%B7%E6%B4%BE%E7%B2%BE%E7%A5%9E%E5%88%86%E6%9E%90%E4%B8%B4%E5%BA%8A%E5%AF%BC%E8%AE%BA%EF%BC%9A%E7%90%86%E8%AE%BA%E4%B8%8E%E6%8A%80%E6%9C%AF.html" data-i18n-pair="translation">Chinese translation</a></div>
+<div class="book-downloads" role="group" aria-label="Download this book"><a href="A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.epub" download="A Clinical Introduction to Lacanian Psychoanalysis Theory and Technique.epub">EPUB</a><a href="A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.md" download="A Clinical Introduction to Lacanian Psychoanalysis Theory and Technique.md">Markdown</a><a href="A%20Clinical%20Introduction%20to%20Lacanian%20Psychoanalysis%20Theory%20and%20Technique.txt" download="A Clinical Introduction to Lacanian Psychoanalysis Theory and Technique.txt">TXT</a></div>
 <nav class="toc" aria-label="目录">
 <ol>
 <li class="part"><a href="#acknowledgments">Acknowledgments</a></li>
@@ -3643,10 +3654,10 @@ blockquote{margin:1em 0 1em 1.6em;padding:0}
 <p class="index-entry">work of transference, 34-35; dialectization (see dialect of desire); reconfiguration (see fundamental fantasy); separation from the Other's desire, 55-56</p>
 <p class="index-entry">Žižek, Slavoj, 224n1, 249n41, 262n52, 284</p>
 </main>
-<script defer src="../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
-<script defer src="../../assets/book-notes.js?v=38b695e006"></script>
-<script defer src="../../assets/toc-nav.js?v=9aedc4cd5d"></script>
-<script defer src="../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
+<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
+<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
+<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>Grundlinien der Philosophie des Rechts</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Grundlinien der Philosophie des Rechts">
 <meta property="og:description" content="Grundlinien der Philosophie des Rechts — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
 <link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
 <script>(function () {
   var root = document.documentElement;
@@ -77,6 +77,17 @@
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../">
@@ -1406,10 +1417,10 @@
 <p>Die Innerlichkeit des Prinzips, als die noch abstrakte, in Empfindung als Glaube, Liebe und Hoffnung existierende Versöhnung und Lösung alles Gegensatzes, entfaltet ihren Inhalt, ihn zur Wirklichkeit und selbstbewußten Vernünftigkeit zu erheben, zu einem vom Gemüte, der Treue und Genossenschaft <span class="page">[511]</span> Freier ausgehenden <em>weltlichen</em> Reiche, das in dieser seiner Subjektivität ebenso ein Reich der für sich seienden rohen Willkür und der Barbarei der Sitten ist – gegenüber einer jenseitigen Welt, einem <em>intellektuellen</em> Reiche, dessen Inhalt wohl jene Wahrheit seines Geistes, aber als noch <em>ungedacht</em> in die Barbarei der Vorstellung gehüllt ist und, als geistige Macht über das wirkliche Gemüt, sich als eine unfreie fürchterliche Gewalt gegen dasselbe verhält,</p>
 <h3 id="sec-392">§ 360</h3>
 <p>Indem in dem harten Kampfe dieser im Unterschiede, der hier seine absolute Entgegensetzung gewonnen, stehenden und zugleich in <em>einer</em> Einheit und Idee wurzelnden Reiche das Geistliche die Existenz seines Himmels zum irdischen Diesseits und zur gemeinen Weltlichkeit, in der Wirklichkeit und in der Vorstellung, degradiert, das Weltliche dagegen sein abstraktes Fürsichsein zum Gedanken und dem Prinzipe vernünftigen Seins und Wissens, zur Vernünftigkeit des Rechts und Gesetzes hinaufbildet, ist <em>an sich</em> der Gegensatz zur marklosen Gestalt geschwunden; die Gegenwart hat ihre Barbarei und unrechtliche Willkür und die Wahrheit hat ihr jenseits und ihre zufällige Gewalt abgestreift, so daß die wahrhafte Versöhnung objektiv geworden, welche den <em>Staat</em> zum Bilde und zur Wirklichkeit der Vernunft entfaltet, worin das Selbstbewußtsein die Wirklichkeit seines substantiellen Wissens und Wollens in organischer Entwicklung, wie in der <em>Religion</em> das Gefühl und die Vorstellung dieser seiner Wahrheit als idealer Wesenheit, in der<em> Wissenschaft</em> aber die freie begriffene Erkenntnis dieser Wahrheit als einer und derselben in ihren sich ergänzenden Manifestationen, dem <em>Staate</em>, der <em>Natur</em> und der <em>ideellen Welt</em>, findet. <span class="page">[512]</span></p>
-<script defer src="../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
-<script defer src="../../assets/book-notes.js?v=38b695e006"></script>
-<script defer src="../../assets/toc-nav.js?v=9aedc4cd5d"></script>
-<script defer src="../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
+<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
+<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
+<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

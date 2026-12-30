@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>Phaenomenologie des Geistes</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Phaenomenologie des Geistes">
 <meta property="og:description" content="Phaenomenologie des Geistes — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
 <link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
 <script>(function () {
   var root = document.documentElement;
@@ -77,6 +77,17 @@
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../">
@@ -255,7 +266,7 @@
 <!-- reading-ui:end -->
 <div class="page-scrollbar" aria-hidden="true"><div class="page-scrollbar-thumb"></div></div>
 <h1 id="book-title">Phänomenologie des Geistes</h1>
-<div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Phaenomenologie%20des%20Geistes.epub" download="Phaenomenologie des Geistes.epub">EPUB</a><a href="Phaenomenologie%20des%20Geistes.md" download="Phaenomenologie des Geistes.md">Markdown</a><a href="Phaenomenologie%20des%20Geistes.txt" download="Phaenomenologie des Geistes.txt">TXT</a><a class="book-companion-link" href="../%E4%B8%AD%E8%AF%91%E6%9C%AC/05%20%E7%B2%BE%E7%A5%9E%E7%9A%84%E7%8E%B0%E8%B1%A1%E5%AD%A6/%E7%B2%BE%E7%A5%9E%E7%9A%84%E7%8E%B0%E8%B1%A1%E5%AD%A6.html" data-i18n-pair="translation">Chinesische Übersetzung</a></div>
+<div class="book-downloads" role="group" aria-label="Dieses Buch herunterladen"><a href="Phaenomenologie%20des%20Geistes.epub" download="Phaenomenologie des Geistes.epub">EPUB</a><a href="Phaenomenologie%20des%20Geistes.md" download="Phaenomenologie des Geistes.md">Markdown</a><a href="Phaenomenologie%20des%20Geistes.txt" download="Phaenomenologie des Geistes.txt">TXT</a></div>
 <nav class="toc" aria-label="Inhalt">
 <ol>
 <li class="part"><a href="#sec-1">Vorrede</a></li>
@@ -1176,10 +1187,10 @@
 <p>Die andere Seite aber seines Werdens, die <em>Geschichte</em>, ist das <em>wissende</em>, sich <em>vermittelnde</em> Werden – der an die Zeit entäußerte Geist; aber diese Entäußerung ist ebenso die Entäußerung ihrer selbst; das Negative ist das Negative seiner selbst. Dies Werden stellt eine trage Bewegung und Aufeinanderfolge von Geistern dar, eine Galerie von Bildern, deren jedes, mit dem vollständigen Reichtume des Geistes ausgestattet, eben darum sich so träge bewegt, weil das Selbst diesen ganzen Reichtum seiner Substanz zu durchdringen und zu verdauen hat. Indem seine Vollendung darin besteht, das, was <em>er ist</em>, seine Substanz, vollkommen zu <em>wissen</em>, so ist dies Wissen sein <em>Insichgehen</em>, in welchem er sein Dasein verläßt und seine Gestalt der Erinnerung übergibt. In seinem Insichgehen ist er in der Nacht seines Selbstbewußtseins versunken, sein verschwundenes Dasein aber ist in ihr aufbewahrt; und dies aufgehobene Dasein – das vorige, aber aus dem Wissen neugeborene – ist das neue Dasein, eine neue Welt und Geistesgestalt. In ihr hat er <span class="page">[590]</span> ebenso unbefangen von vorn bei ihrer Unmittelbarkeit anzufangen und sich von ihr auf wieder großzuziehen, als ob alles Vorhergehende für ihn verloren wäre und er aus der Erfahrung der früheren Geister nichts gelernt hätte. Aber die <em>Erinnerung</em> hat sie aufbewahrt und ist das Innere und die in der Tat höhere Form der Substanz. Wenn also dieser Geist seine Bildung, von sich nur auszugehen scheinend, wieder von vorn anfängt, so ist es zugleich auf einer höheren Stufe, daß er anfängt. Das Geisterreich, das auf diese Weise sich in dem Dasein gebildet, macht eine Aufeinanderfolge aus, worin einer den anderen ablöste und jeder das Reich der Welt von dem vorhergehenden übernahm. Ihr Ziel ist die Offenbarung der Tiefe, und diese ist <em>der absolute Begriff</em>, diese Offenbarung ist hiermit das Aufheben seiner Tiefe oder seine <em>Ausdehnung</em>, die Negativität dieses insichseienden Ich, welche seine Entäußerung oder Substanz ist, – und seine <em>Zeit</em>, daß diese Entäußerung sich an ihr selbst entäußert und so in ihrer Ausdehnung ebenso in ihrer Tiefe, dem Selbst ist. <em>Das Ziel</em>, das absolute Wissen, oder der sich als Geist wissende Geist hat zu seinem Wege die Erinnerung der Geister, wie sie an ihnen selbst sind und die Organisation ihres Reichs vollbringen. Ihre Aufbewahrung nach der Seite ihres freien, in der Form der Zufälligkeit erscheinenden Daseins ist die Geschichte, nach der Seite ihrer begriffenen Organisation aber die <em>Wissenschaft des erscheinenden Wissens</em>; beide zusammen, die begriffene Geschichte, bilden die Erinnerung und die Schädelstätte des absoluten Geistes, die Wirklichkeit, Wahrheit und Gewißheit seines Throns, ohne den er das leblose Einsame wäre; nur –</p>
 <p>aus dem Kelche dieses Geisterreiches</p>
 <p>schäumt ihm seine Unendlichkeit. <span class="page">[591]</span></p>
-<script defer src="../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
-<script defer src="../../assets/book-notes.js?v=38b695e006"></script>
-<script defer src="../../assets/toc-nav.js?v=9aedc4cd5d"></script>
-<script defer src="../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
+<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
+<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
+<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>

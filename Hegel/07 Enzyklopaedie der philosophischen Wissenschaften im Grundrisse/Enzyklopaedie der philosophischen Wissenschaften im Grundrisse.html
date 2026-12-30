@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark"/>
 <title>Enzyklopaedie der philosophischen Wissenschaften im Grundrisse</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Foliaroom">
 <meta property="og:title" content="Enzyklopaedie der philosophischen Wissenschaften im Grundrisse">
 <meta property="og:description" content="Enzyklopaedie der philosophischen Wissenschaften im Grundrisse — Foliaroom 数字书库">
-<link rel="stylesheet" href="../../assets/theme-core.css?v=ff59f9a451">
+<link rel="stylesheet" href="../../assets/theme-core.css?v=ee41b82bcd">
 <link rel="stylesheet" href="../../assets/reading-notes.css?v=b17423bcae">
 <script>(function () {
   var root = document.documentElement;
@@ -77,6 +77,17 @@
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.classList.add('mobile-toolbar-pending');
   }
+  // Keep the page at its layout scale on touch devices: block Safari's pinch
+  // gesture events and multi-touch zoom gestures as a fallback for browsers
+  // that do not fully honor viewport zoom limits or touch-action.
+  function preventPageZoom(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  document.addEventListener('gesturestart', preventPageZoom, {passive: false});
+  document.addEventListener('gesturechange', preventPageZoom, {passive: false});
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches && event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, {passive: false});
 })();</script>
 <style id="reading-boot-style">html.reading-boot-pending body{visibility:hidden!important}</style>
 <script id="reading-boot-script" data-font-prefix="../../">
@@ -2510,10 +2521,10 @@
 <p>Du laß ihn sterben in der Nacht</p>
 <p>Und atme frei im Morgenrot.</p>
 <p>Wer wird in dieser über das Äußerliche und Sinnliche sich aufschwingenden Poesie die prosaische Vorstellung erkennen, die von dem sogenannten Pantheismus gemacht wird und die vielmehr das Göttliche in das Äußerliche und Sinnliche herabversetzt? Die reichen Mitteilungen, welche uns Herr <em>Tholuck</em> in seiner Schrift, <em>Blütensammlung aus der morgenländischen Mystik</em>, von den Gedichten Dschelaleddinis und anderer gibt, sind eben in dem Gesichtspunkte gemacht, von welchem hier die Rede ist. In der Einleitung beweist Herr Th., wie tief sein Gemüt die Mystik erfaßt hat; er bestimmt daselbst auch näher den Charakter der morgenländischen und den der abendländischen und christlichen gegen dieselbe. Bei ihrer Verschiedenheit haben sie die gemeinschaftliche Bestimmung, Mystik zu sein. Die Verbindung der Mystik mit dem sogenannten Pantheismus, sagt er S. 33, enthält die innere Lebendigkeit des Gemüts und Geistes, welche wesentlich darin besteht, jenes äußerliche <em>Alles</em>, das dem Pantheismus zugeschrieben zu werden pflegt, zu vernichten. Sonst läßt Herr Th. es bei der gewöhnlichen unklaren Vorstellung von Pantheismus bewenden; eine gründlichere Erörterung derselben hatte zunächst für den Gefühlsstandpunkt des Herrn Verfassers kein Interesse; man sieht ihn selbst aber durch eine nach dem gewöhnlichen Ausdruck ganz pantheistisch zu nennende Mystik von wunderbarer Begeisterung ergriffen. Wo er jedoch sich auf das Philosophieren einläßt (S. 12 f.), kommt er über den gewöhnlichen Standpunkt der Verstandes-Metaphysik und ihre unkritischen Kategorien nicht hinaus.</p>
-<script defer src="../../assets/site-core.js?v=e1771f184e"></script>
-<script defer src="../../assets/book-search.js?v=90a2a417e9"></script>
-<script defer src="../../assets/book-notes.js?v=38b695e006"></script>
-<script defer src="../../assets/toc-nav.js?v=9aedc4cd5d"></script>
-<script defer src="../../assets/ui-language.js?v=3aff041f13"></script>
+<script defer src="../../assets/site-core.js?v=d0ef65a308"></script>
+<script defer src="../../assets/book-search.js?v=bb4037c9df"></script>
+<script defer src="../../assets/book-notes.js?v=fc1cd3ba94"></script>
+<script defer src="../../assets/toc-nav.js?v=b1089cc197"></script>
+<script defer src="../../assets/ui-language.js?v=2e51cafd16"></script>
 </body>
 </html>
