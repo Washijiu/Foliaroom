@@ -1074,6 +1074,9 @@
   function settleSearchHit() {
     var hit = document.querySelector('mark.book-search-hit');
     if (!hit) return;
+    var rect = hit.getBoundingClientRect();
+    var drift = Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2);
+    if (drift <= 8) return;
     var prev = root.style.scrollBehavior;
     root.style.scrollBehavior = 'auto';
     hit.scrollIntoView({block: 'center', inline: 'nearest'});
@@ -1082,15 +1085,8 @@
   function armSearchSettle() {
     cancelSearchSettle();
     var token = searchSettleToken;
-    // Content-visibility blocks laid out around the target shift its final
-    // position.  Repeat the centring while those blocks settle, and let any
-    // wheel/touch/keyboard scroll cancel these follow-ups.
-    [0, 50, 120, 200, 350, 600, 1000, 1600].forEach(function (ms) {
-      searchSettleTimers.push(window.setTimeout(function () {
-        if (token !== searchSettleToken) return;
-        settleSearchHit();
-      }, ms));
-    });
+    // Wait for the native smooth scroll to finish (or the fallback timeout)
+    // before correcting any drift caused by offscreen blocks laying out.
     searchSettleTimer = window.setTimeout(function () {
       searchSettleTimer = null;
       if (token !== searchSettleToken) return;
@@ -1108,13 +1104,31 @@
   }
   window.addEventListener('wheel', cancelSearchSettle, {passive: true, capture: true});
   window.addEventListener('touchstart', cancelSearchSettle, {passive: true, capture: true});
+  window.addEventListener('pointerdown', function (event) {
+    if (event.target && event.target.closest && event.target.closest('.page-scrollbar')) {
+      cancelSearchSettle();
+    }
+  }, true);
   window.addEventListener('keydown', function (event) {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(event.key) >= 0) {
       cancelSearchSettle();
     }
   }, true);
+  var desktopResultArmed = false;
+  document.addEventListener('pointerdown', function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (event.pointerType === 'touch') return;
+    if (event.target && event.target.closest && event.target.closest('.book-search-result')) {
+      desktopResultArmed = true;
+      armSearchSettle();
+    }
+  });
   document.addEventListener('click', function (event) {
-    if (event.target && event.target.closest && event.target.closest('.book-search-result')) armSearchSettle();
+    if (event.target && event.target.closest && event.target.closest('.book-search-result')) {
+      var wasArmed = desktopResultArmed;
+      desktopResultArmed = false;
+      if (event.detail === 0 || !wasArmed) armSearchSettle();
+    }
   });
   document.addEventListener('submit', function (event) {
     if (event.target && event.target.matches && event.target.matches('.book-search-form')) armSearchSettle();
@@ -1128,7 +1142,12 @@
     if (searchSettleTimer) {
       window.clearTimeout(searchSettleTimer);
       searchSettleTimer = null;
+      var token = searchSettleToken;
       settleSearchHit();
+      searchSettleTimers.push(window.setTimeout(function () {
+        if (token !== searchSettleToken) return;
+        settleSearchHit();
+      }, 120));
     }
   });
   window.addEventListener('pageshow', function () {
@@ -1446,6 +1465,95 @@
 (function () {
   'use strict';
   var MIN_THUMB = 28;
+  var PRESS_MS = 120;
+  var MIN_PRESS_SHRINK = 0.008;
+  var MAX_PRESS_SHRINK = 0.06;
+  var RELEASE_FALLBACK_MS = 460;
+  var reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  function motionOff() {
+    return !!(reduceMotion && reduceMotion.matches);
+  }
+
+  // Match card press physics: size-aware shrink clamped to [0.8%, 6%],
+  // 120ms reach-bottom press leg, and springy overshoot release.
+  function createScrollbarPress(thumb) {
+    var held = false;
+    var atBottom = false;
+    var pressTimer = null;
+    var releaseTimer = null;
+
+    function computeScale() {
+      var w = thumb.offsetWidth || 10;
+      var h = parseFloat(thumb.style.height) || thumb.offsetHeight || MIN_THUMB;
+      var shrink = Math.min(MAX_PRESS_SHRINK, Math.max(MIN_PRESS_SHRINK, 4 / (w + h)));
+      return (1 - shrink).toFixed(4);
+    }
+    function clearTimers() {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = null; }
+    }
+    function clearRelease() {
+      if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = null; }
+      thumb.classList.remove('is-releasing');
+      thumb.style.removeProperty('--press-scale');
+    }
+    function finish() {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+      if (held) return;
+      thumb.classList.remove('is-pressing');
+      if (motionOff()) {
+        clearRelease();
+      } else {
+        if (!thumb.classList.contains('is-releasing')) thumb.classList.add('is-releasing');
+        if (releaseTimer) clearTimeout(releaseTimer);
+        releaseTimer = window.setTimeout(clearRelease, RELEASE_FALLBACK_MS);
+      }
+    }
+    function start() {
+      clearTimers();
+      thumb.classList.remove('is-releasing');
+      thumb.style.setProperty('--press-scale', computeScale());
+      held = true;
+      atBottom = motionOff();
+      thumb.classList.add('is-pressing');
+      if (!atBottom) {
+        pressTimer = window.setTimeout(function () {
+          pressTimer = null;
+          if (thumb.classList.contains('is-pressing')) {
+            atBottom = true;
+            if (!held) finish();
+          }
+        }, PRESS_MS + 80);
+      }
+    }
+    function end() {
+      if (!held) return;
+      held = false;
+      if (atBottom || motionOff()) finish();
+    }
+    function reset() {
+      clearTimers();
+      held = false;
+      atBottom = false;
+      thumb.classList.remove('is-pressing', 'is-releasing');
+      thumb.style.removeProperty('--press-scale');
+    }
+
+    thumb.addEventListener('transitionend', function (event) {
+      if (event.target !== thumb || event.propertyName !== 'scale') return;
+      if (!thumb.classList.contains('is-pressing')) {
+        clearRelease();
+        return;
+      }
+      atBottom = true;
+      if (!held) finish();
+    });
+
+    return { start: start, end: end, reset: reset };
+  }
+
+  window.foliaroomCreateScrollbarPress = createScrollbarPress;
 
   // Both the page scrollbar and the search-card scrollbar use this single
   // formula: track * viewport / content, with the same minimum thumb length.
@@ -1456,29 +1564,7 @@
   function attach(scroller, track, thumb, options) {
     options = options || {};
     var dragging = false, dragStartY = 0, dragStartThumbTop = 0, dragThumbTop = null;
-    var pressMs = 120, pressHeld = false, pressBottom = false, pressStart = 0, pressTimer = null;
-    function clearPressTimer() { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } }
-    function finishPress() { clearPressTimer(); if (!pressHeld) thumb.classList.remove('is-pressing'); }
-    function startPress() {
-      clearPressTimer();
-      pressHeld = true; pressBottom = false; pressStart = Date.now();
-      thumb.classList.add('is-pressing');
-      pressTimer = window.setTimeout(function () {
-        pressTimer = null;
-        if (thumb.classList.contains('is-pressing')) { pressBottom = true; if (!pressHeld) finishPress(); }
-      }, pressMs + 80);
-    }
-    function endPress() {
-      if (!pressHeld) return;
-      pressHeld = false;
-      if (pressBottom || Date.now() - pressStart >= pressMs) finishPress();
-    }
-    thumb.addEventListener('transitionend', function (event) {
-      if (event.target !== thumb || event.propertyName !== 'scale') return;
-      if (!thumb.classList.contains('is-pressing')) return;
-      pressBottom = true;
-      if (!pressHeld) finishPress();
-    });
+    var press = createScrollbarPress(thumb);
     function maxScroll() { return Math.max(0, scroller.scrollHeight - scroller.clientHeight); }
     function isActive() { return !options.isActive || options.isActive(); }
     function setTop(value) { if (options.setTop) options.setTop(value); else scroller.scrollTop = value; }
@@ -1531,7 +1617,7 @@
       dragStartThumbTop = startMaxTop * (scroller.scrollTop / Math.max(1, maxScroll()));
       dragThumbTop = dragStartThumbTop;
       thumb.classList.add('is-dragging');
-      startPress();
+      press.start();
       if (thumb.setPointerCapture) thumb.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
@@ -1564,14 +1650,14 @@
     }
     thumb.addEventListener('pointerup', endDrag);
     thumb.addEventListener('pointercancel', endDrag);
-    window.addEventListener('pointerup', endPress);
-    window.addEventListener('pointercancel', endPress);
-    window.addEventListener('blur', endPress);
+    window.addEventListener('pointerup', press.end);
+    window.addEventListener('pointercancel', press.end);
+    window.addEventListener('blur', press.end);
     track.addEventListener('pointerdown', function (event) {
       if (event.target !== track) return;
-      startPress();
       setTop(pointerTop(event.clientY));
       update();
+      press.start();
       event.preventDefault();
     });
     track.addEventListener('wheel', function (event) {

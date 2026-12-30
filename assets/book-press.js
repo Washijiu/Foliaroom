@@ -795,6 +795,9 @@
   noteComposerScrollThumb.className = 'note-composer-scroll-thumb';
   noteComposerScroll.appendChild(noteComposerScrollThumb);
   noteComposer.appendChild(noteComposerScroll);
+  var noteScrollPress = window.foliaroomCreateScrollbarPress
+    ? window.foliaroomCreateScrollbarPress(noteComposerScrollThumb)
+    : null;
   document.body.appendChild(noteComposer);
   var noteWidthMirror = document.createElement('span');
   noteWidthMirror.className = 'note-width-mirror';
@@ -4990,12 +4993,15 @@
     // differently from a textarea; a real textarea clone at the target width
     // gives the exact rendered line count, including trailing empty lines.
     var targetW = cardWidth || noteComposerMaxWidth();
+    var ncs = window.getComputedStyle(noteComposer);
+    var ncBorderH = (parseFloat(ncs.borderLeftWidth) || 0) + (parseFloat(ncs.borderRightWidth) || 0);
+    var ncBorderV = (parseFloat(ncs.borderTopWidth) || 0) + (parseFloat(ncs.borderBottomWidth) || 0);
     var cs = window.getComputedStyle(noteComposerInput);
     var ics = window.getComputedStyle(noteComposerInner);
     var innerPad = (parseFloat(ics.paddingLeft) || 0) + (parseFloat(ics.paddingRight) || 0);
     var padH = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
     var padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-    var width = Math.max(40, targetW - 2 - innerPad);
+    var width = Math.max(40, targetW - ncBorderH - innerPad);
     var ms = noteHeightMirror.style;
     ms.boxSizing = 'border-box';
     ms.padding = cs.padding;
@@ -5022,7 +5028,7 @@
     // a 4-line card is 110px rather than rounding up to 111px.
     var lineHeight = parseFloat(cs.lineHeight) || ((parseFloat(cs.fontSize) || 14.76) * 1.75);
     var lines = Math.max(1, Math.round((measured - padV) / lineHeight));
-    var fullHeight = Math.ceil(lines * lineHeight + padV + 2);
+    var fullHeight = Math.ceil(lines * lineHeight + padV + ncBorderV);
     return {fullHeight: fullHeight, textHeight: lines * lineHeight, padV: padV, contentWidth: width - padH};
   }
 
@@ -5408,7 +5414,8 @@
     noteComposer.style.translate = '';
     noteComposerInput.style.height = '';
     noteScrollDrag = null;
-    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing');
+    if (noteScrollPress) noteScrollPress.reset();
+    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing', 'is-releasing');
     noteComposerScrollThumb.style.height = '';
     noteComposerScrollThumb.style.translate = '';
     noteComposer.hidden = false;
@@ -5739,7 +5746,8 @@
       noteComposerScrollThumb.style.height = '';
       noteComposerScrollThumb.style.transform = '';
       noteComposerScrollThumb.style.translate = '';
-      noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing');
+      if (noteScrollPress) noteScrollPress.reset();
+      noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing', 'is-releasing');
       noteScrollDrag = null;
       return;
     }
@@ -5773,7 +5781,8 @@
     if (noteComposerHideTimer) { clearTimeout(noteComposerHideTimer); noteComposerHideTimer = 0; }
     cancelNoteComposerAnimations();
     noteScrollDrag = null;
-    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing');
+    if (noteScrollPress) noteScrollPress.reset();
+    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing', 'is-releasing');
     noteComposer.classList.remove('is-pressing', 'is-field-pressing', 'is-expand-pressing', 'is-releasing', 'is-press-outside', 'is-closing');
     if (animateOut === false || noteComposer.hidden || noteMotionOff()) {
       noteComposer.hidden = true;
@@ -5883,7 +5892,8 @@
     cancelNoteComposerAnimations();
     noteComposerScrollGuard.armed = false;
     noteScrollDrag = null;
-    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing');
+    if (noteScrollPress) noteScrollPress.reset();
+    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing', 'is-releasing');
     // A collapsed selection is required for the highlight menu to open.
     if (customSelectionRange && !customSelectionRange.collapsed) clearCustomSelection();
     var openSel = window.getSelection();
@@ -8069,9 +8079,11 @@
   });
   noteComposerInput.addEventListener('scroll', updateNoteComposerScrollbar);
   function endNoteScrollDrag(event) {
-    if (!noteScrollDrag && !noteComposerScrollThumb.classList.contains('is-pressing')) return;
+    if (!noteScrollDrag && !noteComposerScrollThumb.classList.contains('is-pressing') && !noteComposerScrollThumb.classList.contains('is-dragging')) return;
     noteScrollDrag = null;
-    noteComposerScrollThumb.classList.remove('is-dragging', 'is-pressing');
+    noteComposerScrollThumb.classList.remove('is-dragging');
+    if (noteScrollPress) noteScrollPress.end();
+    else noteComposerScrollThumb.classList.remove('is-pressing');
     if (event && event.pointerId !== undefined) {
       try { noteComposerScroll.releasePointerCapture(event.pointerId); } catch (e) {}
     }
@@ -8095,12 +8107,15 @@
       updateNoteComposerScrollbar();
       // Track press mirrors the shared scrollbar's press feedback; only a
       // press that starts on the thumb begins a drag.
-      noteComposerScrollThumb.classList.add('is-pressing');
+      if (noteScrollPress) noteScrollPress.start();
+      else noteComposerScrollThumb.classList.add('is-pressing');
       try { noteComposerScroll.setPointerCapture(event.pointerId); } catch (e) {}
       return;
     }
     noteScrollDrag = {startY: event.clientY, startScroll: noteComposerInput.scrollTop, travel: travel, maxScroll: maxScroll};
-    noteComposerScrollThumb.classList.add('is-dragging', 'is-pressing');
+    noteComposerScrollThumb.classList.add('is-dragging');
+    if (noteScrollPress) noteScrollPress.start();
+    else noteComposerScrollThumb.classList.add('is-pressing');
     try { noteComposerScroll.setPointerCapture(event.pointerId); } catch (e) {}
   });
   noteComposerScroll.addEventListener('pointermove', function (event) {
@@ -8114,6 +8129,9 @@
   });
   noteComposerScroll.addEventListener('pointerup', endNoteScrollDrag);
   noteComposerScroll.addEventListener('pointercancel', endNoteScrollDrag);
+  window.addEventListener('pointerup', endNoteScrollDrag);
+  window.addEventListener('pointercancel', endNoteScrollDrag);
+  window.addEventListener('blur', endNoteScrollDrag);
   noteComposerScroll.addEventListener('wheel', function (event) {
     if (!event.deltaY) return;
     noteComposerInput.scrollTop += event.deltaY;
